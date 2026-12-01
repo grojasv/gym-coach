@@ -25,6 +25,7 @@
     prev: { es: 'Anterior', ca: 'Anterior', en: 'Previous' },
     mute: { es: 'Voz', ca: 'Veu', en: 'Voice' },
     paused: { es: 'En pausa', ca: 'En pausa', en: 'Paused' },
+    ready: { es: 'A tu sitio', ca: 'Al teu lloc', en: 'Back in position' },
     total: { es: 'Duración', ca: 'Durada', en: 'Length' },
     steps: { es: 'Series', ca: 'Sèries', en: 'Sets' },
     voiceHint: { es: 'Sube el volumen: El Titán te habla.', ca: 'Apuja el volum: el Titan et parla.', en: 'Turn the volume up: El Titán talks to you.' },
@@ -62,6 +63,7 @@
     close: { es: 'Cerrar', ca: 'Tanca', en: 'Close' },
   };
   const VOICE_LANG = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB' };
+  const READY = 3; // seconds of 3-2-1 before a paused set runs again
   const REPS_EST = 4; // seconds per rep when a reps step has no estSeconds
   const FAILURE_EST = 45; // a to-failure set with no estSeconds
   // Speech pacing (SPEC § Cue rules). sayTime is the same estimate validate.mjs uses: conservative, in seconds.
@@ -168,6 +170,8 @@
     let queue = [], queuing = false;
     let busyUntil = 0, tipsSaid = 0; // tipsSaid: tips said in the current set (one pass through the list per set)
     const tipNext = {}; // exercise id -> index of its next tip, so back-to-back sets move on through the list
+    // readyAt: while set, a paused set is counting 3-2-1 before its clock runs again (time to get back into position).
+    let readyAt = 0;
     let idx = -1, endAt = 0, repEnd = 0, startedAt = 0, pausedLeft = null, fired = new Set(), timer = null, spoken = '';
     let muted = store.get('gym-coach.muted') === '1';
     let infoId = null; // the exercise whose explanation is open over the player (see infoOverlay)
@@ -386,9 +390,10 @@
         <div class="p-controls">${it.kind === 'done'
           ? `<button class="btn big go" data-act="exit">${esc(t(TEXT.back))}</button>`
           : `<button class="icon-btn lg" data-act="prev" aria-label="${esc(t(TEXT.prev))}">⏮</button>
-             <button class="icon-btn lg" data-act="pause" aria-label="${esc(t(pausedLeft != null ? TEXT.resume : TEXT.pause))}">${pausedLeft != null ? '▶' : '⏸'}</button>
+             <button class="icon-btn lg" data-act="pause" aria-label="${esc(t(pausedLeft != null && !readyAt ? TEXT.resume : TEXT.pause))}">${pausedLeft != null && !readyAt ? '▶' : '⏸'}</button>
              <button class="icon-btn lg" data-act="skip" aria-label="${esc(t(TEXT.skip))}">⏭</button>`}</div>`;
       root.classList.toggle('is-paused', pausedLeft != null);
+      if (readyAt) root.querySelector('.p-stage .mascot')?.insertAdjacentHTML('beforeend', `<div class="p-ready" role="status" aria-label="${esc(t(TEXT.ready))}"><b>${readyLeft()}</b></div>`);
       showInfo(); showNote();
     }
     // A reps set has a target time too (its estimate): it counts down, then up as overtime. Only Done moves on.
@@ -399,7 +404,7 @@
 
     // ----- engine -----
     function enter(i, from = Date.now()) {
-      idx = i; fired = new Set(); tipsSaid = 0; queue = [];
+      idx = i; fired = new Set(); tipsSaid = 0; queue = []; readyAt = 0;
       const it = items[idx];
       endAt = it.seconds ? from + it.seconds * 1000 : 0;
       repEnd = it.kind === 'work' && it.mode === 'reps' ? from + it.est * 1000 : 0;
@@ -460,6 +465,7 @@
       if (idx < items.length - 1) enter(idx + 1, fromEnd ? endAt : Date.now());
     }
     function tick() {
+      if (readyAt) readyTick();
       if (idx < 0 || pausedLeft != null) return;
       let it = items[idx];
       const once = (k, fn) => { if (!fired.has(k)) { fired.add(k); fn(); } };
@@ -539,10 +545,31 @@
     }
 
     function pause() { pausedLeft = endAt ? endAt - Date.now() : repEnd ? repEnd - Date.now() : 0; hush(); }
+    // Resuming a set (▶, or closing the 📝 note) first counts 3-2-1 with the clock still stopped, so there is time to get
+    // back into position. A rest or get-ready step resumes at once. The caller re-renders.
     function resume() {
-      if (endAt) endAt = Date.now() + pausedLeft; else if (repEnd) repEnd = Date.now() + pausedLeft;
-      pausedLeft = null; busyUntil = Date.now(); // a tip waits TIP_GAP after a resume instead of firing at once
+      if (items[idx].kind !== 'work') { run(Date.now()); return; }
+      readyAt = Date.now() + READY * 1000; readyBeeps = new Set();
+      hush(); sayKey('ready');
     }
+    function run(from) { // the clock runs again from `from`
+      if (endAt) endAt = from + pausedLeft; else if (repEnd) repEnd = from + pausedLeft;
+      pausedLeft = null; readyAt = 0; busyUntil = Date.now(); // a tip waits TIP_GAP after a resume instead of firing at once
+    }
+    const readyLeft = () => Math.max(1, Math.ceil((readyAt - Date.now()) / 1000));
+    let readyBeeps = new Set();
+    function readyTick() {
+      if (Date.now() >= readyAt) { // from readyAt, not now, so a throttled tick doesn't eat into the set
+        run(readyAt); beep(1320, 380); renderItem(); return;
+      }
+      const n = readyLeft();
+      if (readyBeeps.has(n)) return;
+      readyBeeps.add(n); beep(880, 120);
+      const o = root.querySelector('.p-ready'); if (!o) return;
+      o.querySelector('b').textContent = n;
+      o.classList.remove('pop'); void o.offsetWidth; o.classList.add('pop'); // replay the pop on each number
+    }
+    const stopReady = () => { const was = !!readyAt; readyAt = 0; return was; }; // true if a 3-2-1 was cut short
     const running = () => idx >= 0 && items[idx].kind !== 'done' && pausedLeft == null;
     // Closes the ⓘ or 📝 overlay if one is open (the app calls it on the phone's back button).
     function closeOverlay() {
@@ -579,20 +606,21 @@
         if (muted) hush();
         renderItem();
       } else if (act === 'pause') {
-        if (pausedLeft == null) { pause(); sayKey('paused'); } else resume();
+        if (readyAt) { readyAt = 0; hush(); } // ⏸ during the 3-2-1 cancels it: still paused
+        else if (pausedLeft == null) { pause(); sayKey('paused'); } else resume();
         renderItem();
       } else if (act === 'info') {
         // Opening the explanation pauses a running set or rest (same mechanism as the pause button), quietly.
-        const wasRunning = running();
-        if (wasRunning) pause();
+        const wasRunning = running() || stopReady();
+        if (running()) pause();
         infoId = b.dataset.ex;
         if (wasRunning) renderItem(); else showInfo();
       } else if (act === 'info-close') {
         infoId = null; showInfo();
         root.querySelector('[data-act="pause"], [data-act="start"]')?.focus();
       } else if (act === 'note') {
-        noteResume = running();
-        if (noteResume) pause();
+        noteResume = running() || stopReady(); // closing the note resumes (with the 3-2-1 on a set)
+        if (running()) pause();
         noteOpen = true; noteTag = null; renderItem();
         root.querySelector('[data-note]')?.focus({ preventScroll: true });
       } else if (act === 'note-tag') {

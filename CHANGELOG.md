@@ -2,6 +2,10 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.13.0] — 2026-12-01
+### Added
+- **A 3-2-1 before a paused set starts again.** After ▶ (or closing the 📝 note) on a set, the clock stays stopped for 3 seconds so you can get back into position: a big number over El Titán, a beep each second, a short "back in position" line, then the go beep. ⏸ during the 3-2-1 cancels it. A rest or get-ready step resumes at once. New line pool `ready` in `lines.json`.
+
 ## [0.12.2] — 2026-11-14
 ### Fixed
 - **The Start button was hidden on every routine.** The app-open intro's full-screen style also matched the player's intro screen, which covered Start. The intro overlay now has its own class (`fx-intro`). Found with a full R1 run; nothing else was broken.

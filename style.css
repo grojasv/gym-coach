@@ -256,6 +256,16 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .rep-clock { font-variant-numeric: tabular-nums; }
 .rep-clock.over { color: var(--gold); }
 .is-paused .rep-clock { opacity: .6; }
+/* 3-2-1 before a paused set runs again (0.13.0): a big number over El Titán, so the bubble and the clock stay visible. */
+.p-stage .mascot { position: relative; }
+.p-ready { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.p-ready b {
+  display: grid; place-items: center; height: min(88%, 150px); aspect-ratio: 1; border: 4px solid var(--edge); border-radius: 50%;
+  background: var(--gold); color: var(--navy); font: min(16vh, 92px)/1 var(--display); box-shadow: 5px 5px 0 var(--edge);
+}
+.p-ready.pop b { animation: ready-pop .35s ease-out; }
+@keyframes ready-pop { from { transform: scale(1.35); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .p-ready.pop b { animation: none; } }
 .weight { flex-wrap: wrap; justify-content: center; }
 .weight small { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--muted); }
 /* Stations: set up / put away (also spoken). */

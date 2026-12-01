@@ -130,7 +130,7 @@ exercises. Open sections (routines and library) are remembered in `localStorage`
 Each key holds `{ "es": [...], "ca": [...], "en": [...] }`. A line is picked at random and is not repeated twice in a
 row. Placeholders: `{name}` is the exercise name, `{n}` is a number, and `{reps}` is the reps.
 Keys: `hello` (on the hub), `start`, `prep` (get ready), `go`, `halfway`, `last3`, `repsGo`, `repsDone`, `rest`, `nextUp`,
-`roundDone`, `finish`, `motto`, `paused`, `repsOne` (a single-rep step such as a strict pull-up, instead of `repsGo`),
+`roundDone`, `finish`, `motto`, `paused`, `ready` (resuming a paused set, over the 3-2-1), `repsOne` (a single-rep step such as a strict pull-up, instead of `repsGo`),
 `equipSet` and `equipAway` (`{x}` is a station with its article, "las mancuernas"). Each spoken line takes under 5 s to say.
 
 ### Level-up marks: `localStorage` `gym-coach.feel` (0.5.0)
@@ -187,6 +187,9 @@ first, at most 300.
 - **Stations** (0.9.0): an exercise's first equipment maps to a station (`Detail.STATION`): the bar, the dip bars and the
   knee raise are one **tower**, and the floor is none. The prep or rest before a station's first use shows and says
   "Prepara …"; the step after its last use says "Recoge …".
+- **Resume after a pause** (0.13.0): a set (timed or reps) counts 3-2-1 with the clock still stopped before it runs
+  again, so there is time to get back into position: a big number, a beep each second, the `ready` line, then the go beep.
+  It also follows closing the 📝 note. ⏸ during the 3-2-1 cancels it. A rest or get-ready step resumes at once.
 - **Back button** (0.9.0): mid-workout, the phone's back first closes an open ⓘ / 📝 overlay, then asks before leaving.
 - **Beeps:** at 3-2-1, then a long one at go and at the end of each step. The beep is Web Audio, so it plays when the
   voice is muted.

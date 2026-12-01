@@ -351,6 +351,23 @@
       "Paused. Breathe deep and we'll be back."
     ]
   },
+  "ready": {
+    "es": [
+      "A tu sitio, fiera. Seguimos.",
+      "Vuelve a tu posición, titán.",
+      "A tu puesto. Volvemos al ring."
+    ],
+    "ca": [
+      "Al teu lloc, fiera. Seguim.",
+      "Torna a la teva posició, Titan.",
+      "Al teu lloc. Tornem al ring."
+    ],
+    "en": [
+      "Back in place, beast. Here we go.",
+      "Back in position, titan.",
+      "To your spot. Back in the ring."
+    ]
+  },
   "repsOne": {
     "es": [
       "Una sola, limpia y estricta. Luego dale a Hecho.",
