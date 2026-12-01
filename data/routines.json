@@ -326,74 +326,32 @@
           {
             "exercise": "dominada-negativa",
             "mode": "time",
-            "seconds": 5,
+            "seconds": 27,
             "weight": false,
             "beeps": false,
             "cues": [
               {
                 "at": 0,
                 "text": {
-                  "es": "Barbilla arriba, baja lento.",
-                  "ca": "Barbeta amunt, baixa lent.",
-                  "en": "Chin up, lower slowly."
+                  "es": "Uno: barbilla arriba, baja en cinco.",
+                  "ca": "Una: barbeta amunt, baixa en cinc.",
+                  "en": "One: chin up, lower in five."
                 }
               },
               {
-                "at": 3,
+                "at": 9,
                 "text": {
-                  "es": "Suave, pies abajo.",
-                  "ca": "Suau, peus avall.",
-                  "en": "Easy, feet down."
-                }
-              }
-            ]
-          },
-          {
-            "exercise": "dominada-negativa",
-            "mode": "time",
-            "seconds": 5,
-            "weight": false,
-            "beeps": false,
-            "cues": [
-              {
-                "at": 0,
-                "text": {
-                  "es": "Frena con la espalda.",
-                  "ca": "Frena amb l'esquena.",
-                  "en": "Brake with your back."
+                  "es": "Dos: sube y frena con la espalda.",
+                  "ca": "Dues: puja i frena amb l'esquena.",
+                  "en": "Two: up, brake with your back."
                 }
               },
               {
-                "at": 3,
+                "at": 18,
                 "text": {
-                  "es": "Sin caer, control.",
-                  "ca": "Sense caure, control.",
-                  "en": "No dropping, control."
-                }
-              }
-            ]
-          },
-          {
-            "exercise": "dominada-negativa",
-            "mode": "time",
-            "seconds": 5,
-            "weight": false,
-            "beeps": false,
-            "cues": [
-              {
-                "at": 0,
-                "text": {
-                  "es": "La última: pecho fuera.",
-                  "ca": "L'última: pit enfora.",
-                  "en": "Last one: chest out."
-                }
-              },
-              {
-                "at": 3,
-                "text": {
-                  "es": "Estira y apoya.",
-                  "ca": "Estira i recolza.",
-                  "en": "Straighten, feet down."
+                  "es": "Tres: la última, baja en cinco.",
+                  "ca": "Tres: l'última, baixa en cinc.",
+                  "en": "Three: last one, lower in five."
                 }
               }
             ]
@@ -1478,9 +1436,9 @@
       "en": "Phase 3 · The iron seal"
     },
     "summary": {
-      "es": "Rueda abdominal y elevaciones de rodillas en tres rondas para un core de acero que protege la espalda.",
-      "ca": "Roda abdominal i elevacions de genolls en tres rondes per a un core d'acer que protegeix l'esquena.",
-      "en": "Ab wheel and knee raises in three rounds for a steel core that protects your back."
+      "es": "Rueda abdominal y elevaciones de rodillas en dos rondas para un core de acero que protege la espalda.",
+      "ca": "Roda abdominal i elevacions de genolls en dues rondes per a un core d'acer que protegeix l'esquena.",
+      "en": "Ab wheel and knee raises in two rounds for a steel core that protects your back."
     },
     "prepare": 10,
     "blocks": [
@@ -1495,7 +1453,7 @@
           {
             "exercise": "rueda-abdominal",
             "mode": "time",
-            "seconds": 30,
+            "seconds": 45,
             "weight": false,
             "cues": [
               {
@@ -1507,7 +1465,7 @@
                 }
               },
               {
-                "at": 8,
+                "at": 12,
                 "text": {
                   "es": "Sal rodando en tres segundos.",
                   "ca": "Surt rodant en tres segons.",
@@ -1515,7 +1473,7 @@
                 }
               },
               {
-                "at": 16,
+                "at": 24,
                 "text": {
                   "es": "Para antes de que se arquee la espalda.",
                   "ca": "Para abans que s'arquegi l'esquena.",
@@ -1523,7 +1481,7 @@
                 }
               },
               {
-                "at": 24,
+                "at": 34,
                 "text": {
                   "es": "Vuelve tirando del abdomen.",
                   "ca": "Torna tirant de l'abdomen.",
@@ -1849,29 +1807,37 @@
           "ca": "Negatives de dominada",
           "en": "Pull-up negatives"
         },
-        "rounds": 3,
+        "rounds": 2,
         "steps": [
           {
             "exercise": "dominada-negativa",
             "mode": "time",
-            "seconds": 6,
+            "seconds": 27,
             "weight": false,
             "beeps": false,
             "cues": [
               {
                 "at": 0,
                 "text": {
-                  "es": "Barbilla arriba, baja lento.",
-                  "ca": "Barbeta amunt, baixa lent.",
-                  "en": "Chin up, lower slowly."
+                  "es": "Uno: barbilla arriba, baja en cinco.",
+                  "ca": "Una: barbeta amunt, baixa en cinc.",
+                  "en": "One: chin up, lower in five."
                 }
               },
               {
-                "at": 3,
+                "at": 9,
                 "text": {
-                  "es": "Frena con la espalda.",
-                  "ca": "Frena amb l'esquena.",
-                  "en": "Brake with your back."
+                  "es": "Dos: sube y frena con la espalda.",
+                  "ca": "Dues: puja i frena amb l'esquena.",
+                  "en": "Two: up, brake with your back."
+                }
+              },
+              {
+                "at": 18,
+                "text": {
+                  "es": "Tres: la última, baja en cinco.",
+                  "ca": "Tres: l'última, baixa en cinc.",
+                  "en": "Three: last one, lower in five."
                 }
               }
             ]
@@ -1884,7 +1850,7 @@
           "ca": "Negatives de fons",
           "en": "Dip negatives"
         },
-        "rounds": 3,
+        "rounds": 2,
         "steps": [
           {
             "exercise": "fondos-negativos",

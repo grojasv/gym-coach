@@ -2,6 +2,13 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.14.1] — 2026-12-01
+### Changed
+- **Negative pull-ups: 3 in a row per set**, 5 s down each, with counted cues (27 s set). In R7 (and so R1): 2 sets instead of 3 single ones. In R6: one set of 3 in a row instead of 3 separate negatives.
+- **Dip negatives in R7 (and R1): 2 sets instead of 3.** The third was almost impossible to do well.
+- **Ab wheel in R5 (and R1): 45 s per set** instead of 30, still 2 rounds. R5's summary now says two rounds (it said three since 0.12.1).
+- New lengths: R1 70.5 min (was 71.3), R6 15 (16.5), R7 7.7 (9), R5 4.7 (4.2).
+
 ## [0.14.0] — 2026-12-01
 ### Changed
 - **Four rest types instead of a different time on every step.** The player now works out each rest from the set just done and the next one, and the type fixes the length and what El Titán says:
