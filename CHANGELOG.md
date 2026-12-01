@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.15.0] — 2026-12-01
+### Changed
+- **Every workout step fits the screen, with no scrolling.** The player shrinks El Titán, the timer, the big numbers and the gaps until the step fits (down to half size), and grows them back on the next step. On an installed iPhone 13/14 the screen loses about 93 px to the notch and the home bar, and rests and reps sets overflowed by up to about 190 px. The text keeps its size.
+- The compact text layout now starts at 700 px tall screens (was 600), so an installed iPhone SE fits too. The hub still scrolls, as before.
+
 ## [0.14.1] — 2026-12-01
 ### Changed
 - **Negative pull-ups: 3 in a row per set**, 5 s down each, with counted cues (27 s set). In R7 (and so R1): 2 sets instead of 3 single ones. In R6: one set of 3 in a row instead of 3 separate negatives.

@@ -245,7 +245,7 @@
       if (queuing) { queue.push([shown, voiced]); return; }
       spoken = shown;
       busyUntil = Math.max(busyUntil, Date.now()) + sayTime(voiced) * 1000; // queued lines play one after the other
-      const b = root.querySelector('.bubble'); if (b) b.textContent = shown;
+      const b = root.querySelector('.bubble'); if (b) { b.textContent = shown; fit(false); } // a longer line may need room
       if (muted || !synth) return;
       const u = new SpeechSynthesisUtterance(voiced);
       const sl = speechLang(L());
@@ -412,6 +412,7 @@
              <button class="icon-btn lg" data-act="pause" aria-label="${esc(t(pausedLeft != null && !readyAt ? TEXT.resume : TEXT.pause))}">${pausedLeft != null && !readyAt ? '▶' : '⏸'}</button>
              <button class="icon-btn lg" data-act="skip" aria-label="${esc(t(TEXT.skip))}">⏭</button>`}</div>`;
       root.classList.toggle('is-paused', pausedLeft != null);
+      fit(true);
       if (readyAt) root.querySelector('.p-stage .mascot')?.insertAdjacentHTML('beforeend', `<div class="p-ready" role="status" aria-label="${esc(t(TEXT.ready))}"><b>${readyLeft()}</b></div>`);
       showInfo(); showNote();
     }
@@ -420,6 +421,23 @@
       const left = (pausedLeft != null ? pausedLeft : repEnd - Date.now()) / 1000;
       return left >= 0 ? fmt(Math.ceil(left)) : `+${fmt(Math.floor(-left))}`;
     }
+
+    // Auto-fit (0.15.0): every step fits the screen with no scrolling. --fit scales El Titán, the timer, the big numbers
+    // and the gaps (style.css), from 1 down to FIT_MIN in steps, until the stage stops overflowing. A new step starts
+    // again from 1; a longer line in the bubble only shrinks further. The intro and the end screen scroll by design.
+    const FIT_MIN = 0.5;
+    function fit(fresh) {
+      const stage = root.querySelector('.p-stage');
+      if (!stage || stage.classList.contains('intro') || stage.classList.contains('scroll')) { root.style.removeProperty('--fit'); return; }
+      let f = fresh ? 1 : Number(root.style.getPropertyValue('--fit') || 1);
+      root.style.setProperty('--fit', f);
+      while (stage.scrollHeight > stage.clientHeight + 1 && f > FIT_MIN) {
+        f = Math.max(FIT_MIN, Math.round((f - 0.05) * 100) / 100);
+        root.style.setProperty('--fit', f);
+      }
+    }
+    const onResize = () => { if (idx >= 0) fit(true); };
+    window.addEventListener('resize', onResize);
 
     // ----- engine -----
     function enter(i, from = Date.now()) {
@@ -560,6 +578,7 @@
     // quiet: closed by the app (route change), so don't call onExit, which would navigate.
     function close(quiet = false) {
       clearInterval(timer); timer = null; hush(); releaseAwake();
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVis);
       document.removeEventListener('keydown', onKey);
       if (!logged && doneSet.size > 0) opts.onFinish?.(outcome(false));

@@ -202,6 +202,9 @@ first, at most 300.
 - **Resume after a pause** (0.13.0): a set (timed or reps) counts 3-2-1 with the clock still stopped before it runs
   again, so there is time to get back into position: a big number, a beep each second, the `ready` line, then the go beep.
   It also follows closing the 📝 note. ⏸ during the 3-2-1 cancels it. A rest or get-ready step resumes at once.
+- **Auto-fit** (0.15.0): each step fits the screen with no scrolling. `fit()` in `player.js` lowers `--fit` on the player
+  (1 → 0.5 in steps of 0.05) until the stage stops overflowing; `--fit` scales El Titán, the timer, the big numbers and the
+  gaps, never the text. Screens up to 700 px tall also get the compact text. The intro and the end screen scroll.
 - **Back button** (0.9.0): mid-workout, the phone's back first closes an open ⓘ / 📝 overlay, then asks before leaving.
 - **Beeps:** at 3-2-1, then a long one at go and at the end of each step. The beep is Web Audio, so it plays when the
   voice is muted.

@@ -181,9 +181,10 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .icon-btn.off { opacity: .6; }
 .progress { height: 10px; margin: 10px 0 4px; border: 2.5px solid var(--edge); border-radius: 999px; background: var(--card); overflow: hidden; }
 .progress i { display: block; height: 100%; background: var(--gold); transition: width .4s; }
-.p-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; text-align: center; }
+.p-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--fit, 1)); min-height: 0; text-align: center; }
 .p-stage > * { flex-shrink: 0; }
-.p-stage .mascot { width: min(34vh, 180px); }
+/* --fit (0.15.0): set by the player so each step fits the screen; it scales the big pieces, not the text. */
+.p-stage .mascot { width: calc(min(34vh, 180px) * var(--fit, 1)); }
 .p-stage.intro .mascot { width: min(26vh, 150px); }
 /* Long routines (R1 lists 17 exercises): the start screen scrolls instead of clipping, and stays centred when it fits. */
 /* Every player screen scrolls inside itself rather than running under the controls (320×568 with a rep range + weight). */
@@ -213,16 +214,16 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .p-info .detail { flex-shrink: 0; }
 .p-info > .btn { flex-shrink: 0; }
 .p-hint { margin: 0; color: var(--muted); font-size: 14px; }
-.timer { position: relative; width: min(30vh, 190px); aspect-ratio: 1; }
+.timer { position: relative; width: calc(min(30vh, 190px) * var(--fit, 1)); aspect-ratio: 1; }
 .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 11; }
 .ring-bg { stroke: rgb(127 127 127 / 20%); }
 .ring-fg { stroke: var(--red); stroke-linecap: round; transition: stroke-dashoffset .2s linear; }
 .kind-rest .ring-fg { stroke: var(--green); }
 .kind-prep .ring-fg { stroke: var(--gold); }
-.secs { position: absolute; inset: 0; display: grid; place-items: center; font: clamp(48px, 12vh, 76px)/1 var(--display); }
+.secs { position: absolute; inset: 0; display: grid; place-items: center; font: calc(clamp(48px, 12vh, 76px) * var(--fit, 1))/1 var(--display); }
 .reps-target { font: 22px/1 var(--display); }
-.reps-target b { font-size: 64px; font-weight: 400; color: var(--red); }
+.reps-target b { font-size: calc(64px * var(--fit, 1)); font-weight: 400; color: var(--red); }
 .reps-target.fail { color: var(--red); font-size: 24px; line-height: 1.1; }
 .reps-target small { display: block; margin-top: 6px; font: 600 15px/1.2 var(--body); color: var(--muted); }
 .weight { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -288,15 +289,15 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .mascot.wiggle { animation: wiggle .5s; }
 @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 
-@media (max-height: 600px) {
-  .p-stage .mascot { width: 17vh; }
+@media (max-height: 700px) { /* compact text; 600 → 700 in 0.15.0 for the iPhone SE as an installed app */
+  .p-stage .mascot { width: calc(17vh * var(--fit, 1)); }
   .reps-target b { font-size: 48px; }
   .btn.big { min-height: 50px; }
-  .p-stage { gap: 6px; }
+  .p-stage { gap: calc(6px * var(--fit, 1)); }
   .p-stage .bubble { font-size: 15px; padding: 8px 10px; min-height: 0; }
   .p-phase { font-size: 20px; }
   .reps-target small { font-size: 13px; }
-  .reps-target b { font-size: 44px; }
+  .reps-target b { font-size: calc(44px * var(--fit, 1)); }
   .p-stage:has(.rep-count) .reps-target small { display: none; } /* room for the counter */
   .rep-count b { font-size: 26px; }
   .p-stage:has(.reps-target) .mascot, .p-stage:has(.p-equip) .mascot { display: none; } /* room for Hecho / the set-up chip without scrolling */
