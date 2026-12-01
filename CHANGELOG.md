@@ -2,6 +2,16 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.14.0] — 2026-12-01
+### Changed
+- **Four rest types instead of a different time on every step.** The player now works out each rest from the set just done and the next one, and the type fixes the length and what El Titán says:
+  - **Change (90 s):** a new block on other equipment. Put away and set up, drink some water, next up, a tip.
+  - **Recover (45 s):** after a hard set (pull-ups, negatives, dips, press, squat, deadlift, ab wheel, pike push-ups). "Breathe", then "same again, set N of M", or the next exercise.
+  - **Between (30 s):** after a normal set, or other equipment inside a block. Stretch a bit, next up, a tip.
+  - **Flow (10 s):** after a light move (mobility, stretches) on the same equipment. Just the next name.
+- Each exercise has an `effort` (light / normal / hard). `restAfter` and `restBetweenRounds` are removed from the routines. A step can still force a type with `rest`. The rest screen shows its type ("Cambio y agua", "Recupera", "Estira", "Enlaza").
+- New lengths: R1 71 min (was 66.5), R4 37, R10 16.5, R6 16.5 (was 18), R9 3.5, R7 9; the rest barely move. Guille accepted R1 at 71 min. A workout saved mid-way before this update starts over.
+
 ## [0.13.0] — 2026-12-01
 ### Added
 - **A 3-2-1 before a paused set starts again.** After ▶ (or closing the 📝 note) on a set, the clock stays stopped for 3 seconds so you can get back into position: a big number over El Titán, a beep each second, a short "back in position" line, then the go beep. ⏸ during the 3-2-1 cancels it. A rest or get-ready step resumes at once. New line pool `ready` in `lines.json`.

@@ -212,31 +212,105 @@
   },
   "rest": {
     "es": [
-      "Camina un poco y sacude las manos.",
+      "Sacude las manos y estira un poco.",
       "Respira hondo abriendo el pecho.",
-      "Descanso, fiera. Te lo has ganado.",
-      "Bebe un poco de agua, titán.",
+      "Estira los brazos por encima de la cabeza.",
+      "Gira los hombros hacia atrás, despacio.",
       "Suelta los hombros, lejos de las orejas.",
-      "Recupera el aliento. El ring te espera.",
+      "Sacude las piernas y respira.",
+      "Estira suave, sin rebotes, fiera."
+    ],
+    "ca": [
+      "Sacseja les mans i estira una mica.",
+      "Respira fondo obrint el pit.",
+      "Estira els braços per sobre del cap.",
+      "Gira les espatlles cap enrere, a poc a poc.",
+      "Deixa anar les espatlles, lluny de les orelles.",
+      "Sacseja les cames i respira.",
+      "Estira suau, sense rebots, fiera."
+    ],
+    "en": [
+      "Shake out your hands and stretch a bit.",
+      "Breathe deep, opening your chest.",
+      "Reach your arms up over your head.",
+      "Roll your shoulders back, slowly.",
+      "Relax your shoulders, away from your ears.",
+      "Shake out your legs and breathe.",
+      "Stretch gently, no bouncing, beast."
+    ]
+  },
+  "water": {
+    "es": [
+      "Cambio de material. Bebe agua, titán.",
+      "Recoloca el material y echa un trago.",
+      "Toca cambiar de puesto. Agua y respira.",
+      "Cambio de esquina. Bebe un poco, fiera."
+    ],
+    "ca": [
+      "Canvi de material. Beu aigua, Titan.",
+      "Recol·loca el material i fes un glop.",
+      "Toca canviar de lloc. Aigua i respira.",
+      "Canvi de cantonada. Beu una mica, fiera."
+    ],
+    "en": [
+      "Kit change. Drink some water, Titan.",
+      "Move your kit and take a sip.",
+      "Time to switch spots. Water and breathe.",
+      "Corner change. Drink a little, beast."
+    ]
+  },
+  "recover": {
+    "es": [
+      "Respira hondo. Recupera, fiera.",
+      "Recupera el aliento, titán.",
+      "Respira lento. Te lo has ganado.",
       "Descansar también es entrenar, fiera."
     ],
     "ca": [
-      "Camina una mica i sacseja les mans.",
-      "Respira fondo obrint el pit.",
-      "Descans, fiera. T'ho has guanyat.",
-      "Beu una mica d'aigua, Titan.",
-      "Deixa anar les espatlles, lluny de les orelles.",
-      "Recupera l'alè. El ring t'espera.",
+      "Respira fondo. Recupera, fiera.",
+      "Recupera l'alè, Titan.",
+      "Respira lent. T'ho has guanyat.",
       "Descansar també és entrenar, fiera."
     ],
     "en": [
-      "Walk around a bit and shake out your hands.",
-      "Breathe deep, opening your chest.",
-      "Rest, beast. You've earned it.",
-      "Grab a sip of water, Titan.",
-      "Relax your shoulders, away from your ears.",
-      "Catch your breath. The ring is waiting.",
+      "Breathe deep. Recover, beast.",
+      "Catch your breath, Titan.",
+      "Breathe slow. You've earned it.",
       "Resting is training too, beast."
+    ]
+  },
+  "sameAgain": {
+    "es": [
+      "Otra igual: serie {n} de {total}.",
+      "Repetimos. Serie {n} de {total}.",
+      "Misma llave, serie {n} de {total}."
+    ],
+    "ca": [
+      "Una altra igual: sèrie {n} de {total}.",
+      "Repetim. Sèrie {n} de {total}.",
+      "Mateixa clau, sèrie {n} de {total}."
+    ],
+    "en": [
+      "Same again: set {n} of {total}.",
+      "Once more. Set {n} of {total}.",
+      "Same hold, set {n} of {total}."
+    ]
+  },
+  "flow": {
+    "es": [
+      "Ahora, {name}.",
+      "Seguimos con {name}.",
+      "Enlaza con {name}."
+    ],
+    "ca": [
+      "Ara, {name}.",
+      "Seguim amb {name}.",
+      "Enllaça amb {name}."
+    ],
+    "en": [
+      "Now, {name}.",
+      "On to {name}.",
+      "Flow into {name}."
     ]
   },
   "nextUp": {

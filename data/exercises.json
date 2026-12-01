@@ -9,6 +9,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "dorsales",
@@ -93,6 +94,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "movilidad de la columna",
@@ -163,6 +165,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "psoas ilíaco",
@@ -238,6 +241,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "glúteo mayor",
@@ -308,6 +312,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "muñecas",
@@ -372,6 +377,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "hombros",
@@ -442,6 +448,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "romboides",
@@ -512,6 +519,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "pectoral mayor",
@@ -584,6 +592,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "dorsal ancho",
@@ -654,6 +663,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "light",
     "targets": {
       "es": [
         "espalda",
@@ -732,6 +742,7 @@
     "equipment": [
       "rower"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "dorsal ancho",
@@ -819,6 +830,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "cuádriceps",
@@ -903,6 +915,7 @@
     "equipment": [
       "floor"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "pectoral mayor",
@@ -987,6 +1000,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "deltoides (anterior y lateral)",
@@ -1071,6 +1085,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "tríceps (cabeza larga)",
@@ -1152,6 +1167,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "bíceps braquial",
@@ -1228,6 +1244,7 @@
     "equipment": [
       "ab-wheel"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "recto abdominal",
@@ -1312,6 +1329,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "dorsales",
@@ -1396,6 +1414,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "dorsales",
@@ -1480,6 +1499,7 @@
     "equipment": [
       "dip-bars"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "pecho",
@@ -1561,6 +1581,7 @@
     "equipment": [
       "dip-bars"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "tríceps",
@@ -1645,6 +1666,7 @@
     "equipment": [
       "knee-raise"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "abdomen",
@@ -1726,6 +1748,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "dorsales",
@@ -1810,6 +1833,7 @@
     "equipment": [
       "pullup-bar"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "trapecio inferior",
@@ -1894,6 +1918,7 @@
     "equipment": [
       "handgrip"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "agarre (antebrazos)",
@@ -1969,6 +1994,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "dorsales",
@@ -2048,6 +2074,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "hard",
     "targets": {
       "es": [
         "isquiotibiales",
@@ -2132,6 +2159,7 @@
     "equipment": [
       "dumbbells"
     ],
+    "effort": "normal",
     "targets": {
       "es": [
         "deltoides posterior",

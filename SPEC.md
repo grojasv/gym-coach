@@ -52,6 +52,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
     "n": 1,                               // stable reference number, shown as E1 (see § Numbers)
     "name":     { "es": "Cuelgue activo", "ca": "Penjada activa", "en": "Active hang" },
     "equipment": ["pullup-bar"],          // pullup-bar | dip-bars | knee-raise | rower | dumbbells | handgrip | ab-wheel | floor
+    "effort":   "normal",                 // light | normal | hard: sets the rest after it (§ Rest types)
     "targets":  { "es": ["dorsales", "agarre"], "ca": [...], "en": [...] },
     "how":      { "es": "One or two sentences on how to do it.", "ca": "…", "en": "…" },
     "cues":     { "es": ["Posture cue 1", "…"], "ca": [...], "en": [...] },      // 3–5 short cues; also spoken as a tip during the rest before it
@@ -74,7 +75,6 @@ the data, never reused or renumbered; a new item takes the next free number. `va
   "blocks": [{
     "name": { "es": "…", "ca": "…", "en": "…" },
     "rounds": 3,                        // the block's steps repeat this many times
-    "restBetweenRounds": 60,            // replaces the last step's restAfter between rounds
     "steps": [{
       "exercise": "cuelgue-activo",     // id in exercises.json
       "mode": "time",                   // time: countdown | reps: wait for Done
@@ -85,7 +85,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
       "weight": false,                  // true: uses the dumbbells (their one weight is asked on the first such set)
       "toFailure": false,               // mode reps: no number, "to technical failure" (estimate 45 s)
       "beeps": true,                    // mode time: false drops the 3-2-1 beeps (short counted steps, e.g. a 5 s negative)
-      "restAfter": 45,                  // seconds; always timed
+      "rest": "flow",                   // optional override of the rest after it: change | recover | between | flow | none
       "cues": [                         // spoken and shown at that second since the step started
         { "at": 0, "text": { "es": "…", "ca": "…", "en": "…" } }
       ]
@@ -95,7 +95,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
 ```
 **Includes:** a block can be `{ "routine": "<id>" }` instead. It is replaced by that routine's blocks, so a full
 session is built from its phases (`codigo-titan` = R2 + R3 + R7 + R4 + R5 + R11). The `prepare` used is the outer routine's.
-Between included routines, the last step's `restAfter` is the transition rest.
+Between included routines, the rest follows the same rules (a new block on other equipment is a Change).
 
 **Cue rules** (checked by `node scripts/validate.mjs`): `at` values increase and stay below `seconds - 3`, or below
 `seconds` when `beeps` is false. Each cue is at most 12 words. **Speech fits the time** (2026-11-12): a line takes
@@ -115,9 +115,21 @@ queue (0.10.1). They are said one at a time when the voice is free, and a line i
 3-2-1 countdown, or before a timed set's next cue: the screen still shows it. Before, they all started at once and the last
 ones ran up to 12 s late, into the next set.
 
-**How the player builds the timeline:** first `prepare`, then for each block, round and step, the **work** step followed
-by its **rest**. The rest is `restAfter`, except after a round's last step, where it is `restBetweenRounds`. The very
-last rest of the routine is dropped, and the timeline ends with **done**. The duration is the sum of all of it.
+**How the player builds the timeline:** first `prepare`, then for each block, round and step, the **work** step, with a
+**rest** between every two sets (none after the last), and the timeline ends with **done**. The duration is the sum of all of it.
+
+**Rest types** (0.14.0, Guille 2026-12-01). Rests are not typed in the data: each one gets a type from the set just done
+(`p`) and the next (`n`), and the type fixes its length (`REST` in `player.js`) and its script:
+
+| Type | When (first match wins) | Length | Label | Says |
+|---|---|---|---|---|
+| Change | `n` starts a new block on other equipment | 90 s | Cambio y agua | round done, put away / set up, `water`, `nextUp`, a tip |
+| Recover | `p` is `hard` | 45 s | Recupera | `recover` + `sameAgain` (set N of M) if `n` is the same exercise; else `recover`, `nextUp` |
+| Between | `p` is `normal`, or other equipment inside a block | 30 s | Estira | round done, `rest` (stretch), set up, `nextUp`, a tip |
+| Flow | `p` is `light`, same equipment | 10 s | Enlaza | `flow` (just the next name) |
+
+A step's `rest` forces a type (or `none`: straight into the next set). `effort` on each exercise (`light`, `normal`,
+`hard`) is required. `restAfter` and `restBetweenRounds` are gone; `validate.mjs` rejects them.
 
 ### `data/groups.json`: the hub's routine sections, in order
 `[{ "id": "codigo-titan", "emoji": "🧩", "color": "red|gold|teal|green", "pinned": false, "more": true, "name": { "es": "…", "ca": "…", "en": "…" } }]`.
@@ -130,7 +142,7 @@ exercises. Open sections (routines and library) are remembered in `localStorage`
 Each key holds `{ "es": [...], "ca": [...], "en": [...] }`. A line is picked at random and is not repeated twice in a
 row. Placeholders: `{name}` is the exercise name, `{n}` is a number, and `{reps}` is the reps.
 Keys: `hello` (on the hub), `start`, `prep` (get ready), `go`, `halfway`, `last3`, `repsGo`, `repsDone`, `rest`, `nextUp`,
-`roundDone`, `finish`, `motto`, `paused`, `ready` (resuming a paused set, over the 3-2-1), `repsOne` (a single-rep step such as a strict pull-up, instead of `repsGo`),
+`roundDone`, `water`, `recover`, `sameAgain` (`{n}` of `{total}`), `flow` (`{name}`), `finish`, `motto`, `paused`, `ready` (resuming a paused set, over the 3-2-1), `repsOne` (a single-rep step such as a strict pull-up, instead of `repsGo`),
 `equipSet` and `equipAway` (`{x}` is a station with its article, "las mancuernas"). Each spoken line takes under 5 s to say.
 
 ### Level-up marks: `localStorage` `gym-coach.feel` (0.5.0)

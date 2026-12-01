@@ -74,7 +74,6 @@
             "mode": "time",
             "seconds": 45,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -115,7 +114,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -156,7 +154,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -223,7 +220,6 @@
             "mode": "time",
             "seconds": 15,
             "weight": false,
-            "restAfter": 45,
             "cues": [
               {
                 "at": 0,
@@ -257,7 +253,6 @@
             "seconds": 20,
             "weight": false,
             "beeps": false,
-            "restAfter": 45,
             "cues": [
               {
                 "at": 0,
@@ -310,15 +305,13 @@
           "en": "Strict pull-ups"
         },
         "rounds": 4,
-        "restBetweenRounds": 60,
         "steps": [
           {
             "exercise": "dominada-estricta",
             "mode": "reps",
             "reps": 1,
             "estSeconds": 10,
-            "weight": false,
-            "restAfter": 60
+            "weight": false
           }
         ]
       },
@@ -336,7 +329,6 @@
             "seconds": 5,
             "weight": false,
             "beeps": false,
-            "restAfter": 60,
             "cues": [
               {
                 "at": 0,
@@ -362,7 +354,6 @@
             "seconds": 5,
             "weight": false,
             "beeps": false,
-            "restAfter": 60,
             "cues": [
               {
                 "at": 0,
@@ -388,7 +379,6 @@
             "seconds": 5,
             "weight": false,
             "beeps": false,
-            "restAfter": 60,
             "cues": [
               {
                 "at": 0,
@@ -424,7 +414,6 @@
             "seconds": 15,
             "weight": false,
             "beeps": false,
-            "restAfter": 60,
             "cues": [
               {
                 "at": 0,
@@ -458,7 +447,6 @@
             "seconds": 30,
             "weight": false,
             "beeps": false,
-            "restAfter": 45,
             "cues": [
               {
                 "at": 0,
@@ -525,7 +513,6 @@
             "mode": "time",
             "seconds": 40,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -566,7 +553,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -607,7 +593,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 0,
             "cues": [
               {
                 "at": 0,
@@ -675,14 +660,12 @@
           "en": "Mobility"
         },
         "rounds": 2,
-        "restBetweenRounds": 30,
         "steps": [
           {
             "exercise": "circulos-brazos",
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -723,7 +706,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -780,7 +762,6 @@
             "mode": "time",
             "seconds": 45,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -837,7 +818,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -894,8 +874,7 @@
             "mode": "reps",
             "reps": 10,
             "estSeconds": 40,
-            "weight": false,
-            "restAfter": 20
+            "weight": false
           }
         ]
       },
@@ -912,7 +891,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -953,7 +931,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 0,
             "cues": [
               {
                 "at": 0,
@@ -1021,7 +998,6 @@
           "en": "Squeeze"
         },
         "rounds": 3,
-        "restBetweenRounds": 60,
         "steps": [
           {
             "exercise": "apreton-titan",
@@ -1029,7 +1005,6 @@
             "seconds": 45,
             "weight": false,
             "beeps": false,
-            "restAfter": 60,
             "cues": [
               {
                 "at": 0,
@@ -1151,7 +1126,6 @@
             "mode": "time",
             "seconds": 45,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -1208,7 +1182,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -1265,8 +1238,7 @@
             "mode": "reps",
             "reps": 10,
             "estSeconds": 40,
-            "weight": false,
-            "restAfter": 20
+            "weight": false
           }
         ]
       }
@@ -1306,7 +1278,6 @@
             "mode": "time",
             "seconds": 600,
             "weight": false,
-            "restAfter": 30,
             "cues": [
               {
                 "at": 0,
@@ -1414,7 +1385,6 @@
           "en": "Strength block"
         },
         "rounds": 3,
-        "restBetweenRounds": 60,
         "steps": [
           {
             "exercise": "sentadilla-goblet",
@@ -1422,7 +1392,6 @@
             "reps": 20,
             "estSeconds": 100,
             "weight": true,
-            "restAfter": 30,
             "repsMax": 25
           },
           {
@@ -1430,8 +1399,7 @@
             "mode": "reps",
             "estSeconds": 45,
             "weight": false,
-            "toFailure": true,
-            "restAfter": 30
+            "toFailure": true
           },
           {
             "exercise": "remo-mancuerna",
@@ -1439,7 +1407,6 @@
             "reps": 12,
             "estSeconds": 90,
             "weight": true,
-            "restAfter": 30,
             "repsMax": 15
           },
           {
@@ -1448,7 +1415,6 @@
             "reps": 15,
             "estSeconds": 80,
             "weight": true,
-            "restAfter": 30,
             "repsMax": 20
           },
           {
@@ -1457,7 +1423,6 @@
             "reps": 8,
             "estSeconds": 45,
             "weight": true,
-            "restAfter": 30,
             "repsMax": 12
           }
         ]
@@ -1469,7 +1434,6 @@
           "en": "Arms and upper back"
         },
         "rounds": 2,
-        "restBetweenRounds": 60,
         "steps": [
           {
             "exercise": "extension-triceps",
@@ -1477,7 +1441,6 @@
             "reps": 8,
             "estSeconds": 45,
             "weight": true,
-            "restAfter": 15,
             "repsMax": 12
           },
           {
@@ -1486,7 +1449,6 @@
             "reps": 10,
             "estSeconds": 90,
             "weight": true,
-            "restAfter": 15,
             "repsMax": 15
           },
           {
@@ -1495,7 +1457,6 @@
             "reps": 8,
             "estSeconds": 45,
             "weight": true,
-            "restAfter": 60,
             "repsMax": 12
           }
         ]
@@ -1530,14 +1491,12 @@
           "en": "The iron seal"
         },
         "rounds": 2,
-        "restBetweenRounds": 45,
         "steps": [
           {
             "exercise": "rueda-abdominal",
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 30,
             "cues": [
               {
                 "at": 0,
@@ -1579,7 +1538,6 @@
             "seconds": 30,
             "weight": false,
             "beeps": false,
-            "restAfter": 45,
             "cues": [
               {
                 "at": 0,
@@ -1669,7 +1627,6 @@
             "mode": "time",
             "seconds": 40,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -1710,7 +1667,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -1751,7 +1707,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 0,
             "cues": [
               {
                 "at": 0,
@@ -1826,7 +1781,6 @@
             "seconds": 20,
             "weight": false,
             "beeps": false,
-            "restAfter": 45,
             "cues": [
               {
                 "at": 0,
@@ -1879,15 +1833,13 @@
           "en": "Strict pull-ups"
         },
         "rounds": 3,
-        "restBetweenRounds": 60,
         "steps": [
           {
             "exercise": "dominada-estricta",
             "mode": "reps",
             "reps": 1,
             "estSeconds": 10,
-            "weight": false,
-            "restAfter": 60
+            "weight": false
           }
         ]
       },
@@ -1898,7 +1850,6 @@
           "en": "Pull-up negatives"
         },
         "rounds": 3,
-        "restBetweenRounds": 30,
         "steps": [
           {
             "exercise": "dominada-negativa",
@@ -1906,7 +1857,6 @@
             "seconds": 6,
             "weight": false,
             "beeps": false,
-            "restAfter": 30,
             "cues": [
               {
                 "at": 0,
@@ -1935,7 +1885,6 @@
           "en": "Dip negatives"
         },
         "rounds": 3,
-        "restBetweenRounds": 60,
         "steps": [
           {
             "exercise": "fondos-negativos",
@@ -1943,7 +1892,6 @@
             "seconds": 25,
             "weight": false,
             "beeps": false,
-            "restAfter": 60,
             "cues": [
               {
                 "at": 0,
@@ -2025,7 +1973,6 @@
             "mode": "time",
             "seconds": 600,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -2092,7 +2039,6 @@
             "mode": "time",
             "seconds": 45,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -2149,7 +2095,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 15,
             "cues": [
               {
                 "at": 0,
@@ -2206,7 +2151,6 @@
             "mode": "time",
             "seconds": 60,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -2263,7 +2207,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 10,
             "cues": [
               {
                 "at": 0,
@@ -2304,7 +2247,6 @@
             "mode": "time",
             "seconds": 30,
             "weight": false,
-            "restAfter": 0,
             "cues": [
               {
                 "at": 0,
@@ -2372,14 +2314,12 @@
           "en": "Hang"
         },
         "rounds": 2,
-        "restBetweenRounds": 40,
         "steps": [
           {
             "exercise": "cuelgue-activo",
             "mode": "time",
             "seconds": 20,
             "weight": false,
-            "restAfter": 40,
             "cues": [
               {
                 "at": 0,
@@ -2423,7 +2363,6 @@
             "seconds": 45,
             "weight": false,
             "beeps": false,
-            "restAfter": 0,
             "cues": [
               {
                 "at": 0,

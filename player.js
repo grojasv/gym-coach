@@ -6,6 +6,10 @@
     prep: { es: 'Prepárate', ca: 'Prepara’t', en: 'Get ready' },
     work: { es: '¡A tope!', ca: 'A tope!', en: 'Go!' },
     rest: { es: 'Descanso', ca: 'Descans', en: 'Rest' },
+    rest_change: { es: 'Cambio y agua', ca: 'Canvi i aigua', en: 'Change and water' },
+    rest_between: { es: 'Estira', ca: 'Estira', en: 'Stretch' },
+    rest_recover: { es: 'Recupera', ca: 'Recupera', en: 'Recover' },
+    rest_flow: { es: 'Enlaza', ca: 'Enllaça', en: 'Flow' },
     done: { es: '¡Victoria!', ca: 'Victòria!', en: 'Victory!' },
     start: { es: 'Empezar', ca: 'Comença', en: 'Start' },
     finished: { es: 'Hecho', ca: 'Fet', en: 'Done' },
@@ -73,6 +77,16 @@
   const TIP_GAP = 8; // seconds of silence before El Titán adds an exercise tip during a set
 
   // ---------- timeline ----------
+  // Rest types (SPEC § Rest types, Guille 2026-12-01): change = a new block on other equipment (move the kit, drink water);
+  // recover = after a hard set; between = after a normal set, or other equipment inside a block; flow = after a light move.
+  const REST = { change: 90, recover: 45, between: 30, flow: 10 };
+  function restType(p, n) { // p: the set just done, n: the next one
+    if (p.restOverride) return p.restOverride; // a step's "rest" in routines.json wins (also "none")
+    if (p.block !== n.block && p.station !== n.station) return 'change';
+    if (p.ex.effort === 'hard') return 'recover';
+    if (p.ex.effort === 'normal' || p.station !== n.station) return 'between';
+    return 'flow';
+  }
   function buildTimeline(routine, exercises) {
     const items = [];
     if (routine.prepare) items.push({ kind: 'prep', seconds: routine.prepare });
@@ -85,19 +99,24 @@
           const est = step.mode === 'time' ? step.seconds
             : (step.estSeconds || (step.toFailure ? FAILURE_EST : (step.reps || 10) * REPS_EST));
           items.push({ kind: 'work', mode: step.mode, seconds: step.mode === 'time' ? step.seconds : null, est,
-            reps: step.reps, repsMax: step.repsMax, toFailure: !!step.toFailure, beeps: step.beeps !== false, weight: !!step.weight, exId: step.exercise, ex, cues: step.cues || [], block, round: r + 1, rounds });
-          const lastStep = s === block.steps.length - 1;
-          const rest = lastStep && r < rounds - 1 && block.restBetweenRounds != null ? block.restBetweenRounds : step.restAfter;
-          if (rest > 0) items.push({ kind: 'rest', seconds: rest });
+            reps: step.reps, repsMax: step.repsMax, toFailure: !!step.toFailure, beeps: step.beeps !== false, weight: !!step.weight, exId: step.exercise, ex, cues: step.cues || [], block, round: r + 1, rounds, restOverride: step.rest });
         });
       }
     });
-    while (items.length && items[items.length - 1].kind === 'rest') items.pop(); // no rest after the last set
-    items.push({ kind: 'done', seconds: null });
-    // Stations (SPEC § Player): "set up" on the prep/rest before a station's first use, "put away" after its last use.
+    // Stations (SPEC § Player): an exercise's first equipment; the floor is none.
     const STATION = window.Detail?.STATION || {};
+    items.forEach((it) => { if (it.kind === 'work') it.station = STATION[it.ex.equipment[0]] || null; });
+    // Rests (SPEC § Rest types): one between every two sets, its type worked out from them, its length fixed by type.
+    for (let i = items.length - 1; i > 0; i--) {
+      const p = items[i - 1], n = items[i];
+      if (p.kind !== 'work') continue;
+      const type = restType(p, n);
+      if (type !== 'none') items.splice(i, 0, { kind: 'rest', rest: type, seconds: REST[type] });
+    }
+    items.forEach((it) => delete it.restOverride);
+    items.push({ kind: 'done', seconds: null });
+    // "Set up" on the prep/rest before a station's first use, "put away" after its last use.
     const work = items.map((it, i) => [it, i]).filter(([it]) => it.kind === 'work');
-    work.forEach(([it]) => { it.station = STATION[it.ex.equipment[0]] || null; });
     const where = (i) => (items[i] && items[i].kind !== 'done' ? items[i] : null);
     [...new Set(work.map(([it]) => it.station).filter(Boolean))].forEach((st) => {
       const uses = work.filter(([it]) => it.station === st).map(([, i]) => i);
@@ -284,7 +303,7 @@
     function noteContext(it) {
       const ex = it.kind === 'work' ? it : it.next;
       const name = ex ? `${ex.ex.n ? `E${ex.ex.n} ` : ''}${t(ex.ex.name)}` : '';
-      if (it.kind === 'rest') return `${t(TEXT.rest)} ${it.seconds} s · ${t(TEXT.next)}: ${name}`;
+      if (it.kind === 'rest') return `${t(TEXT[`rest_${it.rest}`])} ${it.seconds} s · ${t(TEXT.next)}: ${name}`;
       if (it.kind === 'prep') return `${t(TEXT.prep)} · ${name}`;
       return `${name} · ${t(TEXT.round)} ${it.round}/${it.rounds}`;
     }
@@ -299,7 +318,7 @@
         const text = (root.querySelector('[data-note]')?.value || '').trim();
         if (text || noteTag) {
           const ex = it.kind === 'work' ? it : it.next, prev = it.kind === 'rest' ? prevWorkOf(idx) : null;
-          opts.onNote?.({ at: new Date().toISOString(), routine: routine.id, kind: it.kind, ex: ex?.exId || null, prev: prev?.exId || null,
+          opts.onNote?.({ at: new Date().toISOString(), routine: routine.id, kind: it.kind, rest: it.rest, ex: ex?.exId || null, prev: prev?.exId || null,
             seconds: it.kind === 'work' ? (it.seconds || it.est) : it.seconds, round: (ex || {}).round, rounds: (ex || {}).rounds,
             block: ex ? t(ex.block.name) : '', tag: noteTag, text });
           // Fácil / Duro mid-workout is the same rating as the end screen (same session), so it never counts twice.
@@ -371,7 +390,7 @@
         const nameIt = it.kind === 'work' ? it : it.next;
         // Time left, so a re-render while paused (pause, info overlay, mute) shows where the clock stopped.
         const left = Math.min(it.seconds, Math.max(0, (pausedLeft != null ? pausedLeft : endAt - Date.now()) / 1000));
-        center = `<div class="p-phase">${esc(t(TEXT[it.kind]))}</div>
+        center = `<div class="p-phase">${esc(t(TEXT[it.kind === 'rest' ? `rest_${it.rest}` : it.kind]))}</div>
           <div class="timer">${ring(left / it.seconds)}<span class="secs">${fmt(Math.ceil(left))}</span></div>
           <h2 class="p-title small">${nameIt ? exName(nameIt.exId, t(nameIt.ex.name), it.kind === 'work' ? '' : `${esc(t(TEXT.next))}: `) : ''}</h2>
           ${it.kind !== 'work' ? equipLine(it) : ''}${it.kind !== 'work' && it.askKg ? kgField() : ''}`;
@@ -426,15 +445,22 @@
             else sayKey('repsGo', { reps: it.repsMax ? `${it.reps} ${t(TEXT.to)} ${it.repsMax}` : it.reps }); }
           else if (!it.cues.length) sayKey('go'); // authored cues replace the generic lines
         } else if (it.kind === 'rest') {
+          // Each rest type has its own script (SPEC § Rest types). The queue drops what no longer fits before the 3-2-1.
           beep(660, 380);
-          const prevWork = items.slice(0, idx).reverse().find((x) => x.kind === 'work');
-          if (prevWork && prevWork.round === prevWork.rounds && it.next && it.next.block !== prevWork.block) sayKey('roundDone');
-          else sayKey('rest');
-          equip();
-          if (it.next) sayKey('nextUp', { name: t(it.next.ex.name) });
-          const tips = it.next?.ex.cues;
-          const n = tips ? Math.floor(Math.random() * (tips.es || []).length) : -1;
-          if (it.seconds >= 25 && n >= 0) sayL(Object.fromEntries(Object.entries(tips).map(([k, v]) => [k, v[n % v.length]])));
+          const prevWork = items[idx - 1], nx = it.next, name = nx ? t(nx.ex.name) : '';
+          const blockDone = prevWork?.kind === 'work' && nx && nx.block !== prevWork.block;
+          if (it.rest === 'flow') { if (nx) sayKey('flow', { name }); }
+          else if (it.rest === 'recover' && nx?.exId === prevWork?.exId) { // another set of the same: breathe, set N of M
+            sayKey('recover'); sayKey('sameAgain', { n: nx.round, total: nx.rounds });
+          } else {
+            if (blockDone) sayKey('roundDone');
+            if (it.rest === 'change') { equip(); sayKey('water'); }
+            else { sayKey(it.rest === 'recover' ? 'recover' : 'rest'); equip(); }
+            if (nx) sayKey('nextUp', { name });
+            const tips = nx?.ex.cues;
+            const n = tips ? Math.floor(Math.random() * (tips.es || []).length) : -1;
+            if (it.rest !== 'recover' && n >= 0) sayL(Object.fromEntries(Object.entries(tips).map(([k, v]) => [k, v[n % v.length]])));
+          }
         } else if (it.kind === 'done') finish();
         queuing = false;
         if (!(it.kind === 'work' && it.seconds)) drain(); // a timed set says its first cue first (tick)
@@ -651,5 +677,5 @@
   }
 
   const exitAsk = () => { const l = document.documentElement.lang; return TEXT.exitAsk[l] || TEXT.exitAsk.es; };
-  window.Player = { open, buildTimeline, duration, fmtLen, exitAsk, SESSION_KEY, RESUME_MAX };
+  window.Player = { open, buildTimeline, REST, duration, fmtLen, exitAsk, SESSION_KEY, RESUME_MAX };
 })();

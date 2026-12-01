@@ -47,6 +47,7 @@ for (const [id, ex] of Object.entries(exercises)) {
   if (ex.safety) localized(`${w}.safety`, ex.safety);
   if (!Array.isArray(ex.equipment) || !ex.equipment.length) err(w, 'no equipment');
   else ex.equipment.forEach((e) => { if (!EQUIPMENT.includes(e)) err(w, `unknown equipment ${e}`); });
+  if (!['light', 'normal', 'hard'].includes(ex.effort)) err(w, 'effort must be light, normal or hard (it sets the rest after it)');
 }
 
 // Stable reference numbers: E<n> for exercises, R<n> for routines. Unique; new items take the next free number.
@@ -75,6 +76,7 @@ for (const r of routines) {
   (r.blocks || []).forEach((b, bi) => {
     if (b.routine) { if (!routines.some((x) => x.id === b.routine)) err(`${w}.blocks[${bi}]`, `includes unknown routine ${b.routine}`); return; }
     localized(`${w}.blocks[${bi}].name`, b.name);
+    if ('restBetweenRounds' in b) err(`${w}.blocks[${bi}]`, 'restBetweenRounds is gone: rests come from their type (SPEC § Rest types)');
     (b.steps || []).forEach((s, si) => {
       const sw = `${w}.blocks[${bi}].steps[${si}]`;
       if (!exercises[s.exercise]) err(sw, `unknown exercise ${s.exercise}`);
@@ -98,7 +100,9 @@ for (const r of routines) {
         if (s.cues?.length) err(sw, 'reps steps take no timed cues');
         if (s.repsMax != null && !(s.repsMax > s.reps)) err(sw, 'repsMax must be above reps');
       } else err(sw, `mode must be time or reps, got ${s.mode}`);
-      if (s.restAfter != null && !(s.restAfter >= 0)) err(sw, 'bad restAfter');
+      // Rests are worked out by the player (SPEC § Rest types); a step can only force a type.
+      if (s.rest != null && !['change', 'recover', 'between', 'flow', 'none'].includes(s.rest)) err(sw, `rest must be change, recover, between, flow or none, got ${s.rest}`);
+      if ('restAfter' in s) err(sw, 'restAfter is gone: rests come from their type (SPEC § Rest types)');
     });
   });
 }
@@ -111,11 +115,12 @@ const walk = (id, seen) => (byId[id]?.blocks || []).forEach((b) => {
 });
 routines.forEach((r) => walk(r.id, [r.id]));
 
-const KEYS = ['hello', 'start', 'prep', 'go', 'halfway', 'last3', 'repsGo', 'repsDone', 'rest', 'nextUp', 'roundDone', 'finish', 'motto', 'paused', 'ready', 'repsOne', 'equipSet', 'equipAway'];
+const KEYS = ['hello', 'start', 'prep', 'go', 'halfway', 'last3', 'repsGo', 'repsDone', 'rest', 'water', 'recover', 'sameAgain', 'flow', 'nextUp', 'roundDone', 'finish', 'motto', 'paused', 'ready', 'repsOne', 'equipSet', 'equipAway'];
 const lines = read('lines.json');
 for (const k of KEYS) { localized(`lines.${k}`, lines[k], { list: true, maxWords: 18 }); spoken(`lines.${k}`, lines[k]); }
 LANGS.forEach((l) => {
-  (lines.nextUp?.[l] || []).forEach((x, i) => { if (!x.includes('{name}')) err(`lines.nextUp.${l}[${i}]`, 'needs {name}'); });
+  ['nextUp', 'flow'].forEach((k) => (lines[k]?.[l] || []).forEach((x, i) => { if (!x.includes('{name}')) err(`lines.${k}.${l}[${i}]`, 'needs {name}'); }));
+  (lines.sameAgain?.[l] || []).forEach((x, i) => { if (!x.includes('{n}') || !x.includes('{total}')) err(`lines.sameAgain.${l}[${i}]`, 'needs {n} and {total}'); });
   (lines.repsGo?.[l] || []).forEach((x, i) => { if (!x.includes('{reps}')) err(`lines.repsGo.${l}[${i}]`, 'needs {reps}'); });
 });
 

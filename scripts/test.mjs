@@ -28,26 +28,41 @@ const kinds = (items) => items.map((i) => (i.kind === 'work' ? i.exId : `${i.kin
 
 // ----- a small made-up routine: exact timeline -----
 const EX = {
-  a: { name: { es: 'A' }, equipment: ['floor'] },
-  d: { name: { es: 'D' }, equipment: ['dumbbells'] },
-  p: { name: { es: 'P' }, equipment: ['pullup-bar'] },
-  k: { name: { es: 'K' }, equipment: ['knee-raise'] },
+  a: { name: { es: 'A' }, equipment: ['floor'], effort: 'light' },
+  b: { name: { es: 'B' }, equipment: ['floor'], effort: 'light' },
+  d: { name: { es: 'D' }, equipment: ['dumbbells'], effort: 'normal' },
+  p: { name: { es: 'P' }, equipment: ['pullup-bar'], effort: 'hard' },
+  k: { name: { es: 'K' }, equipment: ['knee-raise'], effort: 'normal' },
 };
 const mini = { id: 'mini', prepare: 10, blocks: [
-  { name: { es: 'One' }, rounds: 2, restBetweenRounds: 60, steps: [
-    { exercise: 'a', mode: 'time', seconds: 30, restAfter: 15 },
-    { exercise: 'd', mode: 'reps', reps: 10, repsMax: 12, estSeconds: 40, weight: true, restAfter: 20 }] },
+  { name: { es: 'One' }, rounds: 2, steps: [
+    { exercise: 'a', mode: 'time', seconds: 30 },
+    { exercise: 'd', mode: 'reps', reps: 10, repsMax: 12, estSeconds: 40, weight: true }] },
   { name: { es: 'Two' }, rounds: 1, steps: [
-    { exercise: 'p', mode: 'reps', reps: 1, estSeconds: 10, restAfter: 0 },
-    { exercise: 'k', mode: 'time', seconds: 20, restAfter: 30 }] },
+    { exercise: 'p', mode: 'reps', reps: 1, estSeconds: 10 },
+    { exercise: 'k', mode: 'time', seconds: 20 }] },
 ] };
 const m = Player.buildTimeline(mini, EX);
+const rests = (items) => items.filter((i) => i.kind === 'rest').map((i) => `${i.rest}${i.seconds}`).join(' ');
 
-test('order: prep, sets, rests; the between-rounds rest replaces the last step rest; no rest at the end', () => {
-  assert.equal(kinds(m), 'prep10 a rest15 d rest60 a rest15 d rest20 p k done');
+test('order: prep, sets, a rest between every two sets, none at the end', () => {
+  assert.equal(kinds(m), 'prep10 a rest30 d rest30 a rest30 d rest90 p rest45 k done');
+});
+test('rest types: in-block equipment change is between (not flow), new block on other kit is change, after hard is recover', () => {
+  assert.equal(rests(m), 'between30 between30 between30 change90 recover45');
+});
+test('flow after a light move on the same kit; recover between sets of a hard one; a step can force a type or none', () => {
+  const r = { blocks: [{ name: {}, rounds: 2, steps: [{ exercise: 'a', mode: 'time', seconds: 20 }, { exercise: 'b', mode: 'time', seconds: 20 }] },
+    { name: {}, rounds: 2, steps: [{ exercise: 'p', mode: 'reps', reps: 3 }] },
+    { name: {}, steps: [{ exercise: 'k', mode: 'time', seconds: 20, rest: 'none' }, { exercise: 'k', mode: 'time', seconds: 20, rest: 'flow' }, { exercise: 'd', mode: 'reps', reps: 5 }] }] };
+  // a b a b | p p | k k d : floor → tower is a change; tower → tower in a new block (p → k) is by effort: recover.
+  assert.equal(rests(Player.buildTimeline(r, EX)), 'flow10 flow10 flow10 change90 recover45 recover45 flow10');
+});
+test('the lengths are fixed per type', () => {
+  assert.deepEqual(Player.REST, { change: 90, recover: 45, between: 30, flow: 10 });
 });
 test('duration is the sum of the steps, reps sets by their estimate', () => {
-  assert.equal(Player.duration(m), 10 + 30 + 15 + 40 + 60 + 30 + 15 + 40 + 20 + 10 + 20);
+  assert.equal(Player.duration(m), 10 + 30 + 30 + 40 + 30 + 30 + 30 + 40 + 90 + 10 + 45 + 20);
 });
 test('rounds are numbered and each prep/rest knows the next set', () => {
   assert.deepEqual(m.filter((i) => i.exId === 'd').map((i) => `${i.round}/${i.rounds}`), ['1/2', '2/2']);
