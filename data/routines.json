@@ -929,119 +929,216 @@
     ]
   },
   {
-    "id": "apreton-titan",
-    "n": 9,
+    "id": "cuelgue-nivel-1",
+    "n": 13,
     "group": "principales",
     "name": {
-      "es": "Agarre con hand grip",
-      "ca": "Agafada amb hand grip",
-      "en": "Hand grip strength"
+      "es": "Colgado diario · nivel 1",
+      "ca": "Penjat diari · nivell 1",
+      "en": "Daily hang · level 1"
     },
     "subtitle": {
-      "es": "El Apretón de Titán · mientras caminas",
-      "ca": "L'Estreta del Titan · mentre camines",
-      "en": "El Apretón de Titán · while walking"
+      "es": "Semana uno · un minuto colgado",
+      "ca": "Setmana u · un minut penjat",
+      "en": "Week one · one minute hanging"
     },
     "summary": {
-      "es": "Hand grip mientras caminas tus pasos: lunes, jueves y viernes. Nunca antes del pádel.",
-      "ca": "Hand grip mentre camines els teus passos: dilluns, dijous i divendres. Mai abans del pàdel.",
-      "en": "Hand grip while you walk your steps: Monday, Thursday and Friday. Never before padel."
+      "es": "Cuatro cuelgues cortos, a diario. Empieza en activo y, si cedes, pasa a pasivo. Apoya los pies si hace falta. Nunca antes del pádel.",
+      "ca": "Quatre penjades curtes, cada dia. Comença en actiu i, si cedeixes, passa a passiu. Recolza els peus si cal. Mai abans del pàdel.",
+      "en": "Four short hangs, every day. Start active and, if you give out, go passive. Use your feet if you need to. Never before padel."
     },
     "prepare": 10,
     "blocks": [
       {
         "name": {
-          "es": "Apretón",
-          "ca": "Estrenyuda",
-          "en": "Squeeze"
+          "es": "Cuelgue",
+          "ca": "Penjada",
+          "en": "Hang"
         },
-        "rounds": 3,
+        "rounds": 4,
         "steps": [
           {
-            "exercise": "apreton-titan",
+            "exercise": "cuelgue-activo-pasivo",
             "mode": "time",
-            "seconds": 45,
+            "seconds": 15,
             "weight": false,
-            "beeps": false,
             "cues": [
               {
                 "at": 0,
                 "text": {
-                  "es": "¡Aprieta fuerte, las dos manos!",
-                  "ca": "Estreny fort, les dues mans!",
-                  "en": "Squeeze hard, both hands!"
+                  "es": "Activo: hombros abajo, pecho arriba.",
+                  "ca": "Actiu: espatlles avall, pit amunt.",
+                  "en": "Active: shoulders down, chest up."
                 }
               },
               {
                 "at": 6,
                 "text": {
-                  "es": "Abre lento.",
-                  "ca": "Obre a poc a poc.",
-                  "en": "Open slowly."
+                  "es": "Si cedes, pasa a pasivo y respira.",
+                  "ca": "Si cedeixes, passa a passiu i respira.",
+                  "en": "If you give out, go passive and breathe."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cuelgue-nivel-2",
+    "n": 14,
+    "group": "principales",
+    "name": {
+      "es": "Colgado diario · nivel 2",
+      "ca": "Penjat diari · nivell 2",
+      "en": "Daily hang · level 2"
+    },
+    "subtitle": {
+      "es": "Semanas dos y tres · dos minutos colgado",
+      "ca": "Setmanes dues i tres · dos minuts penjat",
+      "en": "Weeks two and three · two minutes hanging"
+    },
+    "summary": {
+      "es": "Cuatro cuelgues de medio minuto, a diario. Primero activo, luego pasivo. Sube al nivel tres cuando aguantes los cuatro sin pies. Nunca antes del pádel.",
+      "ca": "Quatre penjades de mig minut, cada dia. Primer actiu, després passiu. Puja al nivell tres quan aguantis les quatre sense peus. Mai abans del pàdel.",
+      "en": "Four half-minute hangs, every day. Active first, then passive. Move to level three when you hold all four without your feet. Never before padel."
+    },
+    "prepare": 10,
+    "blocks": [
+      {
+        "name": {
+          "es": "Cuelgue",
+          "ca": "Penjada",
+          "en": "Hang"
+        },
+        "rounds": 4,
+        "steps": [
+          {
+            "exercise": "cuelgue-activo-pasivo",
+            "mode": "time",
+            "seconds": 30,
+            "weight": false,
+            "cues": [
+              {
+                "at": 0,
+                "text": {
+                  "es": "Activo: hombros abajo, pecho arriba.",
+                  "ca": "Actiu: espatlles avall, pit amunt.",
+                  "en": "Active: shoulders down, chest up."
                 }
               },
               {
-                "at": 9,
+                "at": 8,
                 "text": {
-                  "es": "¡Aprieta! Muñeca recta.",
-                  "ca": "Estreny! Canell recte.",
-                  "en": "Squeeze! Wrist straight."
+                  "es": "Abdomen firme, sin balancearte.",
+                  "ca": "Abdomen ferm, sense balancejar-te.",
+                  "en": "Abs braced, no swinging."
                 }
               },
               {
                 "at": 15,
                 "text": {
-                  "es": "Abre lento.",
-                  "ca": "Obre a poc a poc.",
-                  "en": "Open slowly."
+                  "es": "Si cedes, pasa a pasivo y respira.",
+                  "ca": "Si cedeixes, passa a passiu i respira.",
+                  "en": "If you give out, go passive and breathe."
                 }
               },
               {
-                "at": 18,
+                "at": 21,
                 "text": {
-                  "es": "¡Aprieta! Hombro bajo.",
-                  "ca": "Estreny! Espatlla baixa.",
-                  "en": "Squeeze! Shoulder down."
+                  "es": "Pasivo: deja que la espalda se estire.",
+                  "ca": "Passiu: deixa que l'esquena s'estiri.",
+                  "en": "Passive: let your back stretch out."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cuelgue-nivel-3",
+    "n": 15,
+    "group": "principales",
+    "name": {
+      "es": "Colgado diario · nivel 3",
+      "ca": "Penjat diari · nivell 3",
+      "en": "Daily hang · level 3"
+    },
+    "subtitle": {
+      "es": "Semana cuatro · tres minutos colgado",
+      "ca": "Setmana quatre · tres minuts penjat",
+      "en": "Week four · three minutes hanging"
+    },
+    "summary": {
+      "es": "Tres cuelgues de un minuto, a diario. Primero activo, luego pasivo. Con esto ya tienes casi todo el beneficio. Nunca antes del pádel.",
+      "ca": "Tres penjades d'un minut, cada dia. Primer actiu, després passiu. Amb això ja tens gairebé tot el benefici. Mai abans del pàdel.",
+      "en": "Three one-minute hangs, every day. Active first, then passive. This gets you most of the benefit. Never before padel."
+    },
+    "prepare": 10,
+    "blocks": [
+      {
+        "name": {
+          "es": "Cuelgue",
+          "ca": "Penjada",
+          "en": "Hang"
+        },
+        "rounds": 3,
+        "steps": [
+          {
+            "exercise": "cuelgue-activo-pasivo",
+            "mode": "time",
+            "seconds": 60,
+            "weight": false,
+            "cues": [
+              {
+                "at": 0,
+                "text": {
+                  "es": "Activo: hombros abajo, pecho arriba.",
+                  "ca": "Actiu: espatlles avall, pit amunt.",
+                  "en": "Active: shoulders down, chest up."
                 }
               },
               {
-                "at": 24,
+                "at": 10,
                 "text": {
-                  "es": "Abre lento.",
-                  "ca": "Obre a poc a poc.",
-                  "en": "Open slowly."
+                  "es": "Abdomen firme, sin balancearte.",
+                  "ca": "Abdomen ferm, sense balancejar-te.",
+                  "en": "Abs braced, no swinging."
                 }
               },
               {
-                "at": 27,
+                "at": 20,
                 "text": {
-                  "es": "¡Aprieta! Puño cerrado del todo.",
-                  "ca": "Estreny! Puny ben tancat.",
-                  "en": "Squeeze! Fist fully closed."
+                  "es": "Si cedes, pasa a pasivo y respira.",
+                  "ca": "Si cedeixes, passa a passiu i respira.",
+                  "en": "If you give out, go passive and breathe."
                 }
               },
               {
-                "at": 33,
+                "at": 30,
                 "text": {
-                  "es": "Abre lento.",
-                  "ca": "Obre a poc a poc.",
-                  "en": "Open slowly."
-                }
-              },
-              {
-                "at": 36,
-                "text": {
-                  "es": "¡Último apretón, con todo!",
-                  "ca": "Última estrenyuda, amb tot!",
-                  "en": "Last squeeze, all in!"
+                  "es": "Mitad. Dedos como ganchos, aguanta.",
+                  "ca": "Meitat. Dits com ganxos, aguanta.",
+                  "en": "Halfway. Fingers like hooks, hold on."
                 }
               },
               {
                 "at": 42,
                 "text": {
-                  "es": "Abre lento.",
-                  "ca": "Obre a poc a poc.",
-                  "en": "Open slowly."
+                  "es": "Pasivo: deja que la espalda se estire.",
+                  "ca": "Passiu: deixa que l'esquena s'estiri.",
+                  "en": "Passive: let your back stretch out."
+                }
+              },
+              {
+                "at": 50,
+                "text": {
+                  "es": "Últimos segundos, no sueltes la barra.",
+                  "ca": "Últims segons, no deixis la barra.",
+                  "en": "Last seconds, hold on to the bar."
                 }
               }
             ]
@@ -2322,6 +2419,128 @@
           "en": "Squeeze"
         },
         "rounds": 1,
+        "steps": [
+          {
+            "exercise": "apreton-titan",
+            "mode": "time",
+            "seconds": 45,
+            "weight": false,
+            "beeps": false,
+            "cues": [
+              {
+                "at": 0,
+                "text": {
+                  "es": "¡Aprieta fuerte, las dos manos!",
+                  "ca": "Estreny fort, les dues mans!",
+                  "en": "Squeeze hard, both hands!"
+                }
+              },
+              {
+                "at": 6,
+                "text": {
+                  "es": "Abre lento.",
+                  "ca": "Obre a poc a poc.",
+                  "en": "Open slowly."
+                }
+              },
+              {
+                "at": 9,
+                "text": {
+                  "es": "¡Aprieta! Muñeca recta.",
+                  "ca": "Estreny! Canell recte.",
+                  "en": "Squeeze! Wrist straight."
+                }
+              },
+              {
+                "at": 15,
+                "text": {
+                  "es": "Abre lento.",
+                  "ca": "Obre a poc a poc.",
+                  "en": "Open slowly."
+                }
+              },
+              {
+                "at": 18,
+                "text": {
+                  "es": "¡Aprieta! Hombro bajo.",
+                  "ca": "Estreny! Espatlla baixa.",
+                  "en": "Squeeze! Shoulder down."
+                }
+              },
+              {
+                "at": 24,
+                "text": {
+                  "es": "Abre lento.",
+                  "ca": "Obre a poc a poc.",
+                  "en": "Open slowly."
+                }
+              },
+              {
+                "at": 27,
+                "text": {
+                  "es": "¡Aprieta! Puño cerrado del todo.",
+                  "ca": "Estreny! Puny ben tancat.",
+                  "en": "Squeeze! Fist fully closed."
+                }
+              },
+              {
+                "at": 33,
+                "text": {
+                  "es": "Abre lento.",
+                  "ca": "Obre a poc a poc.",
+                  "en": "Open slowly."
+                }
+              },
+              {
+                "at": 36,
+                "text": {
+                  "es": "¡Último apretón, con todo!",
+                  "ca": "Última estrenyuda, amb tot!",
+                  "en": "Last squeeze, all in!"
+                }
+              },
+              {
+                "at": 42,
+                "text": {
+                  "es": "Abre lento.",
+                  "ca": "Obre a poc a poc.",
+                  "en": "Open slowly."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "apreton-titan",
+    "n": 9,
+    "group": "rapidas",
+    "name": {
+      "es": "Agarre con hand grip",
+      "ca": "Agafada amb hand grip",
+      "en": "Hand grip strength"
+    },
+    "subtitle": {
+      "es": "El Apretón de Titán · mientras caminas",
+      "ca": "L'Estreta del Titan · mentre camines",
+      "en": "El Apretón de Titán · while walking"
+    },
+    "summary": {
+      "es": "Hand grip mientras caminas tus pasos: lunes, jueves y viernes. Nunca antes del pádel.",
+      "ca": "Hand grip mentre camines els teus passos: dilluns, dijous i divendres. Mai abans del pàdel.",
+      "en": "Hand grip while you walk your steps: Monday, Thursday and Friday. Never before padel."
+    },
+    "prepare": 10,
+    "blocks": [
+      {
+        "name": {
+          "es": "Apretón",
+          "ca": "Estrenyuda",
+          "en": "Squeeze"
+        },
+        "rounds": 3,
         "steps": [
           {
             "exercise": "apreton-titan",

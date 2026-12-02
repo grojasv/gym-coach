@@ -40,7 +40,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
 | Durations | Configurable per routine. The total is **computed from the steps, never typed in**. Target lengths later: 15 / 30 / 60 min. |
 | History | Basic log on the phone (`localStorage`): date, routine, done or partial, and the dumbbell weight. Guille has one pair of dumbbells at a fixed weight, so it's asked once per session and suggested next time (0.9.0). |
 | Style | One Lucha Libre look: wrestling-poster type, yellow mask gold, deep navy and hot red, with light and dark modes. |
-| Content | 28 exercises and 12 routines from Guille's Código Titán material (0.2.0), grouped on the hub (0.3.0). R6 extended to 15 min with more tower work (0.4.1). R1 uses all the equipment, about 60 min (0.6.0). Goals review 2026-11-07 (0.8.0): strict pull-up singles in R1 and R6, R12 Torre suave for clash days, hand grip while walking (R9), rep ranges, main routines pinned on the hub. |
+| Content | 28 exercises and 12 routines from Guille's Código Titán material (0.2.0), grouped on the hub (0.3.0). R6 extended to 15 min with more tower work (0.4.1). R1 uses all the equipment, about 60 min (0.6.0). Goals review 2026-11-07 (0.8.0): strict pull-up singles in R1 and R6, R12 Torre suave for clash days, hand grip while walking (R9), rep ranges, main routines pinned on the hub. Daily hang in 3 levels, R13–R15 with E29 (0.16.0); R9 hand grip moved to Más rutinas. |
 | Later | Gamification (boss HP bars, XP, FINAL BOSS round), the weekly calendar with a "today" card, progressions or levels. |
 
 ## Data
@@ -133,7 +133,7 @@ A step's `rest` forces a type (or `none`: straight into the next set). `effort` 
 
 ### `data/groups.json`: the hub's routine sections, in order
 `[{ "id": "codigo-titan", "emoji": "🧩", "color": "red|gold|teal|green", "pinned": false, "more": true, "name": { "es": "…", "ca": "…", "en": "…" } }]`.
-A `pinned` group (⭐ "Mis rutinas": R1, R6, R12, R9) shows its cards open on top of the hub without a header; every other
+A `pinned` group (⭐ "Mis rutinas": R1, R6, R12, R13–R15) shows its cards open on top of the hub without a header; every other
 group folds inside one "Más rutinas" section.
 Within a group, routines keep their order in `routines.json`. The equipment chips on each card are computed from its
 exercises. Open sections (routines and library) are remembered in `localStorage` `gym-coach.open`.

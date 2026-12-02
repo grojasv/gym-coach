@@ -2,6 +2,13 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.16.0] — 2026-12-02
+### Added
+- **Colgado diario (daily hang), in 3 levels:** R13 (4 × 15 s), R14 (4 × 30 s) and R15 (3 × 60 s). They turn the 4-week program from Captain Workout's video "What Happens When You Hang From a Bar Every Single Day" into sets: week 1, weeks 2–3, week 4. Each set starts active and relaxes into passive when the shoulders give out. Rests are Recover (45 s). Never before padel.
+- **E29 Cuelgue activo a pasivo** (effort `hard`). All three levels use it, so the "2 Easy in a row" mark tells you when to move up a level.
+### Changed
+- **R9 (hand grip) moves to 📦 Más rutinas → Rápidas.** The hang levels take its place in ⭐ Mis rutinas.
+
 ## [0.15.0] — 2026-12-01
 ### Changed
 - **Every workout step fits the screen, with no scrolling.** The player shrinks El Titán, the timer, the big numbers and the gaps until the step fits (down to half size), and grows them back on the next step. On an installed iPhone 13/14 the screen loses about 93 px to the notch and the home bar, and rests and reps sets overflowed by up to about 190 px. The text keeps its size.

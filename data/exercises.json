@@ -2225,5 +2225,93 @@
         "Raising your arms above shoulder height."
       ]
     }
+  },
+  "cuelgue-activo-pasivo": {
+    "n": 29,
+    "name": {
+      "es": "Cuelgue activo a pasivo",
+      "ca": "Penjada activa a passiva",
+      "en": "Active-to-passive hang"
+    },
+    "equipment": [
+      "pullup-bar"
+    ],
+    "effort": "hard",
+    "targets": {
+      "es": [
+        "agarre (antebrazos)",
+        "dorsales",
+        "trapecio inferior (escápulas)",
+        "hombros",
+        "core"
+      ],
+      "ca": [
+        "agafada (avantbraços)",
+        "dorsals",
+        "trapezi inferior (omòplats)",
+        "espatlles",
+        "core"
+      ],
+      "en": [
+        "grip (forearms)",
+        "lats",
+        "lower traps (shoulder blades)",
+        "shoulders",
+        "core"
+      ]
+    },
+    "how": {
+      "es": "Cuélgate de la barra de la torre con agarre a la anchura de los hombros y el pulgar alrededor de la barra. Empieza en activo: hombros abajo y atrás, pecho arriba y abdomen firme. Cuando los hombros cedan, pasa a pasivo sin soltar la barra: relaja hombros y espalda, deja que el peso te estire y respira hondo hasta el final de la serie. Si aún no aguantas la serie entera, apoya las puntas de los pies en los escalones.",
+      "ca": "Penja't de la barra de la torre amb una agafada a l'amplada de les espatlles i el polze al voltant de la barra. Comença en actiu: espatlles avall i enrere, pit amunt i abdomen ferm. Quan les espatlles cedeixin, passa a passiu sense deixar anar la barra: relaxa espatlles i esquena, deixa que el pes t'estiri i respira fondo fins al final de la sèrie. Si encara no aguantes la sèrie sencera, recolza les puntes dels peus als esglaons.",
+      "en": "Hang from the tower's bar with a shoulder-width grip and your thumb around the bar. Start active: shoulders down and back, chest up, abs braced. When your shoulders give out, switch to passive without letting go: relax your shoulders and back, let your weight stretch you out and breathe deeply until the end of the set. If you can't hold the whole set yet, rest your toes on the steps."
+    },
+    "cues": {
+      "es": [
+        "Activo: hombros abajo y atrás, pecho arriba.",
+        "Abdomen firme, cuerpo quieto, sin balancearte.",
+        "Si los hombros ceden, pasa a pasivo.",
+        "Pasivo: relaja la espalda, pero no sueltes la barra.",
+        "Respira hondo, dedos como ganchos de acero."
+      ],
+      "ca": [
+        "Actiu: espatlles avall i enrere, pit amunt.",
+        "Abdomen ferm, cos quiet, sense balancejar-te.",
+        "Si les espatlles cedeixen, passa a passiu.",
+        "Passiu: relaxa l'esquena, però no deixis la barra.",
+        "Respira fondo, dits com ganxos d'acer."
+      ],
+      "en": [
+        "Active: shoulders down and back, chest up.",
+        "Brace your abs, stay still, no swinging.",
+        "If your shoulders give out, go passive.",
+        "Passive: relax your back, but don't let go.",
+        "Breathe deep, fingers like steel hooks."
+      ]
+    },
+    "mistakes": {
+      "es": [
+        "Empezar en pasivo y no activar nunca los hombros.",
+        "Aflojar los dedos al pasar a pasivo.",
+        "Balancearte o dar impulso con las piernas.",
+        "Soltarte de golpe en vez de bajar por los escalones."
+      ],
+      "ca": [
+        "Començar en passiu i no activar mai les espatlles.",
+        "Afluixar els dits en passar a passiu.",
+        "Balancejar-te o agafar impuls amb les cames.",
+        "Deixar-te anar de cop en lloc de baixar pels esglaons."
+      ],
+      "en": [
+        "Starting passive and never engaging your shoulders.",
+        "Loosening your fingers when you switch to passive.",
+        "Swinging or kicking with your legs.",
+        "Dropping off the bar instead of stepping down."
+      ]
+    },
+    "safety": {
+      "es": "No te cuelgues antes del pádel. Para si notas un dolor agudo en el hombro y baja siempre apoyando los pies.",
+      "ca": "No et pengis abans del pàdel. Para si notes un dolor agut a l'espatlla i baixa sempre recolzant els peus.",
+      "en": "Don't hang before pádel. Stop if you feel sharp pain in your shoulder, and always step down with your feet."
+    }
   }
 }
