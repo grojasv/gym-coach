@@ -1,6 +1,7 @@
 // Builds the PWA icons from the mascot's head: node scripts/make-icons.mjs
-// Writes icons/icon.svg, icon-192.png, icon-512.png and apple-touch-icon.png (180, opaque).
-// PNGs are rasterized with resvg-py through uv (no npm dependencies).
+// Writes icons/icon.svg, icon-192.png, icon-512.png and apple-touch-icon.png (180, opaque),
+// plus docs/mascot.svg (El Titán full body, for the README).
+// PNGs are rasterized with resvg-py through uv (no npm dependencies). --svg-only skips them.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -48,6 +49,12 @@ ${head}
 const svgPath = join(outDir, 'icon.svg');
 writeFileSync(svgPath, svg);
 
+// The README mascot: a standalone SVG that GitHub can show through <img> (no CSS, no scripts).
+mkdirSync(join(root, 'docs'), { recursive: true });
+writeFileSync(join(root, 'docs', 'mascot.svg'), Titan.svg('cheer') + '\n');
+process.stdout.write('icon.svg\ndocs/mascot.svg\n');
+if (process.argv.includes('--svg-only')) process.exit(0);
+
 const py = `
 import sys, resvg_py
 svg_path, outdir = sys.argv[1], sys.argv[2]
@@ -60,4 +67,4 @@ for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-i
 const out = execFileSync('uv', ['run', '-q', '--with', 'resvg-py', 'python', '-I', '-c', py, svgPath, outDir], {
   encoding: 'utf8',
 });
-process.stdout.write('icon.svg\n' + out);
+process.stdout.write(out);
