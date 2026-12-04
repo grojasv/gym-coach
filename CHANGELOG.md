@@ -2,6 +2,17 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.16.1] — 2026-12-04
+### Added
+- **Link preview:** `icons/og.png` (1200×630, El Titán on gold) and the `og:` and `twitter:card` tags, so a shared link shows a card.
+- **A quiet RV Labs link** next to the version line in the footer.
+- **`?intro` in the URL replays the intro**, for tests and screenshots.
+- `docs/mascot.svg` (made by `scripts/make-icons.mjs`, which now also takes `--svg-only`) and `docs/DEVELOPMENT.md`.
+### Changed
+- The page title is now "Gym Coach · El Titán", and the description matches the manifest's.
+- The README has the shared RV Labs shape: mascot, pitch, phone screenshots, what it does. The technical part moved to `docs/DEVELOPMENT.md`.
+- The intro ignores taps while its curtain goes up, so a tap at the very end reaches the hub.
+
 ## [0.16.0] — 2026-12-02
 ### Added
 - **Colgado diario (daily hang), in 3 levels:** R13 (4 × 15 s), R14 (4 × 30 s) and R15 (3 × 60 s). They turn the 4-week program from Captain Workout's video "What Happens When You Hang From a Bar Every Single Day" into sets: week 1, weeks 2–3, week 4. Each set starts active and relaxes into passive when the shoulders give out. Rests are Recover (45 s). Never before padel.

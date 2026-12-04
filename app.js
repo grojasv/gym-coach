@@ -1,7 +1,7 @@
 // Gym Coach: the hub (routines, exercise library, history) and the shell (languages, install, footer).
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.16.0'; // keep in sync with CHANGELOG.md
+  const VERSION = '0.16.1'; // keep in sync with CHANGELOG.md
   const LANGS = ['es', 'ca', 'en'];
   const LOG_KEY = 'gym-coach.log';
   const FEEL_KEY = 'gym-coach.feel';
@@ -373,7 +373,7 @@
     foot.innerHTML = `<p>${esc(t(TEXT.disclaimer))}</p>
       ${standalone ? '' : `<button class="btn small" id="installBtn" type="button">📲 ${esc(t(TEXT.install))}</button>
       <p class="install-help" id="installHelp" hidden>${esc(t(TEXT.installOther))}</p>`}
-      <p class="ver">Gym Coach v${VERSION}</p>`;
+      <p class="ver">Gym Coach v${VERSION} · <a href="https://grojasv.github.io/rvlabs-website/">RV Labs</a></p>`;
     $('installBtn')?.addEventListener('click', async () => {
       if (!installEvent) { $('installHelp').hidden = !$('installHelp').hidden; return; }
       installEvent.prompt();

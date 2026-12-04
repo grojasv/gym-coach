@@ -9,9 +9,10 @@
   const titan = (pose) => (window.Titan ? window.Titan.svg(pose) : '');
   const el = (cls, html = '') => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
 
-  // ---------- intro: once per app open, hub only, about 1.9 s ----------
+  // ---------- intro: once per app open, hub only, about 1.9 s. ?intro in the URL forces it (tests, screenshots) ----------
   const INTRO_KEY = 'gym-coach.intro';
-  const seen = () => { try { return sessionStorage.getItem(INTRO_KEY); } catch { return '1'; } };
+  const forced = new URLSearchParams(location.search).has('intro');
+  const seen = () => { if (forced) return null; try { return sessionStorage.getItem(INTRO_KEY); } catch { return '1'; } };
   function firstPaint() { // the hub's cards and hero come in once, right after the intro
     document.body.classList.add('fx-first');
     setTimeout(() => document.body.classList.remove('fx-first'), 1500);

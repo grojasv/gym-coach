@@ -160,6 +160,7 @@ a.card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge
 .foot { text-align: center; padding: 28px 0 24px; color: var(--muted); font-size: 13px; }
 .foot p { margin: 6px 0; }
 .foot .ver { font: 12px/1 var(--display); letter-spacing: 1px; opacity: .8; }
+.foot .ver a { text-decoration: underline; text-underline-offset: 2px; }
 .install-help { max-width: 320px; margin-inline: auto; }
 
 /* player: full screen over the hub */
@@ -374,7 +375,7 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .intro-ropes { position: absolute; inset: auto -4% 5% -4%; animation: fx-rope .45s .38s ease-out; }
 .intro-ropes i { display: block; height: 9px; margin-top: 15px; background: #fff; border: 2.5px solid #1b2340; border-radius: 6px; }
 .intro-ropes i:nth-child(2) { background: #ffc72c; }
-.fx-intro.out { animation: fx-curtain .3s cubic-bezier(.6, 0, .9, .4) forwards; }
+.fx-intro.out { animation: fx-curtain .3s cubic-bezier(.6, 0, .9, .4) forwards; pointer-events: none; } /* never eats a tap on its way out */
 .fx-intro.skip { animation: fx-fade .15s forwards; }
 @keyframes fx-drop { from { transform: translateY(-110vh); } 68% { transform: translateY(0) scale(1.14, .8); } 84% { transform: translateY(-16px) scale(.95, 1.06); } }
 @keyframes fx-shake { 25% { transform: translate(-5px, 7px); } 50% { transform: translate(5px, -3px); } 75% { transform: translate(-3px, 3px); } }
