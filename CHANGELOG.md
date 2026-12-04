@@ -2,6 +2,10 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.16.3] — 2026-12-05
+### Changed
+- The **RV Labs** link in the footer and the README now goes straight to https://rvlabs.app/, the site's new address.
+
 ## [0.16.2] — 2026-12-04
 ### Changed
 - **Link preview in English:** the card (`icons/og.png`) and its `og:description` now say "El Titán, a luchador coach, runs your workout with a timer, voice and posture cues." The image URL carries `?v=2` so chat apps fetch the new card.

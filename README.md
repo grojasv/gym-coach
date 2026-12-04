@@ -32,4 +32,4 @@ Then open http://localhost:8766/.
 
 [How it's built and tested](docs/DEVELOPMENT.md) · [Spec](SPEC.md) · [Changelog](CHANGELOG.md)
 
-<p align="center"><sub>Part of <a href="https://grojasv.github.io/rvlabs-website/">RV Labs</a>: small apps with big mascots.</sub></p>
+<p align="center"><sub>Part of <a href="https://rvlabs.app/">RV Labs</a>: small apps with big mascots.</sub></p>
