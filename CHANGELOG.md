@@ -2,6 +2,10 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.16.2] — 2026-12-04
+### Changed
+- **Link preview in English:** the card (`icons/og.png`) and its `og:description` now say "El Titán, a luchador coach, runs your workout with a timer, voice and posture cues." The image URL carries `?v=2` so chat apps fetch the new card.
+
 ## [0.16.1] — 2026-12-04
 ### Added
 - **Link preview:** `icons/og.png` (1200×630, El Titán on gold) and the `og:` and `twitter:card` tags, so a shared link shows a card.
