@@ -2,6 +2,10 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.18.1] — 2026-12-05
+### Fixed
+- **The Santa hat was cut off on the hub** when El Titán's speech bubble was short: the top of the hat went under the header. While he wears a hat the hub leaves room for it (34 px instead of 8 px above him); the browser test checks it at 320 and 390 px.
+
 ## [0.18.0] — 2026-12-05
 Gym Coach now runs on the RV Labs kit (`kit/`, 1.0.0), the shared parts every RV Labs app uses, and gains what the kit brings.
 ### Added

@@ -240,6 +240,13 @@ await test('footer: version, What\'s new, changelog, RV Labs link, install help'
 await test('costume: ?season= dresses El Titán inside his face group, on the hub, a redraw and the player; ?season=none leaves him bare', {}, async (page) => {
   await hub(page, `${URL_}?season=christmas`);
   await page.locator('#heroMascot svg[data-kit-costume="christmas"] .titan-face > .kit-costume-christmas').waitFor({ state: 'attached' });
+  await page.waitForFunction(() => !document.body.classList.contains('fx-first')); // the hub's entrance (fx.js) is over
+  await page.evaluate(() => { document.querySelector('.hero .bubble').textContent = 'Hola'; }); // the shortest bubble: the mascot sets the height
+  for (const w of [320, 390]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    const [hat, top] = await page.evaluate(() => [document.querySelector('#heroMascot .kit-costume').getBoundingClientRect().top, document.querySelector('.top').getBoundingClientRect().bottom]);
+    assert.ok(hat >= top, `the hat is not under the header at ${w}px (hat ${Math.round(hat)}, header ends ${Math.round(top)})`);
+  }
   await page.locator('#heroMascot').click(); // fx.js draws him again in another pose: the hat comes back by itself
   await page.waitForTimeout(50);
   assert.equal(await page.locator('#heroMascot .kit-costume').count(), 1, 'one hat, also after a redraw');

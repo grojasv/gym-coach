@@ -59,6 +59,8 @@ main, .foot, .top { max-width: 560px; margin-inline: auto; }
 
 /* hub */
 .hero { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin: 8px 0 4px; }
+/* A seasonal hat (kit/season.js) rises about 28px above El Titán: room for it below the sticky header. */
+html[data-season]:not([data-season="summer"]) .hero { margin-top: 34px; }
 .mascot svg { display: block; width: 100%; height: auto; }
 .mascot-fallback { font-size: 64px; text-align: center; }
 .hero .mascot { cursor: pointer; }
