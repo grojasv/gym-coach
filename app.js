@@ -2,7 +2,7 @@
 // the kit does the shared parts (languages, footer, install, What's new, updates, backup, costumes, secrets), this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.19.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.19.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
@@ -415,14 +415,14 @@
   // Drawn once the data is in (or failed), as before.
   let footer = null;
   function renderFoot() {
-    if (!footer) footer = Kit.footer.mount(foot, { name: NAME, version: VERSION, installClass: 'btn small', before: '<p class="disclaimer"></p>', news: { href: '#/news', unseen: () => news.unseen() } });
+    // The kit redraws it on a language change (it watches <html lang>); render() is for the news dot.
+    if (!footer) footer = Kit.footer.mount(foot, { name: NAME, version: VERSION, installClass: 'btn small', before: () => `<p class="disclaimer">${esc(t(TEXT.disclaimer))}</p>`, news: { href: '#/news', unseen: () => news.unseen() } });
     else footer.render();
-    foot.querySelector('.disclaimer').textContent = t(TEXT.disclaimer); // follows the language (the kit's `before` is fixed HTML)
   }
 
   // The language switch (kit/i18n.js): it saves the choice, sets <html lang> and marks the button; the app draws again.
   L.switcher(document.querySelector('.langs'));
-  L.onChange(() => { renderFoot(); if (player) player.rerender(); else route(); });
+  L.onChange(() => { if (player) player.rerender(); else route(); });
   window.addEventListener('hashchange', route);
 
   // ---------- updates (kit/update.js) ----------
@@ -473,8 +473,9 @@
       justUpdated = Kit.update.justUpdated({ version: VERSION, store: kstore, key: 'version' }); // gym-coach.version, as before
       // A first visit counts every entry as seen: nothing is new to a new player. A player who was here before What's new
       // existed gets the newest entry as new.
-      news = Kit.news.create({ items: list, store: kstore, returning });
+      news = Kit.news.create({ items: list, store: kstore, returning, itemClass: 'card' }); // the app's poster card look, on purpose
       L.set(L.lang); // saves the language on every open (the "returning" test above) and draws the app
+      renderFoot(); // the footer, with the news dot now that the news are in
     })
     .catch(() => { view.innerHTML = `<p class="empty">⚠️ ${esc(t(TEXT.loadError))}</p>`; renderFoot(); });
 })();

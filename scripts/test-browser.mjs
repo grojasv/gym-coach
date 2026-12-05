@@ -40,7 +40,7 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem(`${id}.muted`, '1'); }
     requestAnimationFrame(() => {
       const top = document.querySelector('.top');
-      window.__firstFrame = { intro: document.documentElement.classList.contains('intro'), hubShown: !!top && getComputedStyle(top).visibility !== 'hidden' };
+      window.__firstFrame = { intro: document.documentElement.classList.contains('kit-intro'), hubShown: !!top && getComputedStyle(top).visibility !== 'hidden' };
     });
   }, ID);
   try {
@@ -56,9 +56,9 @@ const introOn = (page) => page.locator('.fx-intro').count();
 async function hub(page, url = URL_) { // open the app and wait until the intro (if any) is over
   await page.goto(url);
   await page.locator('.hero').waitFor();
-  await page.waitForFunction(() => !document.querySelector('.fx-intro') && !document.documentElement.classList.contains('intro'), null, { timeout: 4000 });
+  await page.waitForFunction(() => !document.querySelector('.fx-intro') && !document.documentElement.classList.contains('kit-intro'), null, { timeout: 4000 });
 }
-const playing = (page) => page.evaluate(() => document.documentElement.classList.contains('intro'));
+const playing = (page) => page.evaluate(() => document.documentElement.classList.contains('kit-intro'));
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
 async function fits(page, selectors, where) {
   const bad = await page.evaluate((sels) => {
@@ -144,10 +144,13 @@ await test('intro: never on a deep link', {}, async (page) => {
   await page.waitForTimeout(200);
   assert.equal(await introOn(page), 0, 'no intro outside the hub');
   assert.ok(!(await playing(page)), 'the deep link is not hidden');
-  await page.goto(`${URL_}?again`); // kit/intro.js: once per app open, and opening on a deep link was that open
-  await page.locator('.hero').waitFor();
+  // Kit 1.2: only a decided intro marks the session, so opening on a deep link leaves the hub free to play it once.
+  assert.equal(await page.evaluate((id) => sessionStorage.getItem(`${id}.intro`), ID), null, 'a deep link does not use up the intro');
+  await page.goto(`${URL_}?again`);
+  await page.locator('.fx-intro').waitFor();
+  await hub(page, `${URL_}?again2`);
   await page.waitForTimeout(200);
-  assert.equal(await introOn(page), 0, 'no intro later in the same session');
+  assert.equal(await introOn(page), 0, 'and then no replay in the same session');
 });
 await test('reduced motion: no intro, even with ?intro', { motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}?intro`);
@@ -247,6 +250,24 @@ await test('costume: ?season= dresses El Titán inside his face group, on the hu
     const [hat, top] = await page.evaluate(() => [document.querySelector('#heroMascot .kit-costume').getBoundingClientRect().top, document.querySelector('.top').getBoundingClientRect().bottom]);
     assert.ok(hat >= top, `the hat is not under the header at ${w}px (hat ${Math.round(hat)}, header ends ${Math.round(top)})`);
   }
+  // Every costume that rises above him gets its room (kit/season.js measures it: --kit-hat-room-px), in every hub pose.
+  for (const season of ['birthday', 'newyear', 'santjordi', 'halloween', 'christmas']) {
+    for (const w of [320, 390]) { // a fresh page per width: three taps each, never the five of the secret
+      await page.setViewportSize({ width: w, height: 844 });
+      await hub(page, `${URL_}?season=${season}`);
+      await page.locator(`#heroMascot .kit-costume-${season}`).waitFor({ state: 'attached' });
+      await page.waitForFunction(() => !document.body.classList.contains('fx-first'));
+      await page.evaluate(() => { document.querySelector('.hero .bubble').textContent = 'Hola'; });
+      for (let i = 0; i < 4; i++) { // idle, then the poses a tap strikes (work, cheer, rest)
+        await page.waitForTimeout(60); // the kit measures again after a redraw or a resize
+        const [hat, top] = await page.evaluate(() => [Math.min(...[...document.querySelectorAll('#heroMascot .kit-costume')].map((e) => e.getBoundingClientRect().top)), document.querySelector('.top').getBoundingClientRect().bottom]);
+        assert.ok(hat >= top - 0.5, `${season}: the costume is not under the header at ${w}px, pose ${i} (top ${Math.round(hat)}, header ends ${Math.round(top)})`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        if (i < 3) await page.locator('#heroMascot').click();
+      }
+    }
+  }
+  await hub(page, `${URL_}?season=christmas`);
   await page.locator('#heroMascot').click(); // fx.js draws him again in another pose: the hat comes back by itself
   await page.waitForTimeout(50);
   assert.equal(await page.locator('#heroMascot .kit-costume').count(), 1, 'one hat, also after a redraw');

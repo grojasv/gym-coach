@@ -2,6 +2,14 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.19.1] — 2026-12-05
+### Changed
+- **On the RV Labs kit 1.2.0** (was 1.1.0, vendored in `kit/`). The voice (`kit/speech.js`) works as before.
+- The room above El Titán for a seasonal hat now comes from the kit, which measures how far today's costume rises above him (`--kit-hat-room-px`), instead of a fixed 34 px for every hat. The browser test checks every hat (birthday, New Year, Sant Jordi, Halloween, Christmas) in every hub pose at 320 and 390 px, clear of the header.
+- Opening the app on a link to an exercise no longer uses up the session's intro: the next open on the hub plays it once.
+### Removed
+- Workarounds the kit now covers: the app's own rule that hid the hub under the intro (kit.css has it, on the class `kit-intro`), the delayed redraw of El Titán so the kit could count the five taps (it counts them even when he is redrawn), and the footer's disclaimer set by hand after every draw (the footer's `before` follows the language).
+
 ## [0.19.0] — 2026-12-05
 ### Changed
 - **El Titán has a recorded voice.** His Spanish lines (583 sentences: every cue, tip, line and exercise name the player can say) are clips recorded with Piper, an open-source voice that runs on the computer, so he sounds the same on every phone and offline. In Catalan with no Catalan voice on the phone he says the Spanish line, recorded too. Anything without a clip (English, Catalan with a Catalan voice) is read by the phone's best voice, now ranked instead of the first one found (on Apple devices that was a robotic voice), at a natural pitch.

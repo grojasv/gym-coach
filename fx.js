@@ -11,13 +11,13 @@
 
   // ---------- intro: once per app open, hub only, about 1.7 s. ?intro in the URL forces it (tests, screenshots) ----------
   // Decided before the first paint by kit/intro.js in index.html's <head> (sessionStorage 'gym-coach.intro'), which adds
-  // .intro to <html>: style.css then hides everything but the intro layer. Kit.intro.play builds the layer and plays it.
+  // .kit-intro to <html>: kit/kit.css then hides everything but the intro layer. Kit.intro.play builds the layer and plays it.
   const root = document.documentElement;
   function firstPaint() { // the hub's cards and hero come in once, right after the intro
     document.body.classList.add('fx-first');
     setTimeout(() => document.body.classList.remove('fx-first'), 1500);
   }
-  if (root.classList.contains('intro') && !window.Titan) root.classList.remove('intro');
+  if (root.classList.contains('kit-intro') && !window.Titan) root.classList.remove('kit-intro');
   const sparks = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36 + 10}deg;--d:${70 + (i % 3) * 22}px"></i>`).join('');
   Kit.intro.play({
     layerClass: 'fx-intro', ms: 1650, hubClass: '', onEnd: firstPaint,
@@ -37,13 +37,8 @@
     const m = e.target.closest('#heroMascot');
     if (!m || !window.Titan) return;
     const pose = SHOW[showN++ % SHOW.length];
-    // Drawn after the tap has finished its way up, so listeners above (kit/secrets.js counts taps on #heroMascot)
-    // still find the tapped element in the page.
-    setTimeout(() => {
-      if (!m.isConnected) return;
-      const kit = [...m.classList].filter((c) => c.startsWith('kit-')); // a secret move the same tap started stays on
-      m.innerHTML = titan(pose); m.className = ['mascot', `pose-${pose}`, 'wiggle', ...kit].join(' ');
-    });
+    const kit = [...m.classList].filter((c) => c.startsWith('kit-')); // a secret move still playing stays on
+    m.innerHTML = titan(pose); m.className = ['mascot', `pose-${pose}`, 'wiggle', ...kit].join(' ');
     clearTimeout(showT);
     showT = setTimeout(() => { if (m.isConnected) { m.innerHTML = titan('idle'); m.className = 'mascot pose-idle'; } }, 1400);
   });
