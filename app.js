@@ -418,6 +418,10 @@
   // never while the player is open (a workout running, paused or on its end screen): route() reloads once it closes
   // (Kit.update.apply). The workout in progress is saved on every step anyway. Not on the very first install either.
   Kit.update.start({ isBusy: () => !!player });
+
+  // ---------- seasonal costumes (kit/season.js): a Santa hat in December, and so on. app.json "costume" says where they go on
+  // El Titán (inside his face group, so a hat follows every pose); every Titán drawn later (hub, player, intro) is dressed too.
+  Kit.season.start();
   let justUpdated = false; // true once after the running version changed (never on a first visit)
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });

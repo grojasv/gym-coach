@@ -235,6 +235,23 @@ await test('footer: version, What\'s new, changelog, RV Labs link, install help'
   assert.ok(await page.locator('#installHelp').isVisible(), 'the install help shows when the browser cannot prompt');
 });
 
+// ---------- the kit's extras: costumes, backup, secrets ----------
+await test('costume: ?season= dresses El Titán inside his face group, on the hub, a redraw and the player; ?season=none leaves him bare', {}, async (page) => {
+  await hub(page, `${URL_}?season=christmas`);
+  await page.locator('#heroMascot svg[data-kit-costume="christmas"] .titan-face > .kit-costume-christmas').waitFor({ state: 'attached' });
+  await page.locator('#heroMascot').click(); // fx.js draws him again in another pose: the hat comes back by itself
+  await page.waitForTimeout(50);
+  assert.equal(await page.locator('#heroMascot .kit-costume').count(), 1, 'one hat, also after a redraw');
+  assert.match(await page.locator('#heroMascot svg').getAttribute('class'), /titan-(work|cheer|rest)/);
+  await page.goto(`${URL_}?season=christmas#/play/${ROUTINE}`);
+  await page.locator('#player .mascot svg .kit-costume-christmas').waitFor({ state: 'attached' });
+  await hub(page, `${URL_}?season=summer`);
+  await page.locator('#heroMascot .titan-face > .kit-costume-summer').waitFor({ state: 'attached' });
+  await hub(page, `${URL_}?season=none`);
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('.kit-costume').count(), 0, 'no costume when forced off');
+});
+
 // ---------- updates and offline (a real service worker) ----------
 // A new release comes out (the server serves a newer sw.js) while a workout is running, then paused: no reload. Leaving
 // the player reloads the page once, onto the new version. The first install never reloads.
