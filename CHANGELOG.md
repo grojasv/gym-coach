@@ -2,6 +2,20 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.18.0] — 2026-12-05
+Gym Coach now runs on the RV Labs kit (`kit/`, 1.0.0), the shared parts every RV Labs app uses, and gains what the kit brings.
+### Added
+- **Seasonal costumes for El Titán:** a Santa hat from 1 December to 6 January, a party hat on his birthday (4 November) and on 1 January, a rose for Sant Jordi, a witch hat at Halloween, sunglasses in summer. They sit on his mask in every pose, light and dark. `?season=none` hides them.
+- **Your data (backup and restore):** the footer has a new **Más** link; its sheet saves a copy of everything the app keeps on the phone (history with weights and results, level marks, notes, a workout in progress, settings) to a file, and brings a copy back after saying what it holds and asking. A copy from another app is refused.
+- **Secrets:** El Titán reacts to five quick taps on the hub, and there is a party for whoever finds the other one. Never during a workout.
+- **`app.json`** says what the app is; `node kit/tools/app-json.mjs` checks that the head tags, the manifest, the README header, `app.js` and `sw.js` agree with it (`--write` fixes them).
+- **Phone check:** `scripts/test-phone.mjs` (in `npm test`) runs the main journeys by touch in an emulated iPhone and Android: install help, the installed app, notch and home-bar insets, sideways, bigger text, updates and offline. `docs/PHONE-CHECK.md` lists what only a real phone can confirm.
+- **Ready for CI:** `npm test` passes on a plain Ubuntu runner with Google Chrome; the workflow (the skeleton's `.github/workflows/test.yml`, which also runs the kit check) is added in its own commit.
+### Changed
+- Languages, the install button, the footer, What's new, the changelog page, the update flow and the intro's decision now come from the kit. They look and work as before, with these small differences: the footer's version is plain text and "Novedades" is the link, followed by "Más"; on an iPhone the install help gives the Share → Add to Home Screen steps; the phone's other preferred languages count when choosing one; opening the app on a link to an exercise counts as the session's intro, so it does not play later in that session.
+- The saved language is now stored as JSON (`"es"`); a value saved by an older version still reads.
+- The README's one-line pitch now matches the link preview's text.
+
 ## [0.17.0] — 2026-12-05
 ### Added
 - **What's new** (`#/news`): a short page for players, in ES, CA and EN, from `data/news.json`. The footer now reads "Gym Coach v0.17.0 · Novedades" and leads to it, with a red dot when there is news you have not seen; new news also shows as a card on the hub. Below it, a link opens this technical changelog inside the app (`#/changelog`), offline too. `scripts/validate.mjs` checks the file: all three languages, newest first, each entry tied to a release here and its date.

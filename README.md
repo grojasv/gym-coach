@@ -32,6 +32,6 @@ Then open http://localhost:8766/.
 
 ## More
 
-[How it's built and tested](docs/DEVELOPMENT.md) · [Spec](SPEC.md) · [Changelog](CHANGELOG.md)
+[How it's built and tested](docs/DEVELOPMENT.md) · [Phone check](docs/PHONE-CHECK.md) · [Spec](SPEC.md) · [Changelog](CHANGELOG.md)
 
 <p align="center"><sub>Part of <a href="https://rvlabs.app/">RV Labs</a>: small apps with big mascots.</sub></p>

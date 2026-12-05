@@ -143,7 +143,7 @@ Each key holds `{ "es": [...], "ca": [...], "en": [...] }`. A line is picked at 
 row. Placeholders: `{name}` is the exercise name, `{n}` is a number, and `{reps}` is the reps.
 Keys: `hello` (on the hub), `start`, `prep` (get ready), `go`, `halfway`, `last3`, `repsGo`, `repsDone`, `rest`, `nextUp`,
 `roundDone`, `water`, `recover`, `sameAgain` (`{n}` of `{total}`), `flow` (`{name}`), `finish`, `motto`, `paused`, `ready` (resuming a paused set, over the 3-2-1), `repsOne` (a single-rep step such as a strict pull-up, instead of `repsGo`),
-`equipSet` and `equipAway` (`{x}` is a station with its article, "las mancuernas"). Each spoken line takes under 5 s to say.
+`equipSet` and `equipAway` (`{x}` is a station with its article, "las mancuernas"), `secret` (five quick taps on El Titán on the hub). Each spoken line takes under 5 s to say.
 
 ### Level-up marks: `localStorage` `gym-coach.feel` (0.5.0)
 A first step towards making things harder over time, decided with Guille on 2026-11-06:
@@ -211,10 +211,17 @@ first, at most 300.
 - **Still to test on the Android phone:** speech in the installed app, and whether speech pauses or ducks Spotify. No
   web API controls audio focus on Android.
 
-## Shell (shared with menu-mellis)
+## Shell (the RV Labs kit, 0.18.0)
 The app is plain HTML/CSS/JS with no build step. It uses relative paths only, since it is served under `/gym-coach/`.
-- **Install:** PWA (`manifest.webmanifest` and a network-first `sw.js`).
-- **Updates:** a new version is checked for when the app comes back to the screen, and the page reloads once when it takes over, never while the player is open (it waits until the player closes).
-- **What's new** (`#/news`): short entries for players from `data/news.json` (`id`, `version`, `date`, `emoji`, `text` in ES/CA/EN, newest first), reached from the footer, with a red dot and a hub card for unseen news. Below it, `CHANGELOG.md` rendered in the app (`#/changelog`).
+The shared parts run on the RV Labs kit (`kit/`, a vendored copy from rvlabs-skeleton; see docs/DEVELOPMENT.md), and
+`app.json` says what the app is (id, names, colours, prefix `gym-coach`, costume, backup).
+- **Install:** PWA (`manifest.webmanifest` and a network-first `sw.js`). The footer's install button (`kit/install.js`) prompts where the browser can, else shows the steps: Share → Add to Home Screen on an iPhone, the browser menu elsewhere.
+- **Languages** (`kit/i18n.js`): the saved choice (`gym-coach.lang`, JSON since 0.18.0; a plain string from before still reads), else the phone's, else Spanish.
+- **Updates** (`kit/update.js`): a new version is checked for when the app comes back to the screen, and the page reloads once when it takes over, never while the player is open (the whole time it is open counts as busy; it reloads when the player closes). Right after an update El Titán says which version runs (`gym-coach.version`).
+- **What's new** (`#/news`, `kit/news.js`): short entries for players from `data/news.json` (`id`, `version`, `date`, `emoji`, `text` in ES/CA/EN, newest first), reached from the footer, with a red dot and a hub card for unseen news (`gym-coach.newsSeen`). Below it, `CHANGELOG.md` rendered in the app (`#/changelog`).
+- **Footer** (`kit/footer.js`): the disclaimer, the install button, then "Gym Coach v… · Novedades · Más · RV Labs". **Más** opens a sheet with **Tus datos**.
+- **Backup** (`kit/backup.js`): Tus datos exports every `gym-coach.*` key except `gym-coach.version` to a file (`gym-coach-YYYY-MM-DD.json`; the share sheet on a phone) and imports one back after saying what it holds (workouts, the dumbbell weight, marks, notes, a workout in progress) and asking. A file from another app is refused.
+- **Costumes** (`kit/season.js`): El Titán wears a Santa hat from 1 December to 6 January, a party hat on 4 November (his birthday) and 1 January, a rose on 23 April, a witch hat from 24 to 31 October, sunglasses in July and August. `?season=<name>` or `?season=none` forces one.
+- **Secrets** (`kit/secrets.js`): five quick taps on El Titán on the hub (a silly move and a line from the `secret` pool), the Konami code or a long press on the version (the party). Never while the player is open.
 - **Version:** one `VERSION` constant in `app.js`, shown in the footer, matching `CHANGELOG.md` (Keep a Changelog, SemVer).
 - **Small phones:** check 320×568 and 390×844, in light and dark mode.

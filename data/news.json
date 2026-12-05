@@ -1,5 +1,16 @@
 [
   {
+    "id": 6,
+    "version": "0.18.0",
+    "date": "2026-12-05",
+    "emoji": "🎅",
+    "text": {
+      "es": "¡El Titán se viste para cada fiesta, empezando por Navidad! En «Más» guardas una copia de tus entrenos y pesos. Y dicen que esconde algún secreto…",
+      "ca": "El Titan es vesteix per a cada festa, començant per Nadal! A «Més» deses una còpia dels teus entrenaments i pesos. I diuen que amaga algun secret…",
+      "en": "El Titán dresses up for every holiday, starting with Christmas! Under “More” you can save a copy of your workouts and weights. Rumour has it he hides secrets…"
+    }
+  },
+  {
     "id": 5,
     "version": "0.17.0",
     "date": "2026-12-05",

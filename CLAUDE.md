@@ -4,22 +4,31 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 
 ## Files
 - `index.html`, `style.css`: the shell and the Lucha Libre poster look (tokens on `:root`, light and dark).
-- `app.js`: the hub (routines, exercise library, history), languages, install button, footer. **`VERSION` here must match `CHANGELOG.md` and `CACHE` in `sw.js`.**
+- `app.js`: the hub (routines, exercise library, history) and the wiring of the kit (languages, footer, install, What's new, updates, backup, costumes, secrets). **`VERSION` here must match `CHANGELOG.md` and `CACHE` in `sw.js`.**
+- `app.json`: what the app is (id, names, pitch, colours, storage prefix `gym-coach`, the costume anchors, backup). **The source** for the generated head tags, the README header and the manifest's names and colours: edit it, then `node kit/tools/app-json.mjs --write`.
+- `kit/`: the RV Labs kit, a vendored copy from rvlabs-skeleton (docs/DEVELOPMENT.md § The kit).
 - `player.js`: builds the timeline from a routine and plays it (timestamps, cues, beeps, speech, wake lock).
 - `detail.js`: the exercise explanation (`Detail.html`) and equipment names, shared by the hub's exercise page and the player's info overlay.
-- `fx.js`: the fun layer (intro, hub entrance, step transitions, confetti). Decoration only; never touches timers, speech or data.
+- `fx.js`: the fun layer (the intro's look, played by `Kit.intro.play`; hub entrance, step transitions, confetti). Decoration only; never touches timers, speech or data.
 - `progress.js`: pure progress rules over the history log (`Progress.series`, `advice`, `latest`).
 - `mascot.js`: El Titán as SVG (`Titan.svg(pose)`, `Titan.head()`), UMD so `scripts/make-icons.mjs` can reuse it.
 - `data/exercises.json`, `data/routines.json`, `data/lines.json`: all the content. Schemas are in `SPEC.md`.
 - `data/news.json`: What's new, written for players (newest first). A release a player would notice gets an entry; `validate.mjs` ties each one to a `CHANGELOG.md` release.
 - `raw/`: Guille's private source material (a Gemini chat and his old Código Titán pages). **Gitignored. Never commit or publish it.** `raw/NOTES.md` summarises it.
 
+## The kit (kit/)
+- **Never edit anything in `kit/`.** It is vendored and checked: `node kit/tools/check.mjs` (in `npm test` and CI) fails on any change. A fix or a feature goes into rvlabs-skeleton's kit, then comes here with its `scripts/sync.mjs` (`node scripts/sync.mjs ../gym-coach` in the skeleton).
+- After a sync: every kit file `index.html` loads goes into `SHELL` in `sw.js`, bump the version, run `npm test`, look at the app.
+- `app.json` is the source of the app's identity. Never rename the storage prefix `gym-coach` or any key under it: players' history lives there.
+- The app restyles the kit only from `style.css` (tokens and the `kit-*` classes), and passes its own behaviour through the kit's options.
+- Costumes: after changing El Titán or `app.json` `costume`, run `node kit/tools/costumes.mjs --out /tmp/costumes.png` and look at every season and pose, light and dark.
+
 ## Content rules
 - **ES is the source language.** CA (natural Catalan) and EN are translations. Every user-facing string has all 3.
 - Cues and lines are spoken by text-to-speech, so keep each one short (under about 12 words), with no emoji and no symbols.
 - Posture first: cues are written and reviewed by hand, never generated at run time. No medical claims.
 - Routine durations are **computed from the steps**. Never type a total.
-- `npm test` must pass before every commit: `scripts/validate.mjs` (data, version, shell, tags), `scripts/test.mjs` (timeline and progress rules) and `scripts/test-browser.mjs` (real Chrome through playwright-core; `npm install` once).
+- `npm test` must pass before every commit: `scripts/validate.mjs` (data, version, shell, tags), `kit/tools/check.mjs` (the kit is untouched), `kit/tools/app-json.mjs` (everything agrees with app.json), `scripts/test.mjs` (timeline, progress rules, backup round trip), `scripts/test-browser.mjs` (real Chrome through playwright-core; `npm install` once) and `scripts/test-phone.mjs` (emulated iPhone and Android). CI runs the same on every push (`.github/workflows/test.yml`, the skeleton's, unchanged). What only a real phone can confirm is in `docs/PHONE-CHECK.md`.
 - A timed step's cue `at` values stay below `seconds - 3`, because the last 3 s are the beep countdown.
 
 ## Player rules (see SPEC § Player)

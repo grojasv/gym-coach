@@ -3,15 +3,17 @@
 The app is plain HTML, CSS and JavaScript, with no build step.
 
 ## Structure
-- `index.html`, `style.css`, `app.js`: the hub and the shell.
+- `index.html`, `style.css`, `app.js`: the hub and the shell, on the RV Labs kit.
+- `app.json`: what the app is: the source of the head tags, README header, manifest names and colours, the costume and the backup.
 - `player.js`: the workout player (timeline, countdown, cues, voice).
 - `detail.js`: the exercise explanation, shared by the hub and the player.
 - `progress.js`: progress rules over the history log (pure, tested).
-- `fx.js`: the fun layer (intro, entrances, confetti). Decoration only. Whether the intro plays is decided by a small script in `index.html`'s `<head>`, before the first paint.
+- `fx.js`: the fun layer (intro, entrances, confetti). Decoration only. Whether the intro plays is decided by `kit/intro.js` in `index.html`'s `<head>`, before the first paint; `fx.js` plays it with `Kit.intro.play`.
 - `mascot.js`: El Titán (SVG).
 - `data/`: exercises, routines, hub sections, the mascot's lines and `news.json` (What's new, for players).
 - `scripts/make-icons.mjs`: generates the app icons and `docs/mascot.svg` from the mascot.
-- `scripts/validate.mjs`, `scripts/test.mjs`, `scripts/test-browser.mjs`: the checks `npm test` runs.
+- `kit/`: the RV Labs kit (below). Never edited here.
+- `scripts/validate.mjs`, `scripts/test.mjs`, `scripts/test-browser.mjs`, `scripts/test-phone.mjs`: the checks `npm test` runs, with `kit/tools/check.mjs` and `kit/tools/app-json.mjs`.
 - `scripts/serve.mjs`: a tiny static server for `npm start` and the browser test.
 
 ## Run locally
@@ -20,14 +22,41 @@ npm start                    # or: python3 -m http.server 8766
 ```
 Then open http://localhost:8766/. Add `?intro` to the URL to see the intro again.
 
+## The kit
+`kit/` is a vendored copy of the RV Labs kit from [rvlabs-skeleton](https://github.com/grojasv/rvlabs-skeleton) (its `docs/KIT.md`
+is the guide). It does the parts every RV Labs app shares; the app passes its own behaviour through the options:
+
+| Kit module | In Gym Coach |
+|---|---|
+| `intro.js` | `data-id="gym-coach"` in `<head>`; `fx.js` plays El Titán's intro with `Kit.intro.play` |
+| `i18n.js` | ES, CA, EN; the switch in the header; key `gym-coach.lang` |
+| `update.js` | `isBusy: () => !!player`: never reloads while the player is open; `route()` calls `Kit.update.apply()`; `justUpdated` keeps `gym-coach.version` |
+| `news.js` | What's new (`gym-coach.newsSeen`) and the changelog page; the page keeps the app's heading |
+| `footer.js`, `install.js` | the disclaimer (`before`), the install button (`btn small`), the version line, **Más** |
+| `backup.js` | "Tus datos" in Más: every `gym-coach.*` key but `version` (`app.json` `backup.skip`) |
+| `season.js` | `app.json` `costume`: inside `.titan-face`, mode `on`, the pose from `titan-<pose>` |
+| `secrets.js` | `#heroMascot`, the `secret` pool of `data/lines.json`; busy while the player is open |
+
+To update it, in the skeleton: `node scripts/sync.mjs ../gym-coach` (only `kit/` changes), then add any new kit file
+to `SHELL` in `sw.js`, bump the version and run `npm test`. CI checks the copy against `kit/MANIFEST.json`.
+```bash
+node kit/tools/check.mjs                         # kit/ is the released copy, untouched
+node kit/tools/app-json.mjs [--write]            # app.json and every place that repeats it agree (--write fixes them)
+node kit/tools/costumes.mjs --out /tmp/c.png     # El Titán in every costume and pose, light and dark: look at it
+```
+Add `?season=christmas` (or `summer`, `halloween`, `none`…) to the URL to see a costume.
+
 ## Tests
 The scripts need Node and Google Chrome only. Run `npm install` once (it installs playwright-core, a dev tool; the app has no dependencies).
 ```bash
-npm test                         # all three below, in order
+npm test                         # all of the below, in order
 node scripts/validate.mjs        # the data, the version, the service worker's files, the tags in index.html
-node scripts/test.mjs            # the player's timeline and the progress rules
-node scripts/test-browser.mjs    # the app in real Chrome: intro, languages, hub, exercise, player, What's new, updates, offline, phone sizes
+node scripts/test.mjs            # the player's timeline, the progress rules and the backup round trip
+node scripts/test-browser.mjs    # the app in real Chrome: intro, languages, hub, exercise, player, What's new, costumes, backup, secrets, updates, offline, phone sizes
+node scripts/test-phone.mjs      # emulated iPhone and Android, touch only: journeys, install help, installed app, safe areas, sideways, bigger text, updates, offline
 ```
+CI (`.github/workflows/test.yml`, the skeleton's, unchanged) runs the kit check and `npm test` on Ubuntu with Google Chrome.
+`docs/PHONE-CHECK.md` lists what only a real phone can confirm.
 
 ## Icons
 ```bash
