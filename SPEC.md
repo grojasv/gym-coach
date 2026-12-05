@@ -214,5 +214,7 @@ first, at most 300.
 ## Shell (shared with menu-mellis)
 The app is plain HTML/CSS/JS with no build step. It uses relative paths only, since it is served under `/gym-coach/`.
 - **Install:** PWA (`manifest.webmanifest` and a network-first `sw.js`).
+- **Updates:** a new version is checked for when the app comes back to the screen, and the page reloads once when it takes over, never while the player is open (it waits until the player closes).
+- **What's new** (`#/news`): short entries for players from `data/news.json` (`id`, `version`, `date`, `emoji`, `text` in ES/CA/EN, newest first), reached from the footer, with a red dot and a hub card for unseen news. Below it, `CHANGELOG.md` rendered in the app (`#/changelog`).
 - **Version:** one `VERSION` constant in `app.js`, shown in the footer, matching `CHANGELOG.md` (Keep a Changelog, SemVer).
 - **Small phones:** check 320×568 and 390×844, in light and dark mode.

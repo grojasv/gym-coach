@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks the data, the version and the shell. No dependencies.   node scripts/validate.mjs
-// - data/*.json against the rules in SPEC.md: all three languages, spoken-line rules, cue timing, stable numbers
+// - data/*.json against the rules in SPEC.md: all three languages, spoken-line rules, cue timing, stable numbers;
+//   data/news.json (What's new): newest first, each entry tied to a CHANGELOG.md release
 // - one version in app.js, the newest CHANGELOG.md entry and the service worker's cache name (gym-coach-<version>)
 // - every file in the service worker's SHELL exists, and every file index.html loads is in SHELL
 // - index.html has the tags in the RV Labs conventions, the manifest is complete, and icons/og.png is 1200 × 630
@@ -140,6 +141,20 @@ const CACHE = sw.match(/const CACHE = '([^']+)'/)?.[1];
 if (!/^\d+\.\d+\.\d+$/.test(VERSION || '')) err('app.js', `VERSION ${VERSION} is not x.y.z`);
 if (releases[0] !== VERSION) err('app.js', `VERSION ${VERSION} != newest CHANGELOG.md entry ${releases[0]} (heading: ## [x.y.z] — YYYY-MM-DD)`);
 if (CACHE !== `${ID}-${VERSION}`) err('sw.js', `CACHE ${CACHE} != ${ID}-${VERSION}`);
+
+// ---------- What's new (data/news.json): short, for players, newest first, each tied to a released version ----------
+const news = read('news.json');
+const dates = Object.fromEntries([...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] [—-] (\d{4}-\d{2}-\d{2})$/gm)].map((m) => [m[1], m[2]]));
+if (!Array.isArray(news) || !news.length) err('news.json', 'must be a non-empty list');
+else news.forEach((n, i) => {
+  const w = `news[${i}]`;
+  if (!Number.isInteger(n.id) || n.id < 1) err(w, 'id must be a positive integer');
+  if (i && !(n.id < news[i - 1].id)) err(w, `ids go newest first and are never reused (${n.id} after ${news[i - 1].id})`);
+  if (!dates[n.version]) err(w, `version ${n.version} is not in CHANGELOG.md`);
+  else if (n.date !== dates[n.version]) err(w, `date ${n.date} != ${dates[n.version]}, the date of ${n.version} in CHANGELOG.md`);
+  if (typeof n.emoji !== 'string' || !n.emoji.trim()) err(w, 'no emoji');
+  localized(`${w}.text`, n.text, { maxWords: 30 });
+});
 if (JSON.parse(file('package.json')).name !== ID) err('package.json', `name must be ${ID}`);
 if (!html.includes(`'${ID}.intro'`)) err('index.html', `the intro is decided in <head> under the key '${ID}.intro'`);
 else if (html.indexOf(`'${ID}.intro'`) > html.search(/<header|<main/)) err('index.html', 'the intro script must come before the content (decided before the first paint)');

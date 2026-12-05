@@ -2,6 +2,15 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.17.0] — 2026-12-05
+### Added
+- **What's new** (`#/news`): a short page for players, in ES, CA and EN, from `data/news.json`. The footer now reads "Gym Coach v0.17.0 · Novedades" and leads to it, with a red dot when there is news you have not seen; new news also shows as a card on the hub. Below it, a link opens this technical changelog inside the app (`#/changelog`), offline too. `scripts/validate.mjs` checks the file: all three languages, newest first, each entry tied to a release here and its date.
+- **The app updates itself.** It checks for a new version whenever it comes back to the screen, and reloads once when the new version takes over. Never while the player is open (a workout running, paused or on its end screen): it waits until you leave the player. Not on the very first install either. Right after an update, El Titán says which version is running.
+### Fixed
+- **The hub could flash before the intro.** The intro is now decided in a small script in `<head>`, before the first paint, and the app stays hidden until the intro covers it (a 3.5 s safety timer always shows it). The intro itself and its rules are unchanged.
+### Changed
+- `scripts/test-browser.mjs` also covers the first frame under the intro, What's new and the changelog, and the update flow with a real service worker (no reload on the first install, none during a running or paused workout, one reload after leaving the player).
+
 ## [0.16.4] — 2026-12-05
 A tooling release: nothing changes in how the app looks or works.
 ### Added

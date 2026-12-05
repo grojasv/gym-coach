@@ -1,0 +1,57 @@
+[
+  {
+    "id": 5,
+    "version": "0.17.0",
+    "date": "2026-12-05",
+    "emoji": "📣",
+    "text": {
+      "es": "¡Estrenamos Novedades, fiera! Aquí te cuento lo nuevo. Y la app ya se actualiza sola, pero nunca a mitad de entreno.",
+      "ca": "Estrenem Novetats, fiera! Aquí t'explico el que hi ha de nou. I l'app ja s'actualitza sola, però mai a mig entrenament.",
+      "en": "Say hello to What's new, beast! This is where I tell you what's changed. And the app now updates itself, but never mid-workout."
+    }
+  },
+  {
+    "id": 4,
+    "version": "0.16.0",
+    "date": "2026-12-02",
+    "emoji": "🧗",
+    "text": {
+      "es": "Nuevo reto: Colgado diario, en 3 niveles (R13, R14 y R15). Cuélgate de la barra cada día y sube de nivel cuando te resulte fácil.",
+      "ca": "Nou repte: Penjat diari, en 3 nivells (R13, R14 i R15). Penja't de la barra cada dia i puja de nivell quan et resulti fàcil.",
+      "en": "New challenge: Daily hang, in 3 levels (R13, R14 and R15). Hang from the bar every day and move up a level when it feels easy."
+    }
+  },
+  {
+    "id": 3,
+    "version": "0.15.0",
+    "date": "2026-12-01",
+    "emoji": "📱",
+    "text": {
+      "es": "Cada paso del entreno cabe en la pantalla, también en móviles pequeños: nada de hacer scroll con las manos ocupadas.",
+      "ca": "Cada pas de l'entrenament cap a la pantalla, també als mòbils petits: res de fer scroll amb les mans ocupades.",
+      "en": "Every workout step fits on the screen, small phones too: no scrolling with your hands full."
+    }
+  },
+  {
+    "id": 2,
+    "version": "0.13.0",
+    "date": "2026-12-01",
+    "emoji": "⏯️",
+    "text": {
+      "es": "Tras una pausa, la serie ya no arranca de golpe: cuenta 3, 2, 1 para que te coloques bien. ¡Técnica antes que prisa!",
+      "ca": "Després d'una pausa, la sèrie ja no arrenca de cop: compta 3, 2, 1 perquè et col·loquis bé. Tècnica abans que pressa!",
+      "en": "After a pause, a set no longer starts cold: it counts 3, 2, 1 so you can get back into position. Technique before speed!"
+    }
+  },
+  {
+    "id": 1,
+    "version": "0.11.0",
+    "date": "2026-11-13",
+    "emoji": "⏸️",
+    "text": {
+      "es": "¿Se cerró la app a medio entreno? Tranquilo: guardo dónde ibas y sigues donde lo dejaste. Y en Progreso ves cómo vas mejorando.",
+      "ca": "S'ha tancat l'app a mig entrenament? Tranquil: guardo on eres i continues on ho vas deixar. I a Progrés veus com vas millorant.",
+      "en": "App closed mid-workout? No worries: I remember where you were, so you carry on from there. And Progress shows how you're improving."
+    }
+  }
+]

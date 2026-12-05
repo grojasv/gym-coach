@@ -11,6 +11,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 - `progress.js`: pure progress rules over the history log (`Progress.series`, `advice`, `latest`).
 - `mascot.js`: El Titán as SVG (`Titan.svg(pose)`, `Titan.head()`), UMD so `scripts/make-icons.mjs` can reuse it.
 - `data/exercises.json`, `data/routines.json`, `data/lines.json`: all the content. Schemas are in `SPEC.md`.
+- `data/news.json`: What's new, written for players (newest first). A release a player would notice gets an entry; `validate.mjs` ties each one to a `CHANGELOG.md` release.
 - `raw/`: Guille's private source material (a Gemini chat and his old Código Titán pages). **Gitignored. Never commit or publish it.** `raw/NOTES.md` summarises it.
 
 ## Content rules

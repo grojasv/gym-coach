@@ -1,11 +1,13 @@
 // Gym Coach: the hub (routines, exercise library, history) and the shell (languages, install, footer).
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.16.4'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.17.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   const LANGS = ['es', 'ca', 'en'];
   const LOG_KEY = 'gym-coach.log';
   const FEEL_KEY = 'gym-coach.feel';
   const NOTE_KEY = 'gym-coach.notes'; // 📝 notes written mid-workout, to copy and paste to Claude
+  const NEWS_KEY = 'gym-coach.newsSeen'; // the newest What's new entry (id) the player has seen
+  const VERSION_KEY = 'gym-coach.version'; // the version that ran last, to say so after an update
   const EASY_IN_A_ROW = 2; // an exercise marked easy this many times in a row is a level-up candidate
 
   const TEXT = {
@@ -58,6 +60,10 @@
     tagShort: { es: 'Corto', ca: 'Curt', en: 'Too short' },
     tagLong: { es: 'Largo', ca: 'Llarg', en: 'Too long' },
     hello: { es: '¡Qué pasa, fiera! ¡A darle con todo!', ca: 'Què passa, fiera? A donar-ho tot!', en: 'What’s up, beast? Let’s give it everything!' },
+    news: { es: 'Novedades', ca: 'Novetats', en: 'What’s new' },
+    newsFresh: { es: 'Novedad', ca: 'Novetat', en: 'New' },
+    changelog: { es: 'Registro técnico de cambios', ca: 'Registre tècnic de canvis', en: 'Technical changelog' },
+    updated: { es: '¡Versión {v} en el ring, fiera! Ya estás al día.', ca: 'Versió {v} al ring, fiera! Ja estàs al dia.', en: 'Version {v} is in the ring, beast! You’re up to date.' },
   };
   const EQUIP = Detail.EQUIP; // shared with the player's info overlay (detail.js)
 
@@ -66,6 +72,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
   const guess = (navigator.language || '').slice(0, 2);
+  const returning = store.get('gym-coach.lang') != null; // saved on every open, so this player has been here before
   let lang = LANGS.includes(store.get('gym-coach.lang')) ? store.get('gym-coach.lang') : LANGS.includes(guess) ? guess : 'es';
   const t = (o) => (o && (o[lang] ?? o.es)) || '';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -270,12 +277,18 @@
     cand = candidates();
     const log = readLog().slice(0, 5);
     const helloPool = data.lines?.hello?.[lang];
-    const hello = helloPool?.length ? helloPool[Math.floor(Math.random() * helloPool.length)] : t(TEXT.hello);
+    // Right after an update El Titán says which version is running, once; otherwise a random hello.
+    const hello = justUpdated ? t(TEXT.updated).replace('{v}', VERSION)
+      : helloPool?.length ? helloPool[Math.floor(Math.random() * helloPool.length)] : t(TEXT.hello);
+    justUpdated = false;
+    const fresh = unseenNews() ? data.news.find((n) => n.id === latestNews()) : null;
     view.innerHTML = `
       <section class="hero">
         <div class="mascot pose-idle" id="heroMascot">${mascot('idle')}</div>
         <div class="bubble">${esc(hello)}</div>
       </section>
+      ${fresh ? `<a class="card news-card" href="#/news"><span class="pill">${esc(t(TEXT.newsFresh))}</span>
+        <span><span aria-hidden="true">${esc(fresh.emoji)}</span> ${esc(t(fresh.text))}</span></a>` : ''}
       ${pendingSection()}
       ${levelUpSection()}
       <h2 class="sec">${esc(t(TEXT.routines))}</h2>
@@ -315,6 +328,40 @@
       <article class="card detail">${Detail.html(ex, lang, { extraChips: candidates()[id] ? upTag() : '' })}
       </article>`;
   }
+  // ---------- What's new (data/news.json, for players, newest first) and the changelog (CHANGELOG.md, technical) ----------
+  const latestNews = () => (data.news || []).reduce((m, n) => Math.max(m, n.id), 0);
+  const unseenNews = () => latestNews() > Number(store.get(NEWS_KEY) || 0);
+  const newsDate = (iso) => new Intl.DateTimeFormat({ es: 'es-ES', ca: 'ca-ES', en: 'en-GB' }[lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${iso}T12:00`));
+  function renderNews() {
+    store.set(NEWS_KEY, String(latestNews()));
+    renderFoot();
+    view.innerHTML = `<a class="back" href="#/">${esc(t(TEXT.back))}</a>
+      <h2 class="sec">${esc(t(TEXT.news))}</h2>
+      <ul class="news">${(data.news || []).map((n) => `<li class="card"><span class="news-emoji" aria-hidden="true">${esc(n.emoji)}</span>
+        <div><small>v${esc(n.version)} · ${esc(newsDate(n.date))}</small><p>${esc(t(n.text))}</p></div></li>`).join('')}</ul>
+      <p class="news-more"><a href="#/changelog">${esc(t(TEXT.changelog))}</a></p>`;
+  }
+  // A very small Markdown subset: headings, bullets, bold, code, links (as text).
+  function md(src) {
+    const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '$1');
+    let html = '', inList = false;
+    for (const l of src.split('\n')) {
+      const li = l.match(/^\s*- (.*)/);
+      if (li) { html += `${inList ? '' : '<ul>'}<li>${inline(li[1])}</li>`; inList = true; continue; }
+      if (inList) { html += '</ul>'; inList = false; }
+      const h = l.match(/^(#{1,3}) (.*)/);
+      if (h) html += `<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`;
+      else if (l.trim()) html += `<p>${inline(l)}</p>`;
+    }
+    return html + (inList ? '</ul>' : '');
+  }
+  function renderChangelog() {
+    view.innerHTML = `<a class="back" href="#/news">${esc(t(TEXT.back))}</a><article class="card prose" id="clog"><p class="muted">…</p></article>`;
+    fetch('CHANGELOG.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('CHANGELOG.md'); return r.text(); })
+      .then((text) => { if ($('clog')) $('clog').innerHTML = md(text); })
+      .catch(() => { if ($('clog')) $('clog').innerHTML = `<p>${esc(t(TEXT.loadError))}</p>`; });
+  }
+
   function openPlayer(id) {
     const routine = data.routines.find((r) => r.id === id);
     if (!routine) { location.hash = '#/'; return; }
@@ -362,6 +409,8 @@
     closePlayer();
     if (reloadPending) { location.reload(); return; } // a new version arrived during a workout: it runs now, between workouts
     if (kind === 'ex') { renderExercise(decodeURIComponent(id)); window.scrollTo(0, 0); return; }
+    const page = location.hash.match(/^#\/(news|changelog)$/)?.[1];
+    if (page) { (page === 'news' ? renderNews : renderChangelog)(); window.scrollTo(0, 0); return; }
     renderHub();
     onHub = true;
     window.scrollTo(0, hubState.y);
@@ -374,7 +423,7 @@
     foot.innerHTML = `<p>${esc(t(TEXT.disclaimer))}</p>
       ${standalone ? '' : `<button class="btn small" id="installBtn" type="button">📲 ${esc(t(TEXT.install))}</button>
       <p class="install-help" id="installHelp" hidden>${esc(t(TEXT.installOther))}</p>`}
-      <p class="ver">Gym Coach v${VERSION} · <a href="https://rvlabs.app/">RV Labs</a></p>`;
+      <p class="ver"><a href="#/news">Gym Coach v${VERSION} · ${esc(t(TEXT.news))}${data && unseenNews() ? '<i class="dot" aria-hidden="true"></i>' : ''}</a> <span class="nowrap">· <a class="lab" href="https://rvlabs.app/">RV Labs</a></span></p>`;
     $('installBtn')?.addEventListener('click', async () => {
       if (!installEvent) { $('installHelp').hidden = !$('installHelp').hidden; return; }
       installEvent.prompt();
@@ -418,9 +467,19 @@
       if (!player) location.reload();
     });
   }
+  let justUpdated = false; // true once after the running version changed (never on a first visit)
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
-  Promise.all([get('exercises.json'), get('routines.json'), get('groups.json'), get('lines.json').catch(() => ({}))])
-    .then(([exercises, routines, groups, lines]) => { data = { exercises, routines: resolveRoutines(routines), groups, lines }; setLang(lang); })
+  Promise.all([get('exercises.json'), get('routines.json'), get('groups.json'), get('lines.json').catch(() => ({})), get('news.json').catch(() => [])])
+    .then(([exercises, routines, groups, lines, news]) => {
+      data = { exercises, routines: resolveRoutines(routines), groups, lines, news };
+      const last = store.get(VERSION_KEY);
+      store.set(VERSION_KEY, VERSION);
+      justUpdated = !!last && last !== VERSION;
+      // A first visit counts every entry as seen: nothing is new to a new player. A player who was here before What's new
+      // existed gets this release's entries as new.
+      if (store.get(NEWS_KEY) == null) store.set(NEWS_KEY, String(returning ? news.filter((n) => n.version !== VERSION).reduce((m, n) => Math.max(m, n.id), 0) : latestNews()));
+      setLang(lang);
+    })
     .catch(() => { view.innerHTML = `<p class="empty">⚠️ ${esc(t(TEXT.loadError))}</p>`; renderFoot(); });
 })();

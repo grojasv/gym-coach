@@ -1,9 +1,10 @@
 // Gym Coach in a real browser (Google Chrome through playwright-core): node scripts/test-browser.mjs
 // Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
-// A smoke test of the app as it is today, adapted from rvlabs-skeleton's: the app loads with no page errors, the intro
-// (plays, a tap skips it, no replay in the same session, ?intro, reduced motion, not on a deep link), the language
-// switch, the hub, an exercise page and the player (start screen, start, pause, leave), the footer, the service worker
-// (its cache is named after the version) and offline, and that nothing is cut off at 320×568 and 390×844, light and dark.
+// Adapted from rvlabs-skeleton's: the app loads with no page errors, the intro (plays, never flashes the hub, a tap skips
+// it, no replay in the same session, ?intro, reduced motion, not on a deep link), the language switch, the hub, an
+// exercise page and the player (start screen, start, pause, leave), the footer, What's new and the changelog, the update
+// flow with a real service worker (no reload on the first install, none during a workout, one after it) and offline,
+// and that nothing is cut off at 320×568 and 390×844, light and dark.
 // Any page error or console error fails it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,6 +18,7 @@ const ID = 'gym-coach'; // storage prefix, intro key and cache name
 const VERSION = readFileSync(join(ROOT, 'app.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
 const routines = JSON.parse(readFileSync(join(ROOT, 'data/routines.json'), 'utf8'));
 const exercises = JSON.parse(readFileSync(join(ROOT, 'data/exercises.json'), 'utf8'));
+const news = JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8'));
 const ROUTINE = routines[0].id, EXERCISE = Object.keys(exercises)[0];
 let bumped = false; // the update test flips this to serve a newer sw.js
 const server = await serve({ rewrite: (file, body) => (bumped && file === '/sw.js' ? body.toString().replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-next'") : body) });
@@ -87,13 +89,19 @@ const SHELL = ['.top', '.brand', '.langs button', '.foot', '.foot .ver'];
 
 // ---------- every screen at both phone sizes, light and dark ----------
 for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
-  await test('screens fit: hub (groups open), exercise, player start, player running', { width, height, dark }, async (page) => {
+  await test('screens fit: hub (groups open), exercise, What\'s new, changelog, player start, player running', { width, height, dark }, async (page) => {
     await hub(page);
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     await fits(page, [...SHELL, '.hero', '.mascot', '.bubble', '.card.routine', '.card.routine .btn', '.chip', '.card.ex', 'details.group summary', '#installBtn'], 'hub');
     await page.goto(`${URL_}#/ex/${EXERCISE}`);
     await page.locator('.card.detail').waitFor();
     await fits(page, [...SHELL, '.back', '.card.detail', '.card.detail h2, .card.detail h3', '.card.detail li'], 'exercise');
+    await page.goto(`${URL_}#/news`);
+    await page.locator('.news li').first().waitFor();
+    await fits(page, [...SHELL, '.foot .ver a', '.back', '.news li', '.news p', '.news-more a'], 'What\'s new');
+    await page.locator('.news-more a').click();
+    await page.locator('#clog h3').first().waitFor();
+    await fits(page, [...SHELL, '#clog', '#clog h3', '#clog li'], 'changelog');
     await page.goto(`${URL_}#/play/${ROUTINE}`);
     await page.locator('#player [data-act=start]').waitFor();
     await fits(page, ['.p-top', '.p-label', '.p-title', '.p-meta', '.p-list li', '.p-controls .btn'], 'player start');
@@ -184,10 +192,38 @@ await test('hub, exercise and player: open, start, pause, leave', {}, async (pag
   await page.locator('.hero').waitFor();
   assert.equal(await page.locator('body.playing').count(), 0, 'leaving the workout closes the player');
 });
-await test('footer: version, RV Labs link, install help', {}, async (page) => {
+await test('footer: version, What\'s new, changelog, RV Labs link, install help', {}, async (page) => {
   await hub(page);
   assert.ok((await page.locator('.foot .ver').innerText()).includes(`v${VERSION}`), 'the footer shows the version');
-  assert.equal(await page.locator('.foot .ver a').getAttribute('href'), 'https://rvlabs.app/');
+  assert.equal(await page.locator('.foot .ver a.lab').getAttribute('href'), 'https://rvlabs.app/');
+  assert.equal(await page.locator('.news-card').count(), 0, 'a first visit has no news to show');
+  assert.equal(await page.locator('.foot .dot').count(), 0);
+  await page.evaluate((id) => localStorage.setItem(`${id}.newsSeen`, '0'), ID); // as if a release came out since the last visit
+  await page.reload();
+  await page.locator('.news-card').waitFor();
+  assert.equal(await page.locator('.foot .dot').count(), 1, 'the footer marks the news');
+  await page.locator('.foot .ver a[href="#/news"]').click(); // the footer leads to What's new
+  await page.locator('.news li').first().waitFor();
+  assert.equal(await page.locator('.news li').count(), news.length, 'every entry is listed');
+  assert.match(await page.locator('.news').innerText(), /Novedades/, 'in the player\'s language');
+  assert.equal(await page.locator('.foot .dot').count(), 0, 'seen news lose the dot');
+  await page.locator('.langs [data-lang=en]').click();
+  assert.match(await page.locator('.news').innerText(), /What's new/, 'the page follows the language');
+  await page.locator('.news-more a').click(); // and from there to the technical changelog
+  await page.locator('#clog h3').first().waitFor();
+  assert.match(await page.locator('#clog h3').first().innerText(), new RegExp(VERSION.replace(/\./g, '\\.')), 'the newest release on top');
+  await page.locator('.back').click();
+  await page.locator('.news li').first().waitFor();
+  await page.locator('.back').click();
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.locator('.news-card').count(), 0, 'seen news leave the hub');
+  await page.evaluate((id) => localStorage.setItem(`${id}.version`, '0.0.1'), ID); // as if the last open ran an older version
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.match(await page.locator('.hero .bubble').innerText(), new RegExp(`${VERSION.replace(/\./g, '\\.')}`), 'after an update El Titán says which version runs');
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.doesNotMatch(await page.locator('.hero .bubble').innerText(), new RegExp(VERSION.replace(/\./g, '\\.')), 'only once');
   assert.ok(await page.locator('#installHelp').isHidden());
   await page.locator('#installBtn').click(); // no install prompt in a test browser: the help shows instead
   assert.ok(await page.locator('#installHelp').isVisible(), 'the install help shows when the browser cannot prompt');
@@ -234,6 +270,10 @@ await test('updates: no reload on first install, none during a workout (running 
   await page.locator('.card.routine').first().waitFor();
   await page.goto(`${URL_}#/play/${ROUTINE}`);
   await page.locator('#player [data-act=start]').waitFor();
+  await page.goto(`${URL_}#/news`);
+  await page.locator('.news li').first().waitFor();
+  await page.locator('.news-more a').click();
+  await page.locator('#clog h3').first().waitFor(); // the changelog is in the offline cache too
   await ctx.setOffline(false);
 });
 

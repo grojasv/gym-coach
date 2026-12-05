@@ -159,9 +159,30 @@ a.card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge
 /* footer */
 .foot { text-align: center; padding: 28px 0 24px; color: var(--muted); font-size: 13px; }
 .foot p { margin: 6px 0; }
-.foot .ver { font: 12px/1 var(--display); letter-spacing: 1px; opacity: .8; }
-.foot .ver a { text-decoration: underline; text-underline-offset: 2px; }
+.foot .ver { font: 12px/1.7 var(--display); letter-spacing: 1px; opacity: .8; }
+.foot .ver a { text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.foot .ver .nowrap { white-space: nowrap; } /* on a narrow phone "· RV Labs" moves to the next line whole */
 .install-help { max-width: 320px; margin-inline: auto; }
+.dot { display: inline-block; width: 8px; height: 8px; margin-left: 4px; border-radius: 50%; background: var(--red); border: 1.5px solid var(--edge); vertical-align: 1px; }
+
+/* What's new (#/news) and the technical changelog (#/changelog) */
+.news-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 14px; padding: 12px 14px; border-color: var(--red); font-weight: 600; }
+.news-card .pill { background: var(--red); color: #fff; }
+.news { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.news li { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; }
+.news-emoji { font-size: 28px; line-height: 1.1; text-align: center; }
+.news small { font: 12px/1.2 var(--display); letter-spacing: .5px; color: var(--muted); }
+.news .card p, .news p { margin: 4px 0 0; color: var(--ink); }
+.news-more { text-align: center; margin: 18px 0 0; font-weight: 700; }
+.news-more a { text-decoration: underline; text-underline-offset: 3px; }
+.prose { overflow-wrap: anywhere; }
+.prose h2 { margin: 0 0 6px; font: 22px/1.15 var(--display); }
+.prose h3 { margin: 20px 0 4px; font: 17px/1.2 var(--display); letter-spacing: .3px; }
+.prose h4 { margin: 10px 0 2px; font-size: 14px; color: var(--muted); }
+.prose ul { margin: 4px 0; padding-left: 20px; }
+.prose li { margin: 4px 0; }
+.prose p { margin: 6px 0; color: var(--ink); }
+.prose code { background: var(--bg); border-radius: 5px; padding: 0 4px; font-size: .88em; }
 
 /* player: full screen over the hub */
 body.playing { overflow: hidden; }
