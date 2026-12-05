@@ -35,7 +35,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 ## Player rules (see SPEC § Player)
 - Everything that needs a user gesture (speech, AudioContext, wake lock) happens inside the Start tap.
 - Countdowns come from `endAt` timestamps. On `visibilitychange`, catch up with the clock and ask for the wake lock again.
-- One mute (the player's 🔊/🔇, `gym-coach.muted`): it silences the voice and the kit's sounds (El Titán's jingle, the win) and their vibration. The timing beeps keep playing: they are the clock, never replaced by kit sounds.
+- One mute, `gym-coach.muted`, with two buttons: the player's 🔊/🔇 and the same one in the hub's top bar (`#muteBtn`, app.js; the bar is hidden while the player is open, and redrawn from the stored value on the way back). It silences the voice and the kit's sounds (El Titán's jingle, the win) and their vibration. The timing beeps keep playing: they are the clock, never replaced by kit sounds.
 - Kit sounds are for moments only: the jingle on a tap on El Titán on the hub, the win at the end of a workout (after the line being said, before his end lines). Nothing from the kit sounds during a workout, and ordinary taps stay silent.
 
 ## Shell

@@ -3,7 +3,7 @@
 // this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.20.2'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.20.3'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
@@ -69,6 +69,7 @@
     bkMarks: { es: '{n} marcas de nivel (fácil, duro)', ca: '{n} marques de nivell (fàcil, dur)', en: '{n} level marks (easy, hard)' },
     bkNotes: { es: '{n} notas', ca: '{n} notes', en: '{n} notes' },
     bkSession: { es: 'Un entreno a medias', ca: 'Un entrenament a mitges', en: 'A workout in progress' },
+    mute: { es: 'Sonido y voz', ca: 'So i veu', en: 'Sound and voice' }, // the same name as the player's 🔊/🔇 (player.js)
   };
   const EQUIP = Detail.EQUIP; // shared with the player's info overlay (detail.js)
 
@@ -83,9 +84,12 @@
   // ---------- sound (kit/sound.js): El Titán's jingle (app.json "sound": a brass fanfare) and the kit's palette ----------
   // Moments only: the jingle when he is tapped on the hub, the win (a fanfare that ends on his jingle) when a workout is
   // finished (player.js), success and notice for the secrets, error when a backup cannot be read. Ordinary taps stay silent.
-  // One mute: the player's 🔊/🔇 (gym-coach.muted) silences his voice, these sounds and their vibration. The workout's timing
+  // One mute, gym-coach.muted: the 🔊/🔇 in the hub's top bar and the player's are the same setting (the player reads it when it
+  // opens, the top bar whenever the hub is drawn). It silences his voice, these sounds and their vibration. The workout's timing
   // beeps are the player's own (player.js) and keep playing, as before: they are the clock.
-  Kit.sound?.start({ muted: () => store.get('gym-coach.muted') === '1' });
+  const MUTE_KEY = 'gym-coach.muted';
+  const isMuted = () => store.get(MUTE_KEY) === '1';
+  Kit.sound?.start({ muted: isMuted });
   // The kit's secrets and backup ask window.Sound for the names they used before the palette; ordinary taps (export) stay silent.
   const ALIAS = { tada: 'success', chime: 'notice', oops: 'error' };
   window.Sound = { play: (n) => (ALIAS[n] ? Kit.sound?.play(ALIAS[n]) || 0 : 0) };
@@ -416,6 +420,7 @@
       return;
     }
     closePlayer();
+    renderMute(); // the player's 🔊/🔇 may have changed it
     if (Kit.update.apply()) return; // a new version arrived during a workout: it runs now, between workouts
     if (kind === 'ex') { renderExercise(decodeURIComponent(id)); window.scrollTo(0, 0); return; }
     const page = location.hash.match(/^#\/(news|changelog)$/)?.[1];
@@ -436,9 +441,30 @@
     else footer.render();
   }
 
+  // ---------- the mute in the top bar: the same gym-coach.muted as the player's 🔊/🔇 (pressed = sound on, as there) ----------
+  // The top bar is hidden while the player is open, so the two never show at once; route() draws it again on the way back.
+  // The tap itself stays silent; muting stops whatever is sounding (the jingle, a line).
+  const muteBtn = $('muteBtn');
+  function renderMute() {
+    const m = isMuted();
+    muteBtn.textContent = m ? '🔇' : '🔊';
+    muteBtn.classList.toggle('off', m);
+    muteBtn.setAttribute('aria-pressed', String(!m));
+    muteBtn.setAttribute('aria-label', t(TEXT.mute));
+    muteBtn.title = t(TEXT.mute);
+  }
+  muteBtn.addEventListener('click', () => {
+    const m = !isMuted();
+    store.set(MUTE_KEY, m ? '1' : '0');
+    if (m) { Kit.sound?.stop(); Kit.speech?.stop(); }
+    renderMute();
+  });
+  window.addEventListener('storage', (e) => { if (e.key === MUTE_KEY || e.key === null) renderMute(); }); // another tab, a restore
+  renderMute();
+
   // The language switch (kit/i18n.js): it saves the choice, sets <html lang> and marks the button; the app draws again.
   L.switcher(document.querySelector('.langs'));
-  L.onChange(() => { if (player) player.rerender(); else route(); });
+  L.onChange(() => { renderMute(); if (player) player.rerender(); else route(); });
   window.addEventListener('hashchange', route);
 
   // ---------- updates (kit/update.js) ----------

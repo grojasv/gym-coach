@@ -106,7 +106,7 @@ for (const phone of Object.keys(PHONES)) for (const dark of [false, true]) {
   await test('touch only: hub, exercise, What\'s new, changelog, language, More sheet, a workout started, paused, left', phone, { dark }, async (page) => {
     await hub(page);
     assert.deepEqual(await page.evaluate(() => [matchMedia('(hover: none)').matches, matchMedia('(pointer: coarse)').matches]), [true, true], 'a phone: no hover, a finger');
-    await fits(page, ['.top', '.langs button', '.hero', '.bubble', '.card.routine', '.card.routine .btn', '.foot .ver', '#installBtn'], 'hub');
+    await fits(page, ['.top', '#muteBtn', '.langs button', '.hero', '.bubble', '.card.routine', '.card.routine .btn', '.foot .ver', '#installBtn'], 'hub');
     await tap(page, '.langs [data-lang=en]');
     assert.match(await page.locator('#view').innerText(), /Routines/);
     await tap(page, '.langs [data-lang=es]');
@@ -242,7 +242,7 @@ for (const [phone, w, h] of [['Android 412×915', 915, 412], ['Android 360×640'
 for (const [phone, text] of [['Android 360×640', 130], ['iPhone 390×844', 160]]) {
   await test('bigger text: nothing cut off on the hub, an exercise, the player and the More sheet', phone, { text }, async (page) => {
     await hub(page);
-    await fits(page, ['.top', '.langs button', '.bubble', '.card.routine', '.card.routine h3', '.chip', '.card.routine .btn', '.foot .ver', '#installBtn'], 'hub');
+    await fits(page, ['.top', '#muteBtn', '.langs button', '.bubble', '.card.routine', '.card.routine h3', '.chip', '.card.routine .btn', '.foot .ver', '#installBtn'], 'hub');
     await page.goto(`${URL_}#/ex/cuelgue-activo`);
     await page.locator('.card.detail').waitFor();
     await fits(page, ['.card.detail', '.card.detail li'], 'exercise');

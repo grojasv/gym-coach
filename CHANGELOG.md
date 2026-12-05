@@ -2,6 +2,12 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.20.3] — 2026-12-06
+### Fixed
+- **A mute on the hub.** Since 0.20.0 El Titán plays his jingle when tapped on the hub, but the only 🔊/🔇 was inside the workout player: who had muted there could not turn sound back on from the hub, and on the hub the jingle could not be muted. The top bar now has the 🔊/🔇 next to the languages. It is the same setting as the player's (`gym-coach.muted`, one stored value: a change in either place shows in the other, and it is remembered between visits): it silences El Titán's voice, the kit's sounds (his jingle, the win, the secrets) and their vibration, and muting stops a sound that is playing. The workout's timing beeps keep playing, muted or not, as before. Its tap is silent. Screen readers hear «Sonido y voz» / «So i veu» / «Sound and voice», pressed while the sound is on; the player's 🔊/🔇 now has the same name (it was «Voz»).
+- The browser test checks it: muted on the hub, a tap on El Titán schedules no sound and no vibration, unmuted it plays again; the hub's and the player's buttons show each other's change, both ways, and the choice survives a reload; the countdown beeps still play when muted from the hub; the top bar fits, nothing overlapping, at 360×640 (100, 130 and 160 % text), 390×844 at 160 % and 640×360, in ES, CA and EN, and stays on screen at the bottom of the hub.
+- Service worker cache `gym-coach-0.20.3`.
+
 ## [0.20.2] — 2026-12-05
 ### Changed
 - **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

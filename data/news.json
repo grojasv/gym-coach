@@ -1,5 +1,16 @@
 [
   {
+    "id": 12,
+    "version": "0.20.3",
+    "date": "2026-12-06",
+    "emoji": "🔇",
+    "text": {
+      "es": "¿Mucha fanfarria, fiera? Arriba tienes 🔊/🔇: es el mismo de los entrenos.",
+      "ca": "Massa fanfàrria, fiera? A dalt tens 🔊/🔇: és el mateix dels entrenaments.",
+      "en": "Too much fanfare, beast? The 🔊/🔇 is up top now: the same one as in workouts."
+    }
+  },
+  {
     "id": 11,
     "version": "0.20.1",
     "date": "2026-12-05",

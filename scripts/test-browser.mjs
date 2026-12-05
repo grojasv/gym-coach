@@ -90,7 +90,7 @@ async function onScreen(page, sel, where) {
   const h = page.viewportSize().height;
   assert.ok(r && r.y >= 0 && r.y + r.height <= h + 1, `${where}: ${sel} is not on screen without scrolling (${r && Math.round(r.y)}..${r && Math.round(r.y + r.height)} of ${h})`);
 }
-const SHELL = ['.top', '.brand', '.langs button', '.foot', '.foot .ver'];
+const SHELL = ['.top', '.brand', '#muteBtn', '.langs button', '.foot', '.foot .ver'];
 // The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640 portrait and 640×360 sideways; below it is not tested.
 const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
 
@@ -527,6 +527,80 @@ await test('sound: the player\'s mute silences El Titán\'s jingle and its vibra
   await page.evaluate(() => { delete window.AudioContext; delete window.webkitAudioContext; localStorage.setItem('gym-coach.muted', '0'); });
   assert.equal(await page.evaluate(() => typeof Kit.sound.play('jingle')), 'number', 'never throws');
 });
+// ---------- the mute in the hub's top bar: the same gym-coach.muted as the player's 🔊/🔇 ----------
+const hubMute = (page) => page.evaluate(() => { const b = document.querySelector('#muteBtn'); return { text: b.textContent, pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label'), stored: localStorage.getItem('gym-coach.muted') }; });
+await test('hub mute: muting on the hub silences El Titán\'s jingle and its vibration; unmuting restores them; the taps on it are silent', {}, async (page) => {
+  await unmute(page);
+  await page.addInitScript(audioProbe);
+  await hub(page);
+  assert.deepEqual(await hubMute(page), { text: '🔊', pressed: 'true', label: 'Sonido y voz', stored: '0' });
+  await page.locator('#muteBtn').click();
+  assert.deepEqual(await hubMute(page), { text: '🔇', pressed: 'false', label: 'Sonido y voz', stored: '1' });
+  await page.locator('#heroMascot').click();
+  await page.waitForTimeout(400);
+  assert.deepEqual(await probe(page), { osc: 0, vib: 0, last: null }, 'muted on the hub: no jingle, no vibration');
+  assert.deepEqual(await page.evaluate(() => window.__plays.filter((p) => p.ms > 0)), [], 'muted: the kit played nothing');
+  await page.locator('#muteBtn').click();
+  assert.deepEqual(await hubMute(page), { text: '🔊', pressed: 'true', label: 'Sonido y voz', stored: '0' });
+  assert.deepEqual(await probe(page), { osc: 0, vib: 0, last: null }, 'the mute button itself makes no sound');
+  await page.locator('#heroMascot').click();
+  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+  assert.ok((await probe(page)).osc >= 5, 'unmuted on the hub: the jingle plays again');
+  assert.ok((await probe(page)).vib >= 1, 'and vibrates');
+  // Muting mid-jingle stops it.
+  await page.evaluate(() => { window.__stops = 0; const st = Kit.sound.stop; Kit.sound.stop = () => { window.__stops++; return st(); }; });
+  await page.locator('#muteBtn').click();
+  assert.equal(await page.evaluate(() => window.__stops), 1, 'muting stops the sound that is playing');
+  for (const [lang, label] of [['ca', 'So i veu'], ['en', 'Sound and voice'], ['es', 'Sonido y voz']]) {
+    await page.locator(`.langs [data-lang=${lang}]`).click();
+    assert.equal((await hubMute(page)).label, label, `labelled in ${lang}`);
+  }
+});
+await test('hub mute: one setting with the player\'s 🔊/🔇, both ways, remembered between visits; the timing beeps still play', {}, async (page) => {
+  await page.addInitScript(audioProbe); // no unmute(): it would run again on every reload; the tests start muted
+  await page.clock.install();
+  await hub(page);
+  await page.locator('#muteBtn').click(); // sound on, on the hub
+  assert.equal((await hubMute(page)).stored, '0');
+  await page.locator('#muteBtn').click(); // muted on the hub
+  await page.goto(`${URL_}#/play/micro-dosis`);
+  await page.locator('#player [data-act=start]').waitFor();
+  const playerMute = () => page.locator('#player [data-act=mute]').evaluate((b) => ({ text: b.textContent, pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') }));
+  await page.locator('#player [data-act=start]').click();
+  await page.clock.runFor(1000);
+  assert.deepEqual(await playerMute(), { text: '🔇', pressed: 'false', label: 'Sonido y voz' }, 'the player shows the hub\'s mute');
+  await page.clock.fastForward(60 * 1000); // into the first set's last seconds: the countdown beeps
+  await page.clock.runFor(4000);
+  assert.ok((await probe(page)).osc > 0, 'muted from the hub, the workout\'s timing beeps still play');
+  assert.deepEqual(await page.evaluate(() => window.__said), [], 'and El Titán says nothing aloud');
+  await page.locator('#player [data-act=mute]').click(); // unmuted in the player
+  assert.equal(await page.evaluate(() => localStorage.getItem('gym-coach.muted')), '0');
+  await page.locator('#player [data-act=exit]').click(); // the "leave the workout?" confirm is accepted
+  await page.locator('.hero').waitFor();
+  assert.deepEqual(await hubMute(page), { text: '🔊', pressed: 'true', label: 'Sonido y voz', stored: '0' }, 'the hub shows the player\'s change');
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.equal((await hubMute(page)).text, '🔊', 'remembered (sound on) on the next visit');
+  await page.locator('#muteBtn').click();
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.deepEqual(await hubMute(page), { text: '🔇', pressed: 'false', label: 'Sonido y voz', stored: '1' }, 'remembered (muted) on the next visit');
+});
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [360, 640, 160], [390, 844, 160], [640, 360, 100]]) {
+  await test('hub mute: in the top bar, whole, beside the brand and the languages, in every language', { width, height, text }, async (page) => {
+    await hub(page);
+    for (const lang of ['ca', 'es', 'en']) {
+      await page.locator(`.langs [data-lang=${lang}]`).click();
+      await fits(page, ['.top', '.brand', '#muteBtn', '.langs button'], `top bar (${lang})`);
+      const [brand, mute, langs, top] = await page.evaluate(() => ['.brand', '#muteBtn', '.langs', '.top'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+      assert.ok(brand.right <= mute.left && mute.right <= langs.left, `nothing overlaps (${Math.round(brand.right)} | ${Math.round(mute.left)}–${Math.round(mute.right)} | ${Math.round(langs.left)})`);
+      assert.ok(mute.top >= top.top && mute.bottom <= top.bottom && mute.width >= 44 && mute.height >= 40, 'inside the bar, a big enough target');
+    }
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const r = await page.locator('#muteBtn').boundingBox();
+    assert.ok(r && r.y >= 0 && r.y + r.height <= height, 'still reachable at the bottom of the hub (the bar is sticky)');
+  });
+}
 await test('sound: a finished workout ends on the win, after the line being said and before El Titán\'s end lines; never mid-workout', {}, async (page) => {
   await unmute(page);
   await page.addInitScript(audioProbe);

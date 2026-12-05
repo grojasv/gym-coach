@@ -51,6 +51,9 @@ main, .foot, .top { max-width: 560px; margin-inline: auto; }
 .brand { font: 20px/1 var(--display); letter-spacing: .5px; }
 .brand b { color: var(--red); font-weight: 400; }
 .langs { display: flex; gap: 6px; }
+/* The one mute (the player's 🔊/🔇 too), next to the languages: the brand takes the room that is left. */
+.top .brand { margin-right: auto; }
+.top .mute-btn { flex: none; width: 44px; height: 40px; border-radius: 10px; }
 .langs button {
   min-width: 44px; height: 40px; border: 2.5px solid var(--edge); border-radius: 10px; background: var(--card);
   font: 600 15px/1 var(--body); box-shadow: 2px 2px 0 var(--edge);

@@ -27,7 +27,7 @@
     resume: { es: 'Seguir', ca: 'Continua', en: 'Resume' },
     skip: { es: 'Saltar', ca: 'Salta', en: 'Skip' },
     prev: { es: 'Anterior', ca: 'Anterior', en: 'Previous' },
-    mute: { es: 'Voz', ca: 'Veu', en: 'Voice' },
+    mute: { es: 'Sonido y voz', ca: 'So i veu', en: 'Sound and voice' }, // the same name as the hub's (app.js): one mute
     paused: { es: 'En pausa', ca: 'En pausa', en: 'Paused' },
     ready: { es: 'A tu sitio', ca: 'Al teu lloc', en: 'Back in position' },
     total: { es: 'Duración', ca: 'Durada', en: 'Length' },
