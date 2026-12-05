@@ -1,5 +1,16 @@
 [
   {
+    "id": 10,
+    "version": "0.20.0",
+    "date": "2026-12-05",
+    "emoji": "🎺",
+    "text": {
+      "es": "¡Tengo fanfarria propia, fiera! Tócame en el hub y suena. Al acabar un entreno, pulsa Compartir y presume de tu victoria.",
+      "ca": "Tinc fanfàrria pròpia, fiera! Toca'm al hub i sona. En acabar un entrenament, prem Comparteix i presumeix de la teva victòria.",
+      "en": "I have my own fanfare, beast! Tap me on the hub and hear it. When you finish a workout, tap Share and show off your win."
+    }
+  },
+  {
     "id": 9,
     "version": "0.19.3",
     "date": "2026-12-05",

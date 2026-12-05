@@ -34,7 +34,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
 | Languages | CA / ES / EN, with flag buttons and the choice remembered. **ES is the source language** (the plan is in Spanish); CA and EN are translations. |
 | Mascot | **El Titán**: a cartoon luchador in a yellow mask, drawn as SVG with poses (idle, work, rest, cheer). |
 | Voice tone | A gym bro from Spain with a luchador flavour: "¡Qué pasa, fiera!", "¡Al ring!". The motto is "¡La constancia en los básicos construye titanes!" |
-| Voice | On by default, with a mute button in the player. Beeps still play when muted. Spanish sentences are recorded clips (Piper, open source, made with `npm run speech`; 0.18.0), played by the RV Labs kit's `kit/speech.js`; anything else is read by the phone's best voice (Web Speech API). If there is no Catalan voice, it falls back to Spanish, recorded. |
+| Voice | On by default, with a mute button in the player (it also silences El Titán's jingle and the kit's sounds, 0.20.0). Beeps still play when muted. Spanish sentences are recorded clips (Piper, open source, made with `npm run speech`; 0.18.0), played by the RV Labs kit's `kit/speech.js`; anything else is read by the phone's best voice (Web Speech API). If there is no Catalan voice, it falls back to Spanish, recorded. |
 | Hub | Routines in folding groups (plain name, Titán subtitle, equipment chips, colour per group; duration computed from their steps) plus an exercise library (how to do it, posture cues, common mistakes) and a recent-history list. |
 | Sets | **Hybrid.** `time` steps count down. `reps` steps wait for a **Done** tap. Rests are always timed and start on their own. |
 | Durations | Configurable per routine. The total is **computed from the steps, never typed in**. Target lengths later: 15 / 30 / 60 min. |
@@ -207,7 +207,15 @@ first, at most 300.
   gaps, never the text. Screens up to 700 px tall also get the compact text. The intro and the end screen scroll.
 - **Back button** (0.9.0): mid-workout, the phone's back first closes an open ⓘ / 📝 overlay, then asks before leaving.
 - **Beeps:** at 3-2-1, then a long one at go and at the end of each step. The beep is Web Audio, so it plays when the
-  voice is muted.
+  voice is muted. They are the clock, so they stay the player's own: the kit's sounds never replace them.
+- **The win** (0.20.0): when the end screen comes and at least one set was done, the kit's `win` plays (a fanfare that ends
+  on El Titán's jingle), after any line he is still saying (he never gets talked over), then his `finish` and `motto` lines
+  follow it. Nothing else from the kit sounds during a workout: no jingle on a tap, no secrets.
+- **Share card** (0.20.0, `kit/share.js`): the end screen has **📤 Compartir** when at least one set was done. It opens the
+  card (1080 × 1350) first: El Titán in the champ pose (with today's costume), the routine's name, the time from Start to
+  the end (pauses included, plus what a resumed workout had already taken: `spent` in `gym-coach.session`), "N de M series
+  · K ejercicios" and his end line. Share sends the image where the phone can share files; Save image downloads it and copies
+  the text ("Entrena tú también con El Titán en Gym Coach: <url>").
 - **Still to test on the Android phone:** speech in the installed app, and whether speech pauses or ducks Spotify. No
   web API controls audio focus on Android.
 
@@ -223,5 +231,7 @@ The shared parts run on the RV Labs kit (`kit/`, a vendored copy from rvlabs-ske
 - **Backup** (`kit/backup.js`): Tus datos exports every `gym-coach.*` key except `gym-coach.version` to a file (`gym-coach-YYYY-MM-DD.json`; the share sheet on a phone) and imports one back after saying what it holds (workouts, the dumbbell weight, marks, notes, a workout in progress) and asking. A file from another app is refused.
 - **Costumes** (`kit/season.js`): El Titán wears a Santa hat from 1 December to 6 January, a party hat on 4 November (his birthday) and 1 January, a rose on 23 April, a witch hat from 24 to 31 October, sunglasses in July and August. `?season=<name>` or `?season=none` forces one.
 - **Secrets** (`kit/secrets.js`): five quick taps on El Titán on the hub (a silly move and a line from the `secret` pool), the Konami code or a long press on the version (the party). Never while the player is open.
+- **Sound** (`kit/sound.js`, 0.20.0): El Titán's jingle (`app.json` `sound`: brass, `C4:0.5 C4:0.5 G4:0.5 Bb4:0.5 C5+E5+G5:2` at 150 bpm, the palette five semitones down) on a tap on him on the hub, and the win at the end of a workout. The secrets play `success` (and `notice` for the party), a backup that cannot be read `error`. Ordinary taps are silent. One mute: the player's 🔊/🔇 (`gym-coach.muted`) silences the voice, these sounds and their vibration; the timing beeps keep playing. Nothing sounds before the first tap.
+- **Kit updates** (`.github/workflows/kit-update.yml`, the skeleton's, unchanged): every day a newer kit with the same major version is synced, released as a patch (`kit/tools/release.mjs`), tested and pushed by itself when `npm test` passes.
 - **Version:** one `VERSION` constant in `app.js`, shown in the footer, matching `CHANGELOG.md` (Keep a Changelog, SemVer).
 - **Small phones:** the floor is 360×640 (640×360 sideways), the RV Labs rule; check 360×640 and 390×844, in light and dark mode.

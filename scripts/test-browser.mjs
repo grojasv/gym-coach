@@ -469,6 +469,211 @@ await test('secrets: with reduced motion nothing moves, the line is still said, 
 // A new release comes out (the server serves a newer sw.js) while a workout is running, then paused: no reload. Leaving
 // the player reloads the page once, onto the new version. The first install never reloads.
 const newWorker = (page) => page.waitForFunction((v) => navigator.serviceWorker.controller && caches.keys().then((k) => k.includes(v)), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+// ---------- kit 1.3: El Titán's jingle and the win (kit/sound.js) ----------
+// The probe counts oscillators (every kit sound and every timing beep makes some) and records vibrations; the kit's plays are
+// recorded too, with the fake clock's time, next to every line El Titán is given to say (Kit.speech.say, stubbed: silent).
+const audioProbe = () => {
+  window.__osc = 0; window.__vib = []; window.__plays = []; window.__said = [];
+  const A = window.AudioContext;
+  if (A) { const make = A.prototype.createOscillator; A.prototype.createOscillator = function () { window.__osc++; return make.call(this); }; }
+  Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value(p) { window.__vib.push(p); return true; } });
+  addEventListener('DOMContentLoaded', () => {
+    const k = window.Kit;
+    const play = k.sound.play;
+    k.sound.play = (name, o) => { const ms = play(name, o); window.__plays.push({ name, ms, at: Date.now() }); return ms; };
+    if (k.speech) k.speech.say = async (text, o) => { window.__said.push({ text, at: Date.now() }); o?.onEnd?.(); };
+  });
+};
+const probe = (page) => page.evaluate(() => ({ osc: window.__osc, vib: window.__vib.length, last: window.__vib[window.__vib.length - 1] || null }));
+const unmute = (page) => page.addInitScript((id) => localStorage.setItem(`${id}.muted`, '0'), ID);
+// Plays a short routine to its end with a fake clock: Start, then ten minutes later every timed set has run out (and counts).
+async function finishWorkout(page, routine = 'micro-dosis') {
+  await page.goto(`${URL_}#/play/${routine}`);
+  await page.locator('#player [data-act=start]').click();
+  await page.clock.runFor(1000);
+  await page.clock.fastForward(10 * 60 * 1000);
+  await page.clock.runFor(1000);
+  await page.locator('#player .kind-done').waitFor();
+}
+await test('sound: nothing before the first tap; a tap on El Titán plays his jingle and vibrates with a pattern; ordinary taps stay silent', {}, async (page) => {
+  await unmute(page);
+  await page.addInitScript(audioProbe);
+  await hub(page);
+  assert.equal(await page.evaluate(() => Kit.sound.play('success')), 0, 'no sound before a gesture');
+  assert.deepEqual(await probe(page), { osc: 0, vib: 0, last: null });
+  await page.locator('#heroMascot').click();
+  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+  const after = await probe(page);
+  assert.ok(after.osc >= 5, `the jingle scheduled its notes (${after.osc} oscillators)`);
+  assert.ok(Array.isArray(after.last) && after.last.length >= 3 && after.last.every((x) => x > 0), `vibrated with a pattern (${JSON.stringify(after.last)})`);
+  assert.ok(await page.evaluate(() => Kit.sound.unlocked && Kit.sound.context.state === 'running'), 'the tap started the AudioContext');
+  assert.deepEqual(await page.evaluate(() => window.__plays.filter((p) => p.ms > 0).map((p) => p.name)), ['jingle']);
+  await page.waitForTimeout(2200); // the jingle is over
+  const before = await probe(page);
+  await page.locator('.langs [data-lang=en]').click();
+  await page.locator('.card.routine').first().click();
+  await page.locator('#player [data-act=start]').waitFor();
+  await page.locator('#player [data-act=exit]').click();
+  await page.locator('.hero').waitFor();
+  assert.deepEqual(await probe(page), before, 'a language, a routine, leaving it: no sound, no vibration');
+});
+await test('sound: the player\'s mute silences El Titán\'s jingle and its vibration too; no Web Audio is a silent no-op', {}, async (page) => {
+  await page.addInitScript(audioProbe); // the tests start muted (gym-coach.muted = 1, the player's 🔊/🔇)
+  await hub(page);
+  await page.locator('#heroMascot').click();
+  await page.waitForTimeout(300);
+  assert.deepEqual(await probe(page), { osc: 0, vib: 0, last: null }, 'muted: no sound, no vibration');
+  assert.equal(await page.evaluate(() => Kit.sound.play('win')), 0);
+  await page.evaluate(() => { delete window.AudioContext; delete window.webkitAudioContext; localStorage.setItem('gym-coach.muted', '0'); });
+  assert.equal(await page.evaluate(() => typeof Kit.sound.play('jingle')), 'number', 'never throws');
+});
+await test('sound: a finished workout ends on the win, after the line being said and before El Titán\'s end lines; never mid-workout', {}, async (page) => {
+  await unmute(page);
+  await page.addInitScript(audioProbe);
+  await page.clock.install();
+  await hub(page);
+  await page.goto(`${URL_}#/play/micro-dosis`);
+  await page.locator('#player [data-act=start]').click();
+  await page.clock.runFor(5000);
+  assert.deepEqual(await page.evaluate(() => window.__plays), [], 'no kit sound while the workout runs (the timing beeps are the player\'s own)');
+  await page.evaluate(() => { window.__said = []; });
+  await page.clock.fastForward(10 * 60 * 1000);
+  await page.clock.runFor(1000);
+  await page.locator('#player .kind-done').waitFor();
+  await page.clock.runFor(5000);
+  const { plays, said } = await page.evaluate(() => ({ plays: window.__plays, said: window.__said }));
+  assert.equal(plays.length, 1, `one sound at the end (${JSON.stringify(plays)})`);
+  assert.equal(plays[0].name, 'win');
+  assert.ok(plays[0].ms > 1500, `the win sounds (${plays[0].ms} ms)`);
+  const end = said.filter((s) => s.at >= plays[0].at);
+  assert.ok(end.length >= 2, `his end lines are said (${JSON.stringify(said)})`);
+  assert.ok(end[0].at >= plays[0].at + plays[0].ms, 'his lines wait for the win to end');
+  assert.ok(lines.finish.es.includes(end[0].text) || lines.finish.es.some((l) => end[0].text.includes(l)), `the first is a finish line («${end[0].text}»)`);
+});
+await test('sound: muted, a finished workout plays no win and says nothing', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await page.clock.install();
+  await hub(page);
+  await finishWorkout(page);
+  await page.clock.runFor(5000);
+  assert.deepEqual(await page.evaluate(() => window.__plays.filter((p) => p.ms > 0)), []);
+  assert.deepEqual(await page.evaluate(() => window.__said), []);
+});
+
+// ---------- kit 1.3: the share card of a finished workout (kit/share.js) ----------
+// What a card looks like, read back from its PNG: size, colours, whether El Titán's box holds a drawing, every line inside.
+const readCard = (page, opts) => page.evaluate(async (o) => {
+  const c = await Kit.share.card({ mascot: (p) => Titan.svg(p), pose: 'champ', ...o });
+  const head = new Uint8Array(await c.blob.slice(0, 8).arrayBuffer());
+  const bmp = await createImageBitmap(c.blob);
+  const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
+  const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0);
+  const px = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join();
+  const colours = new Set();
+  for (let y = 5; y < bmp.height; y += 37) for (let x = 5; x < bmp.width; x += 37) colours.add(px(x, y));
+  let inked = 0, total = 0;
+  const m = c.layout.mascot;
+  if (m) { const bg = px(3, Math.round(m.y + m.h / 2)); for (let y = m.y; y < m.y + m.h; y += 9) for (let x = m.x; x < m.x + m.w; x += 9) { total++; if (px(x, y) !== bg) inked++; } }
+  const gm = c.canvas.getContext('2d'), out = [];
+  for (const b of c.layout.blocks) for (const l of b.lines) {
+    gm.font = `${b.weight} ${b.size.toFixed(1)}px ${getComputedStyle(document.body).fontFamily}`;
+    const w = gm.measureText(l.text).width;
+    if (w > c.layout.inner + 1 || l.y + b.size / 2 > c.layout.band.y) out.push(`${b.kind} «${l.text}» ${Math.round(w)} > ${c.layout.inner}`);
+  }
+  return { png: Array.from(head).join() === '137,80,78,71,13,10,26,10', w: bmp.width, h: bmp.height, colours: colours.size,
+    mascot: m ? inked / total : 0, cut: out, fits: c.layout.fits, text: c.text, name: c.name, lines: c.layout.blocks.flatMap((b) => b.lines.map((l) => l.text)) };
+}, opts);
+await test('share: the end screen offers the card of the workout: El Titán, the routine, the time, the sets and his line', {}, async (page) => {
+  await page.addInitScript(() => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; });
+  await page.clock.install();
+  await hub(page);
+  await page.locator('.langs [data-lang=en]').click();
+  await finishWorkout(page);
+  await page.locator('#player .share-btn').click();
+  await page.locator('.kit-sh-img').waitFor();
+  assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
+  assert.equal(dl.suggestedFilename(), 'gym-coach-share.png');
+  const buf = readFileSync(await dl.path());
+  assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
+  const r = await readCard(page, { title: routines.find((x) => x.id === 'micro-dosis').name, value: '10:01', label: 'of training', lines: ['3 of 3 sets · 2 exercises'] });
+  assert.ok(r.png && r.colours >= 6, `a PNG, not blank (${r.colours} colours)`);
+  assert.ok(r.mascot > 0.15, `El Titán is drawn (${Math.round(r.mascot * 100)} % of his box)`);
+  assert.deepEqual(r.cut, []);
+  assert.match(r.text, /^Quick hang \+ grip: 10:01 of training\n3 of 3 sets · 2 exercises\nTrain with El Titán too on Gym Coach: https:\/\/grojasv\.github\.io\/gym-coach\/$/);
+});
+await test('share: the card says what was done, in the player\'s language (sets, exercises, time, his end line)', {}, async (page) => {
+  await page.addInitScript(() => {
+    window.__copied = [];
+    delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
+  });
+  await page.clock.install();
+  await hub(page);
+  await page.locator('.langs [data-lang=ca]').click();
+  await finishWorkout(page);
+  await page.clock.runFor(3000); // his end line (muted: shown, not said)
+  await page.locator('#player .share-btn').click();
+  await page.locator('.kit-sh-save:not([disabled])').click();
+  await page.waitForFunction(() => window.__copied.length === 1, null, { timeout: 3000 });
+  const text = await page.evaluate(() => window.__copied[0]);
+  const [head, done, said, foot] = text.split('\n');
+  assert.match(head, /^Penjada \+ agafada exprés: 10:\d\d d’entrenament$/, head);
+  assert.equal(done, '3 de 3 sèries · 2 exercicis');
+  assert.ok(lines.finish.ca.some((l) => said === `«${l}» — El Titán`), `his end line: ${said}`);
+  assert.equal(foot, 'Entrena tu també amb el Titan a Gym Coach: https://grojasv.github.io/gym-coach/');
+});
+for (const dark of [false, true]) await test('share: the longest card still fits (wraps and shrinks, never cut), light and dark, in a costume', { dark }, async (page) => {
+  await hub(page, `${URL_}?season=christmas`);
+  const name = routines.map((x) => x.name.ca).sort((a, b) => b.length - a.length)[0];
+  const line = `«${lines.finish.ca.slice().sort((a, b) => b.length - a.length)[0]}» — El Titán`;
+  const spec = { title: name, value: '1:25:47', label: 'd’entrenament', lines: ['118 de 120 sèries · 14 exercicis', line] };
+  const r = await readCard(page, spec);
+  assert.ok(r.fits, 'it fits');
+  assert.deepEqual(r.cut, []);
+  assert.equal(r.lines.join('').replace(/\s+/g, ''), [spec.title, spec.value, spec.label, ...spec.lines].join('').replace(/\s+/g, ''), 'every word is on the card');
+  assert.ok(r.mascot > 0.1, 'El Titán is still there');
+});
+await test('share: where the phone can share files, Share sends the PNG through navigator.share; a workout with no set done offers no card', {}, async (page) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    Object.defineProperty(Navigator.prototype, 'canShare', { configurable: true, value: (d) => !!(d && d.files && d.files.length) });
+    Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async (d) => { window.__shared.push({ files: (d.files || []).map((f) => [f.name, f.type, f.size]), text: d.text }); } });
+  });
+  await page.clock.install();
+  await hub(page);
+  await finishWorkout(page);
+  await page.locator('#player .share-btn').click();
+  await page.locator('.kit-sh-share:not([disabled])').click();
+  await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
+  const [s] = await page.evaluate(() => window.__shared);
+  assert.deepEqual(s.files.map((f) => f.slice(0, 2)), [['gym-coach-share.png', 'image/png']]);
+  assert.ok(s.files[0][2] > 20000, 'a real image');
+  await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
+  await page.locator('#player .p-controls [data-act=exit]').click();
+  await page.locator('.hero').waitFor();
+  await page.goto(`${URL_}#/play/micro-dosis`); // every set skipped: nothing to tell
+  await page.locator('#player [data-act=start]').click();
+  for (let i = 0; i < 20 && await page.locator('#player [data-act=skip]').count(); i++) await page.locator('#player [data-act=skip]').click();
+  await page.locator('#player .kind-done').waitFor();
+  assert.equal(await page.locator('#player .share-btn').count(), 0);
+});
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
+  await test('share: the end screen\'s button and the share sheet fit', { width, height, dark, text }, async (page) => {
+    await page.clock.install();
+    await hub(page);
+    await finishWorkout(page);
+    await page.clock.runFor(1000);
+    // The fake clock holds the stamped title's entrance (fx.js) at its start, many times its size: play it to the end.
+    await page.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* an endless one */ } }));
+    await fits(page, ['.p-top', '.p-stage', '.p-title', '.p-meta', '.share-btn', '.p-controls .btn'], 'end screen');
+    await page.locator('#player .share-btn').click();
+    await page.locator('.kit-sh-img').waitFor();
+    await page.locator('.kit-sh-img').evaluate((img) => img.decode());
+    await fits(page, ['.kit-sheet', '.kit-sh-hint', '.kit-sh-img', '.kit-sh-save'], 'share sheet');
+  });
+}
+
 await test('updates: no reload on first install, none during a workout (running or paused), one after it; offline', { sw: true }, async (page, ctx) => {
   bumped = false;
   await hub(page);

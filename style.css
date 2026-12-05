@@ -233,6 +233,9 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .p-title { margin: 0; font: 24px/1.15 var(--display); }
 .p-title.small { font-size: 18px; }
 .p-meta { margin: 0; color: var(--muted); }
+/* The end screen's Share (the card of the finished workout, kit/share.js): one quiet button under the summary. */
+.p-share { margin: 2px 0 0; }
+.p-share .btn { padding: 9px 18px; }
 .p-list { margin: 0; padding: 0; list-style: none; font-weight: 600; }
 /* exercise names in the player open the explanation overlay */
 .p-name { all: unset; cursor: pointer; border-radius: 8px; text-decoration: underline dotted rgb(127 127 127 / 60%); text-underline-offset: 4px; }

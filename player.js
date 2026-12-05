@@ -58,6 +58,11 @@
     failed: { es: 'No salió', ca: 'No ha sortit', en: 'Didn’t get it' },
     failSay: { es: 'No pasa nada, fiera. La siguiente sale.', ca: 'No passa res, fiera. La següent surt.', en: 'No worries, beast. The next one is yours.' },
     made: { es: 'Hechas', ca: 'Fetes', en: 'Done' },
+    share: { es: 'Compartir', ca: 'Comparteix', en: 'Share' },
+    shareLabel: { es: 'de entreno', ca: 'd’entrenament', en: 'of training' },
+    shareSets: { es: '{n} de {total} series', ca: '{n} de {total} sèries', en: '{n} of {total} sets' },
+    shareEx1: { es: '1 ejercicio', ca: '1 exercici', en: '1 exercise' },
+    shareExN: { es: '{n} ejercicios', ca: '{n} exercicis', en: '{n} exercises' },
     less: { es: 'Una menos', ca: 'Una menys', en: 'One less' },
     more: { es: 'Una más', ca: 'Una més', en: 'One more' },
     resumeAt: { es: 'Continuar', ca: 'Continua', en: 'Continue' },
@@ -200,6 +205,10 @@
     let readyAt = 0;
     let idx = -1, endAt = 0, repEnd = 0, startedAt = 0, pausedLeft = null, fired = new Set(), timer = null, spoken = '';
     let muted = store.get('gym-coach.muted') === '1';
+    // The workout's time, for the share card: from the Start tap to the end (pauses included), plus what a resumed workout
+    // had already taken. finishLine: what El Titán says at the end, which goes on the card too.
+    let began = 0, spentBefore = 0, spentEnd = null, finishLine = '', closed = false;
+    const spent = () => (spentEnd != null ? spentEnd : spentBefore + (began ? Date.now() - began : 0));
     let infoId = null; // the exercise whose explanation is open over the player (see infoOverlay)
     let noteOpen = false, noteResume = false, noteTag = null; // the 📝 overlay (see noteOverlay)
     const doneSet = new Set(); // indices of finished work items (a redone set counts once)
@@ -230,7 +239,7 @@
     })();
     function save() {
       if (idx < 0 || items[idx].kind === 'done') return;
-      store.set(SESSION_KEY, JSON.stringify({ routine: routine.id, sig, idx, doneIdx: [...doneSet], res: resById, kg, sid, feels, at: Date.now(),
+      store.set(SESSION_KEY, JSON.stringify({ routine: routine.id, sig, idx, doneIdx: [...doneSet], res: resById, kg, sid, feels, at: Date.now(), spent: spent(),
         set: Math.min(sets, items.slice(0, idx + 1).filter((i) => i.kind === 'work').length + (items[idx].kind === 'work' ? 0 : 1)), sets, ...outcome(false) }));
     }
     const forget = () => store.set(SESSION_KEY, '');
@@ -386,6 +395,7 @@
       if (it.kind === 'done') {
         center = `<h2 class="p-title">${esc(t(TEXT.done))}</h2>
           <p class="p-meta">${esc(t(TEXT.summary))}: <b>${doneSet.size}/${sets}</b></p>
+          ${doneSet.size && window.Kit?.share ? `<p class="p-share"><button type="button" class="btn share-btn" data-act="share">📤 ${esc(t(TEXT.share))}</button></p>` : ''}
           ${feelList()}`;
       } else if (it.kind === 'work' && it.mode === 'reps') {
         center = `<div class="p-phase">${esc(t(TEXT.work))} · <span class="rep-clock">⏱ <span class="rsecs">${repLeft()}</span></span></div>
@@ -578,11 +588,44 @@
     }
     function finish() {
       releaseAwake();
-      setTimeout(() => { sayKey('finish'); const f = spoken; sayKey('motto'); spoken = `${f} ${spoken}`; const b = root.querySelector('.bubble'); if (b) b.textContent = spoken; }, 300);
+      spentEnd = spent();
+      const lines = () => {
+        if (closed) return;
+        sayKey('finish'); const f = spoken; finishLine = f; sayKey('motto'); spoken = `${f} ${spoken}`;
+        const b = root.querySelector('.bubble'); if (b) b.textContent = spoken;
+      };
+      // The win (kit/sound.js: a fanfare that ends on El Titán's jingle) when a set was done, then his lines: the sound waits
+      // for a line still being said (the Done tap's), and his lines wait for the sound. Muted: no win, no lines spoken.
+      let waited = 0;
+      const win = () => {
+        if (closed) return;
+        if ((talking || Speech?.talking) && waited < 8000) { waited += 200; setTimeout(win, 200); return; }
+        const ms = doneSet.size && !muted ? window.Kit?.sound?.play('win') || 0 : 0;
+        if (ms) setTimeout(lines, ms + 150); else lines();
+      };
+      setTimeout(win, 300);
       opts.onFinish?.(outcome(true));
       logged = true; forget();
     }
     let logged = false;
+    // The share card (kit/share.js) of a finished workout: El Titán as champion (in today's costume), the routine's name, the
+    // time it took, the sets and exercises done and what he said at the end. Kit.share.open shows it first, then its Share
+    // button sends it from the player's own tap (or Save image where the browser cannot share files).
+    const clock = (ms) => {
+      const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+    };
+    function shareCard() {
+      const sets = items.filter((i) => i.kind === 'work').length, nEx = new Set([...doneSet].map((i) => items[i].exId)).size;
+      const done = Object.fromEntries(['es', 'ca', 'en'].map((l) => [l,
+        `${fill(TEXT.shareSets[l], { n: doneSet.size, total: sets })} · ${fill((nEx === 1 ? TEXT.shareEx1 : TEXT.shareExN)[l], { n: nEx })}`]));
+      if (!window.Kit?.share) return;
+      Kit.share.open({
+        title: routine.name, value: clock(spent()), label: TEXT.shareLabel, pose: 'champ',
+        mascot: (p) => (window.Titan ? window.Titan.svg(p) : ''),
+        lines: [done, ...(finishLine ? [L() === 'en' ? `“${finishLine}” — El Titán` : `«${finishLine}» — El Titán`] : [])],
+      });
+    }
     // The log keeps a weight per exercise (older entries do too); with one pair of dumbbells they all share kg.
     function weights() {
       if (kg === '' || kg == null) return {};
@@ -592,7 +635,7 @@
     }
     // quiet: closed by the app (route change), so don't call onExit, which would navigate.
     function close(quiet = false) {
-      clearInterval(timer); timer = null; hush(); releaseAwake();
+      clearInterval(timer); timer = null; hush(); releaseAwake(); closed = true; window.Kit?.sound?.stop();
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVis);
       document.removeEventListener('keydown', onKey);
@@ -649,7 +692,9 @@
         keepAwake();
         document.addEventListener('visibilitychange', onVis);
         timer = setInterval(tick, 200);
+        began = Date.now();
         if (b.dataset.resume && saved) { // carry on where it stopped: the set or rest it was on starts again
+          spentBefore = Number(saved.spent) || 0;
           (saved.doneIdx || []).forEach((i) => doneSet.add(i)); resById = saved.res || {}; kg = saved.kg ?? kg; sid = saved.sid || sid; feels = saved.feels || {};
           enter(saved.idx);
         } else enter(0);
@@ -663,8 +708,10 @@
         b.parentElement.querySelectorAll('button').forEach((x) => { const on = x.dataset.v === feels[ex]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
       } else if (act === 'mute') {
         muted = !muted; store.set('gym-coach.muted', muted ? '1' : '0');
-        if (muted) hush();
+        if (muted) { hush(); window.Kit?.sound?.stop(); } // one mute: his voice and his sounds (the timing beeps keep playing)
         renderItem();
+      } else if (act === 'share') {
+        shareCard();
       } else if (act === 'pause') {
         if (readyAt) { readyAt = 0; hush(); } // ⏸ during the 3-2-1 cancels it: still paused
         else if (pausedLeft == null) { pause(); sayKey('paused'); } else resume();

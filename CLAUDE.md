@@ -7,7 +7,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 - `app.js`: the hub (routines, exercise library, history) and the wiring of the kit (languages, footer, install, What's new, updates, backup, costumes, secrets). **`VERSION` here must match `CHANGELOG.md` and `CACHE` in `sw.js`.**
 - `app.json`: what the app is (id, names, pitch, colours, storage prefix `gym-coach`, the costume anchors, backup). **The source** for the generated head tags, the README header and the manifest's names and colours: edit it, then `node kit/tools/app-json.mjs --write`.
 - `kit/`: the RV Labs kit, a vendored copy from rvlabs-skeleton (docs/DEVELOPMENT.md § The kit).
-- `player.js`: builds the timeline from a routine and plays it (timestamps, cues, beeps, speech, wake lock).
+- `player.js`: builds the timeline from a routine and plays it (timestamps, cues, beeps, speech, wake lock), and the end screen's share card (`Kit.share`).
 - `speech/`: El Titán's recorded voice ([how it works](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/SPEECH.md)). `phrases.mjs` lists every text he can say, from the data; `npm run speech` records the Spanish sentences that are missing (Piper, open source, local) and removes stale ones. **After changing any cue, tip, line, exercise name or routine, run `npm run speech` and commit `speech/`**: `npm test` fails until every Spanish sentence has its clip.
 - `detail.js`: the exercise explanation (`Detail.html`) and equipment names, shared by the hub's exercise page and the player's info overlay.
 - `fx.js`: the fun layer (the intro's look, played by `Kit.intro.play`; hub entrance, step transitions, confetti). Decoration only; never touches timers, speech or data.
@@ -35,11 +35,12 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 ## Player rules (see SPEC § Player)
 - Everything that needs a user gesture (speech, AudioContext, wake lock) happens inside the Start tap.
 - Countdowns come from `endAt` timestamps. On `visibilitychange`, catch up with the clock and ask for the wake lock again.
-- Mute silences speech only. Beeps keep playing.
+- One mute (the player's 🔊/🔇, `gym-coach.muted`): it silences the voice and the kit's sounds (El Titán's jingle, the win) and their vibration. The timing beeps keep playing: they are the clock, never replaced by kit sounds.
+- Kit sounds are for moments only: the jingle on a tap on El Titán on the hub, the win at the end of a workout (after the line being said, before his end lines). Nothing from the kit sounds during a workout, and ordinary taps stay silent.
 
 ## Shell
 - PWA: `manifest.webmanifest` + `sw.js` (network-first). New files the app needs offline go in `SHELL`.
-- Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer, `## [x.y.z] — YYYY-MM-DD`) and `CACHE` in `sw.js` (`gym-coach-<version>`), all in the same commit as the change. `scripts/validate.mjs` checks that the three agree.
+- Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer, `## [x.y.z] — YYYY-MM-DD`) and `CACHE` in `sw.js` (`gym-coach-<version>`), all in the same commit as the change. `scripts/validate.mjs` checks that the three agree. `node kit/tools/release.mjs --patch|--minor --note "…"` does all three (then add the What's new line by hand). Keep the version only in those places: `.github/workflows/kit-update.yml` (the skeleton's, never edited here; `node scripts/sync.mjs --workflow ../gym-coach` in the skeleton) uses the same tool to install a newer kit by itself every day when `npm test` passes.
 - Icons and `docs/mascot.svg`: `npm run icons` (Google Chrome through playwright-core). Never edit them by hand; look at them after.
 - Tooling is Node and Google Chrome only: no uv, no Python tools.
 - The smallest supported screen is 360×640 (640×360 sideways); below it is not supported or tested. Check 360×640 and 390×844, light and dark, after any UI change. Run with `npm start` (port 8766) or `python3 -m http.server 8766`.

@@ -1,8 +1,9 @@
 // Gym Coach: the hub (routines, exercise library, history) and the shell, on the RV Labs kit (kit/, see docs/DEVELOPMENT.md):
-// the kit does the shared parts (languages, footer, install, What's new, updates, backup, costumes, secrets), this file the app's own.
+// the kit does the shared parts (languages, footer, install, What's new, updates, backup, costumes, secrets, sounds, share cards),
+// this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.19.3'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.20.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
@@ -78,6 +79,18 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
   const kstore = Kit.store(STORE);
+
+  // ---------- sound (kit/sound.js): El Titán's jingle (app.json "sound": a brass fanfare) and the kit's palette ----------
+  // Moments only: the jingle when he is tapped on the hub, the win (a fanfare that ends on his jingle) when a workout is
+  // finished (player.js), success and notice for the secrets, error when a backup cannot be read. Ordinary taps stay silent.
+  // One mute: the player's 🔊/🔇 (gym-coach.muted) silences his voice, these sounds and their vibration. The workout's timing
+  // beeps are the player's own (player.js) and keep playing, as before: they are the clock.
+  Kit.sound?.start({ muted: () => store.get('gym-coach.muted') === '1' });
+  // The kit's secrets and backup ask window.Sound for the names they used before the palette; ordinary taps (export) stay silent.
+  const ALIAS = { tada: 'success', chime: 'notice', oops: 'error' };
+  window.Sound = { play: (n) => (ALIAS[n] ? Kit.sound?.play(ALIAS[n]) || 0 : 0) };
+  // The share card of a finished workout (player.js, kit/share.js): the text that goes with the image invites to train, not play.
+  Kit.strings({ shPlay: { es: 'Entrena tú también con El Titán en {name}: {url}', ca: 'Entrena tu també amb el Titan a {name}: {url}', en: 'Train with El Titán too on {name}: {url}' } });
   const returning = store.get('gym-coach.lang') != null; // saved on every open, so this player has been here before
   // Languages: the saved choice, else the phone's, else Spanish. The switch in the header, <html lang>, the kit's own strings.
   const L = Kit.i18n({ langs: LANGS, store: kstore });
@@ -332,7 +345,10 @@
         return `<li><span>${esc(dateFmt(e.at))}</span><b>${esc(r ? t(r.name) : e.routine)}</b>
           <span class="tag ${e.done ? 'ok' : ''}">${e.steps}/${e.total} ${esc(t(e.done ? TEXT.done : TEXT.partial))}</span></li>`;
       }).join('')}</ul>` : `<p class="empty">${esc(t(TEXT.noHistory))}</p>`}`;
-    $('heroMascot').addEventListener('click', (e) => { const m = e.currentTarget; m.classList.remove('wiggle'); void m.offsetWidth; m.classList.add('wiggle'); });
+    $('heroMascot').addEventListener('click', (e) => {
+      const m = e.currentTarget; m.classList.remove('wiggle'); void m.offsetWidth; m.classList.add('wiggle');
+      Kit.sound?.play('jingle'); // his jingle; five quick taps still play it once (the kit never starts it on top of itself)
+    });
   }
   function renderExercise(id) {
     const ex = data.exercises[id];

@@ -32,6 +32,14 @@
       "version"
     ]
   },
+  "sound": {
+    "timbre": "brass",
+    "transpose": -5,
+    "jingle": {
+      "notes": "C4:0.5 C4:0.5 G4:0.5 Bb4:0.5 C5+E5+G5:2",
+      "tempo": 150
+    }
+  },
   "costume": {
     "into": ".titan-body",
     "ink": "#1a1a2e",

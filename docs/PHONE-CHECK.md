@@ -8,3 +8,5 @@
 - [ ] **Backup:** "Más → Tus datos → Exportar" opens the share sheet (save to Files / Drive); importing that file on another phone brings the history and weights back.
 - [ ] **Bigger text** (iOS Text Size and Android font size at their largest): nothing cut off on the hub, the player and the More sheet.
 - [ ] **Secrets by finger:** five quick taps on El Titán, and a long press on the version in the footer (no text-selection popup).
+- [ ] **El Titán's jingle and the win:** a tap on him on the hub plays his brass fanfare (and an Android phone vibrates); a finished workout ends on the win, then his end lines, never on top of each other; with 🔇 in the player neither sounds nor vibrates; the iPhone's silent switch is honoured.
+- [ ] **Share card:** on the end screen, 📤 Compartir → Compartir opens the phone's share sheet with the image (WhatsApp, Messages); the image looks right in the chat.
