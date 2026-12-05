@@ -10,16 +10,16 @@
   const el = (cls, html = '') => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
 
   // ---------- intro: once per app open, hub only, about 1.9 s. ?intro in the URL forces it (tests, screenshots) ----------
-  const INTRO_KEY = 'gym-coach.intro';
-  const forced = new URLSearchParams(location.search).has('intro');
-  const seen = () => { if (forced) return null; try { return sessionStorage.getItem(INTRO_KEY); } catch { return '1'; } };
+  // Decided before the first paint by the small script in index.html's <head> (sessionStorage 'gym-coach.intro'), which
+  // adds .intro to <html>: style.css then hides everything but the intro layer. This builds the layer and plays it.
+  const root = document.documentElement;
   function firstPaint() { // the hub's cards and hero come in once, right after the intro
     document.body.classList.add('fx-first');
     setTimeout(() => document.body.classList.remove('fx-first'), 1500);
   }
   function intro() {
-    if (calm.matches || seen() || !window.Titan || !/^(#\/?)?$/.test(location.hash)) return;
-    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode */ }
+    if (!root.classList.contains('intro')) return;
+    if (!window.Titan) { root.classList.remove('intro'); return; }
     const sparks = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36 + 10}deg;--d:${70 + (i % 3) * 22}px"></i>`).join('');
     const box = el('fx-intro', `<div class="intro-rays"></div>
       <div class="intro-stage">
@@ -33,6 +33,7 @@
     const leave = (fast) => {
       if (gone) return; gone = true;
       box.classList.add(fast ? 'skip' : 'out');
+      root.classList.remove('intro');
       firstPaint();
       setTimeout(() => box.remove(), fast ? 160 : 320);
     };

@@ -21,6 +21,20 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
+  <script>
+    // The intro is decided here, before the first paint, so the hub never flashes before it.
+    // Once per app open (sessionStorage), on the hub only, never with reduce motion. ?intro forces it.
+    // fx.js reads the class and plays it; a safety timer shows the app whatever happens.
+    (function () {
+      var KEY = 'gym-coach.intro', forced = /[?&]intro\b/.test(location.search);
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hub = /^(#\/?)?$/.test(location.hash);
+      if (calm || !hub) return;
+      try { if (!forced && sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { if (!forced) return; /* private mode: no intro */ }
+      var root = document.documentElement;
+      root.classList.add('intro');
+      setTimeout(function () { root.classList.remove('intro'); }, 3500);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..800&display=swap">

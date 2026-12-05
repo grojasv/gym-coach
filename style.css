@@ -349,6 +349,8 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 @keyframes fx-wash { from { opacity: .3; } to { opacity: 0; } }
 
 /* ----- fx: intro (El Titán drops into the ring, the title slams in). Tap to skip. ----- */
+/* The <head> script in index.html adds .intro to <html> before the first paint, so the hub stays hidden until the layer covers it. */
+.intro body > :not(.fx-intro) { visibility: hidden; }
 .fx-intro {
   position: fixed; inset: 0; z-index: 50; overflow: hidden; display: grid; place-items: center; cursor: pointer; touch-action: none;
   background: radial-gradient(circle at 50% 42%, #ff6a5c 0, #e63946 50%, #a51c2b 100%);

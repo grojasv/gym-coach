@@ -141,7 +141,8 @@ if (!/^\d+\.\d+\.\d+$/.test(VERSION || '')) err('app.js', `VERSION ${VERSION} is
 if (releases[0] !== VERSION) err('app.js', `VERSION ${VERSION} != newest CHANGELOG.md entry ${releases[0]} (heading: ## [x.y.z] — YYYY-MM-DD)`);
 if (CACHE !== `${ID}-${VERSION}`) err('sw.js', `CACHE ${CACHE} != ${ID}-${VERSION}`);
 if (JSON.parse(file('package.json')).name !== ID) err('package.json', `name must be ${ID}`);
-if (!file('fx.js').includes(`'${ID}.intro'`)) err('fx.js', `the intro key must be '${ID}.intro'`);
+if (!html.includes(`'${ID}.intro'`)) err('index.html', `the intro is decided in <head> under the key '${ID}.intro'`);
+else if (html.indexOf(`'${ID}.intro'`) > html.search(/<header|<main/)) err('index.html', 'the intro script must come before the content (decided before the first paint)');
 
 // ---------- the service worker's file list ----------
 const shell = JSON.parse(`[${sw.match(/const SHELL = \[([\s\S]*?)\];/)?.[1].replace(/'/g, '"') || ''}]`);

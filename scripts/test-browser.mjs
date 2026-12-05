@@ -31,8 +31,13 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)\.com/.test(m.location()?.url || '')) errors.push(m.text()); });
   page.on('dialog', (d) => d.accept()); // the player's "leave the workout?" confirm
   // The player's voice is muted, so the test makes no noise (gym-coach.muted is the player's own key).
+  // The first-paint probe records what the first frame would show.
   await page.addInitScript((id) => {
     if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem(`${id}.muted`, '1'); }
+    requestAnimationFrame(() => {
+      const top = document.querySelector('.top');
+      window.__firstFrame = { intro: document.documentElement.classList.contains('intro'), hubShown: !!top && getComputedStyle(top).visibility !== 'hidden' };
+    });
   }, ID);
   try {
     await fn(page, ctx);
@@ -47,8 +52,9 @@ const introOn = (page) => page.locator('.fx-intro').count();
 async function hub(page, url = URL_) { // open the app and wait until the intro (if any) is over
   await page.goto(url);
   await page.locator('.hero').waitFor();
-  await page.waitForFunction(() => !document.querySelector('.fx-intro'), null, { timeout: 4000 });
+  await page.waitForFunction(() => !document.querySelector('.fx-intro') && !document.documentElement.classList.contains('intro'), null, { timeout: 4000 });
 }
+const playing = (page) => page.evaluate(() => document.documentElement.classList.contains('intro'));
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
 async function fits(page, selectors, where) {
   const bad = await page.evaluate((sels) => {
@@ -104,9 +110,14 @@ await test('intro: plays on open, a tap skips it, no replay in the session, ?int
   await page.goto(URL_);
   await page.locator('.fx-intro').waitFor();
   assert.ok(await page.evaluate((id) => sessionStorage.getItem(`${id}.intro`), ID), 'the intro marks the session');
+  const first = await page.evaluate(() => window.__firstFrame);
+  assert.ok(first.intro && !first.hubShown, `the first frame hides the hub (${JSON.stringify(first)})`);
+  assert.equal(await page.locator('.top').evaluate((e) => getComputedStyle(e).visibility), 'hidden', 'the hub is hidden under the intro');
   await page.waitForTimeout(150);
   await page.mouse.click(30, 700); // a tap anywhere
   await page.locator('.fx-intro').waitFor({ state: 'detached', timeout: 600 });
+  assert.ok(!(await playing(page)), 'a tap shows the hub');
+  assert.equal(await page.locator('.top').evaluate((e) => getComputedStyle(e).visibility), 'visible');
   await page.reload();
   await page.locator('.hero').waitFor();
   await page.waitForTimeout(200);
@@ -122,12 +133,16 @@ await test('intro: never on a deep link', {}, async (page) => {
   await page.locator('.card.detail').waitFor();
   await page.waitForTimeout(200);
   assert.equal(await introOn(page), 0, 'no intro outside the hub');
+  assert.ok(!(await playing(page)), 'the deep link is not hidden');
+  await page.goto(`${URL_}?again`); // a full load of the hub later in the same session: as before, the intro plays once there
+  await page.locator('.fx-intro').waitFor();
 });
 await test('reduced motion: no intro, even with ?intro', { motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}?intro`);
   await page.locator('.hero').waitFor();
   await page.waitForTimeout(200);
   assert.equal(await introOn(page), 0, 'no intro with reduced motion');
+  assert.ok(!(await playing(page)), 'nothing hidden with reduced motion');
 });
 
 // ---------- languages ----------
