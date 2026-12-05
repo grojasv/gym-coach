@@ -131,7 +131,7 @@ LANGS.forEach((l) => {
 });
 
 // ---------- the version, the id and the changelog ----------
-const ID = 'gym-coach'; // the repo name: storage prefix, intro key and cache name
+const ID = 'gym-coach'; // the repo name: storage prefix, intro key (kit/intro.js data-id) and cache name
 const file = (f) => readFileSync(join(ROOT, f), 'utf8');
 const app = file('app.js'), sw = file('sw.js'), html = file('index.html'), changelog = file('CHANGELOG.md');
 const VERSION = app.match(/const VERSION = '([^']+)'/)?.[1];
@@ -156,8 +156,9 @@ else news.forEach((n, i) => {
   localized(`${w}.text`, n.text, { maxWords: 30 });
 });
 if (JSON.parse(file('package.json')).name !== ID) err('package.json', `name must be ${ID}`);
-if (!html.includes(`'${ID}.intro'`)) err('index.html', `the intro is decided in <head> under the key '${ID}.intro'`);
-else if (html.indexOf(`'${ID}.intro'`) > html.search(/<header|<main/)) err('index.html', 'the intro script must come before the content (decided before the first paint)');
+const introTag = html.match(/<script src="kit\/intro\.js" data-id="([^"]+)"><\/script>/);
+if (!introTag || introTag[1] !== ID) err('index.html', `the intro is decided in <head> by <script src="kit/intro.js" data-id="${ID}"> (key '${ID}.intro')`);
+else if (html.indexOf(introTag[0]) > html.search(/<header|<main/) || html.indexOf(introTag[0]) > html.indexOf('rel="stylesheet"')) err('index.html', 'kit/intro.js must load before the stylesheets and the content (decided before the first paint)');
 
 // ---------- the service worker's file list ----------
 const shell = JSON.parse(`[${sw.match(/const SHELL = \[([\s\S]*?)\];/)?.[1].replace(/'/g, '"') || ''}]`);

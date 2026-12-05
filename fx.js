@@ -9,39 +9,26 @@
   const titan = (pose) => (window.Titan ? window.Titan.svg(pose) : '');
   const el = (cls, html = '') => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
 
-  // ---------- intro: once per app open, hub only, about 1.9 s. ?intro in the URL forces it (tests, screenshots) ----------
-  // Decided before the first paint by the small script in index.html's <head> (sessionStorage 'gym-coach.intro'), which
-  // adds .intro to <html>: style.css then hides everything but the intro layer. This builds the layer and plays it.
+  // ---------- intro: once per app open, hub only, about 1.7 s. ?intro in the URL forces it (tests, screenshots) ----------
+  // Decided before the first paint by kit/intro.js in index.html's <head> (sessionStorage 'gym-coach.intro'), which adds
+  // .intro to <html>: style.css then hides everything but the intro layer. Kit.intro.play builds the layer and plays it.
   const root = document.documentElement;
   function firstPaint() { // the hub's cards and hero come in once, right after the intro
     document.body.classList.add('fx-first');
     setTimeout(() => document.body.classList.remove('fx-first'), 1500);
   }
-  function intro() {
-    if (!root.classList.contains('intro')) return;
-    if (!window.Titan) { root.classList.remove('intro'); return; }
-    const sparks = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36 + 10}deg;--d:${70 + (i % 3) * 22}px"></i>`).join('');
-    const box = el('fx-intro', `<div class="intro-rays"></div>
+  if (root.classList.contains('intro') && !window.Titan) root.classList.remove('intro');
+  const sparks = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36 + 10}deg;--d:${70 + (i % 3) * 22}px"></i>`).join('');
+  Kit.intro.play({
+    layerClass: 'fx-intro', ms: 1650, hubClass: '', onEnd: firstPaint,
+    html: `<div class="intro-rays"></div>
       <div class="intro-stage">
         <div class="intro-titan">${titan('cheer')}</div>
         <div class="intro-sparks">${sparks}</div>
         <div class="intro-title"><span>Gym</span><b>Coach</b></div>
       </div>
-      <div class="intro-ropes"><i></i><i></i><i></i></div>`);
-    box.setAttribute('aria-hidden', 'true');
-    let gone = false;
-    const leave = (fast) => {
-      if (gone) return; gone = true;
-      box.classList.add(fast ? 'skip' : 'out');
-      root.classList.remove('intro');
-      firstPaint();
-      setTimeout(() => box.remove(), fast ? 160 : 320);
-    };
-    box.addEventListener('pointerdown', () => leave(true));
-    document.body.append(box);
-    setTimeout(leave, 1650);
-  }
-  intro();
+      <div class="intro-ropes"><i></i><i></i><i></i></div>`,
+  });
 
   // ---------- hub: tap El Titán and he strikes a pose ----------
   const SHOW = ['work', 'cheer', 'rest'];

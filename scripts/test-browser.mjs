@@ -143,8 +143,10 @@ await test('intro: never on a deep link', {}, async (page) => {
   await page.waitForTimeout(200);
   assert.equal(await introOn(page), 0, 'no intro outside the hub');
   assert.ok(!(await playing(page)), 'the deep link is not hidden');
-  await page.goto(`${URL_}?again`); // a full load of the hub later in the same session: as before, the intro plays once there
-  await page.locator('.fx-intro').waitFor();
+  await page.goto(`${URL_}?again`); // kit/intro.js: once per app open, and opening on a deep link was that open
+  await page.locator('.hero').waitFor();
+  await page.waitForTimeout(200);
+  assert.equal(await introOn(page), 0, 'no intro later in the same session');
 });
 await test('reduced motion: no intro, even with ?intro', { motion: 'reduce' }, async (page) => {
   await page.goto(`${URL_}?intro`);
