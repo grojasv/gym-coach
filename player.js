@@ -66,7 +66,6 @@
     info: { es: 'Ver cómo se hace', ca: 'Mira com es fa', en: 'See how it’s done' },
     close: { es: 'Cerrar', ca: 'Tanca', en: 'Close' },
   };
-  const VOICE_LANG = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB' };
   const READY = 3; // seconds of 3-2-1 before a paused set runs again
   const REPS_EST = 4; // seconds per rep when a reps step has no estSeconds
   const FAILURE_EST = 45; // a to-failure set with no estSeconds
@@ -148,17 +147,25 @@
     o.start(); o.stop(audio.currentTime + ms / 1000 + 0.02);
   }
 
-  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-  let voices = [];
-  const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
-  if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
-  function voiceFor(lang) {
-    const want = VOICE_LANG[lang], pre = lang;
-    return voices.find((v) => v.lang === want) || voices.find((v) => v.lang?.toLowerCase().startsWith(pre))
-      || null;
+  // The voice is the RV Labs kit's (kit/speech.js): El Titán's Spanish sentences are recorded clips (speech/, npm run speech);
+  // anything without a clip is read by the phone's best voice. Started at load so the first tap anywhere unlocks audio.
+  const Speech = window.Kit?.speech || null;
+  Speech?.start({ id: 'gym-coach', prefix: 'gym-coach', preload: false }); // adds "Voz" (the phone's voice) to the footer's Más sheet
+  // The clips are downloaded for offline use only while no new version of the service worker is installing: when the two
+  // overlap, Chrome can leave the new worker waiting until the app is closed, so an update would not arrive (scripts/test-browser.mjs).
+  function preloadVoice(tries = 0) {
+    const go = () => Speech.preload().catch(() => { /* offline: next open */ });
+    const sw = navigator.serviceWorker;
+    if (!sw || !location.protocol.startsWith('http')) { go(); return; }
+    sw.getRegistration().then((reg) => {
+      if (reg && (reg.installing || reg.waiting) && tries < 20) setTimeout(() => preloadVoice(tries + 1), 3000);
+      else go();
+    }).catch(go);
   }
-  // Catalan falls back to a Spanish voice (SPEC); the text stays the Catalan line only if a CA voice exists.
-  const speechLang = (lang) => (lang === 'ca' && voices.length && !voiceFor('ca') ? 'es' : lang);
+  if (Speech) setTimeout(preloadVoice, 4000);
+  // Catalan falls back to Spanish (SPEC): with no Catalan voice on the phone, the Spanish line (same index) is said, recorded.
+  const noCaVoice = () => { const v = Speech ? Speech.voices('ca') : []; return v.length > 0 && !v.some((x) => /^ca/i.test(x.lang)); };
+  const speechLang = (lang) => (lang === 'ca' && noCaVoice() ? 'es' : lang);
 
   // ---------- wake lock ----------
   let lock = null;
@@ -230,7 +237,9 @@
     const FEELS = [['easy', '😌'], ['ok', '💪'], ['hard', '🥵']];
 
     // A line is shown in the UI language and spoken in the voice's language (CA falls back to ES, same index).
-    const fill = (str, vars) => str.replace(/\{(\w+)\}/g, (_, k) => vars?.[k] ?? '');
+    // A var may be a localized object ({ es, ca, en }: an exercise or station name): the shown line gets it in the UI language,
+    // the spoken one in the voice's, so a Spanish line said for Catalan names the exercise in Spanish (and is recorded).
+    const fill = (str, vars, l = L()) => str.replace(/\{(\w+)\}/g, (_, k) => { const v = vars?.[k]; return v && typeof v === 'object' ? v[l] ?? v.es : v ?? ''; });
     function sayKey(key, vars) {
       const pool = lines?.[key]?.[L()] || lines?.[key]?.es || [];
       if (!pool.length) return;
@@ -238,7 +247,7 @@
       if (pool.length > 1 && i === lastLine[key]) i = (i + 1) % pool.length;
       lastLine[key] = i;
       const vpool = lines[key][speechLang(L())] || pool;
-      say(fill(pool[i], vars), fill(vpool[i % vpool.length], vars));
+      say(fill(pool[i], vars), fill(vpool[i % vpool.length], vars, lines[key][speechLang(L())] ? speechLang(L()) : L()));
     }
     function say(shown, voiced = shown) {
       if (!shown) return;
@@ -246,16 +255,17 @@
       spoken = shown;
       busyUntil = Math.max(busyUntil, Date.now()) + sayTime(voiced) * 1000; // queued lines play one after the other
       const b = root.querySelector('.bubble'); if (b) { b.textContent = shown; fit(false); } // a longer line may need room
-      if (muted || !synth) return;
-      const u = new SpeechSynthesisUtterance(voiced);
-      const sl = speechLang(L());
-      u.lang = VOICE_LANG[sl];
-      const v = voiceFor(sl); if (v) u.voice = v;
-      u.rate = 1.05; u.pitch = 0.9;
-      synth.speak(u);
+      if (muted || !Speech) return;
+      if (talking) pending.push(voiced); else voice(voiced); // one after the other, as the phone's own queue did
+    }
+    // Kit.speech says one line at a time (a new one cuts the old), so lines given while El Titán talks wait their turn here.
+    let pending = [], talking = false;
+    function voice(text) {
+      talking = true;
+      Speech.say(text, { lang: speechLang(L()), onEnd: () => { talking = false; if (pending.length) voice(pending.shift()); } }).catch(() => { talking = false; });
     }
     const sayL = (o) => say(t(o), (o && o[speechLang(L())]) || t(o)); // a localized object {es,ca,en}
-    function hush() { synth?.cancel(); busyUntil = 0; }
+    function hush() { pending = []; talking = false; Speech?.stop(); busyUntil = 0; }
 
     // ----- rendering -----
     const pose = (it) => (!it ? 'idle' : it.kind === 'work' ? 'work' : it.kind === 'rest' ? 'rest' : it.kind === 'done' ? 'champ' : 'idle');
@@ -283,6 +293,7 @@
       root.querySelector('.p-info [data-act="info-close"]')?.focus();
     }
     const STN = (st) => t(window.Detail?.STATION_NAME?.[st]) || st;
+    const stn = (st) => window.Detail?.STATION_NAME?.[st] || st; // localized, for a spoken line's {x}
     const kgField = () => `<label class="weight">${esc(t(TEXT.weight))}
       <input type="number" inputmode="decimal" min="0" step="0.5" data-weight value="${esc(kg)}"> ${esc(t(TEXT.kg))}<small>${esc(t(TEXT.weightOnce))}</small></label>`;
     const equipLine = (it) => (it.setUp || it.putAway ? `<p class="p-equip">${(it.putAway || []).map((st) => `<span>📦 ${esc(t(TEXT.putAway))} ${esc(STN(st))}</span>`).join('')}${(it.setUp || []).map((st) => `<span>🧰 ${esc(t(TEXT.setUp))} ${esc(STN(st))}</span>`).join('')}</p>` : '');
@@ -333,7 +344,7 @@
     function renderIntro() {
       const sets = items.filter((i) => i.kind === 'work').length;
       const exIds = [...new Set(items.filter((i) => i.kind === 'work').map((i) => i.exId))];
-      const noCa = L() === 'ca' && voices.length && !voiceFor('ca');
+      const noCa = L() === 'ca' && noCaVoice();
       root.innerHTML = `
         <div class="p-top"><button class="icon-btn" data-act="exit" aria-label="${esc(t(TEXT.exit))}">✕</button>
           <span class="p-label">${esc(t(routine.name))}</span><span></span></div>
@@ -454,18 +465,18 @@
       if (live) {
         renderItem();
         queuing = true; // everything said below goes to the queue (finish() speaks later, outside it)
-        const equip = () => { (it.putAway || []).forEach((st) => sayKey('equipAway', { x: STN(st) })); (it.setUp || []).forEach((st) => sayKey('equipSet', { x: STN(st) })); };
-        if (it.kind === 'prep') { if (it.seconds >= 15) sayKey('start'); sayKey('prep', { name: it.next ? t(it.next.ex.name) : '' }); equip(); }
+        const equip = () => { (it.putAway || []).forEach((st) => sayKey('equipAway', { x: stn(st) })); (it.setUp || []).forEach((st) => sayKey('equipSet', { x: stn(st) })); };
+        if (it.kind === 'prep') { if (it.seconds >= 15) sayKey('start'); sayKey('prep', { name: it.next ? it.next.ex.name : '' }); equip(); }
         else if (it.kind === 'work') {
           beep(1320, 380);
           equip();
-          if (it.mode === 'reps') { if (it.toFailure) say(t(TEXT.toFailureHint)); else if (it.reps === 1 && !it.repsMax && lines?.repsOne) sayKey('repsOne');
-            else sayKey('repsGo', { reps: it.repsMax ? `${it.reps} ${t(TEXT.to)} ${it.repsMax}` : it.reps }); }
+          if (it.mode === 'reps') { if (it.toFailure) sayL(TEXT.toFailureHint); else if (it.reps === 1 && !it.repsMax && lines?.repsOne) sayKey('repsOne');
+            else sayKey('repsGo', { reps: it.repsMax ? Object.fromEntries(Object.entries(TEXT.to).map(([l, to]) => [l, `${it.reps} ${to} ${it.repsMax}`])) : it.reps }); }
           else if (!it.cues.length) sayKey('go'); // authored cues replace the generic lines
         } else if (it.kind === 'rest') {
           // Each rest type has its own script (SPEC § Rest types). The queue drops what no longer fits before the 3-2-1.
           beep(660, 380);
-          const prevWork = items[idx - 1], nx = it.next, name = nx ? t(nx.ex.name) : '';
+          const prevWork = items[idx - 1], nx = it.next, name = nx ? nx.ex.name : '';
           const blockDone = prevWork?.kind === 'work' && nx && nx.block !== prevWork.block;
           if (it.rest === 'flow') { if (nx) sayKey('flow', { name }); }
           else if (it.rest === 'recover' && nx?.exId === prevWork?.exId) { // another set of the same: breathe, set N of M
@@ -559,7 +570,7 @@
     }
     function talkAnim() {
       const m = root.querySelector('.mascot');
-      if (m) m.classList.toggle('talking', !!synth?.speaking && !muted);
+      if (m) m.classList.toggle('talking', !!Speech?.talking && !muted);
     }
     function finish() {
       releaseAwake();
@@ -630,7 +641,7 @@
       if (act === 'start') {
         // The gesture gate: everything that needs a user tap happens here.
         try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { audio = null; }
-        if (synth) { synth.cancel(); synth.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 })); }
+        hush(); // kit/speech.js unlocked the voice on the first tap
         keepAwake();
         document.addEventListener('visibilitychange', onVis);
         timer = setInterval(tick, 200);

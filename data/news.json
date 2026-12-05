@@ -1,5 +1,16 @@
 [
   {
+    "id": 7,
+    "version": "0.19.0",
+    "date": "2026-12-05",
+    "emoji": "🎙️",
+    "text": {
+      "es": "¡Voz nueva, fiera! Ahora sueno igual en cualquier móvil, también sin conexión.",
+      "ca": "Veu nova, fiera! Ara sono igual a qualsevol mòbil, també sense connexió.",
+      "en": "New voice, beast! I now sound the same on any phone, offline too."
+    }
+  },
+  {
     "id": 6,
     "version": "0.18.0",
     "date": "2026-12-05",

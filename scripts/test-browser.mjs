@@ -388,7 +388,7 @@ await test('updates: no reload on first install, none during a workout (running 
   await page.evaluate(() => { window.__same = 1; });
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
+  assert.deepEqual(await page.evaluate(async () => (await caches.keys()).filter((k) => !k.endsWith('-speech'))), [`${ID}-${VERSION}`], 'the cache is named after the version');
   await page.locator('.card.routine').first().click();
   await page.locator('#player [data-act=start]').click();
   await page.locator('#player [data-act=pause]').waitFor();
@@ -408,7 +408,7 @@ await test('updates: no reload on first install, none during a workout (running 
   await reloaded;
   await page.locator('.hero').waitFor();
   assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded once the workout was left');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}-next`], 'the old cache is gone');
+  assert.deepEqual(await page.evaluate(async () => (await caches.keys()).filter((k) => !k.endsWith('-speech'))), [`${ID}-${VERSION}-next`], 'the old cache is gone');
   await page.evaluate(() => { window.__same = 2; });
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => window.__same), 2, 'only one reload');

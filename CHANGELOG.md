@@ -2,6 +2,16 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.19.0] — 2026-12-05
+### Changed
+- **El Titán has a recorded voice.** His Spanish lines (583 sentences: every cue, tip, line and exercise name the player can say) are clips recorded with Piper, an open-source voice that runs on the computer, so he sounds the same on every phone and offline. In Catalan with no Catalan voice on the phone he says the Spanish line, recorded too. Anything without a clip (English, Catalan with a Catalan voice) is read by the phone's best voice, now ranked instead of the first one found (on Apple devices that was a robotic voice), at a natural pitch.
+- The voice is the RV Labs kit's `kit/speech.js` (kit 1.1.0 over 1.0.0, vendored in `kit/`, checked by `kit/tools/check.mjs`). The player keeps its own pacing: lines given while El Titán talks wait their turn, as before. Clips are downloaded in the background a few seconds after the app opens (about 7 MB, skipped with Data Saver), only while no new version of the app is installing (Chrome could otherwise leave the update waiting until the app is closed), and kept in their own cache, `gym-coach-speech`, across releases.
+### Fixed
+- In Catalan with no Catalan voice, the Spanish line El Titán says instead now names the exercise and the equipment in Spanish too (it used the Catalan name inside a Spanish sentence), and "stop when your form breaks" follows the same rule.
+### Added
+- **Voz** in the footer's Más sheet: choose which of the phone's voices reads what is not recorded, and try it.
+- `npm run speech` records what is missing after a change to the data (`speech/phrases.mjs` builds the list from the player's own timeline). `npm test` also checks the kit copy, that every Spanish sentence has its clip, and the voice in Chrome (`scripts/test-speech-app.mjs`).
+
 ## [0.18.1] — 2026-12-05
 ### Fixed
 - **The Santa hat was cut off on the hub** when El Titán's speech bubble was short: the top of the hat went under the header. While he wears a hat the hub leaves room for it (34 px instead of 8 px above him); the browser test checks it at 320 and 390 px.

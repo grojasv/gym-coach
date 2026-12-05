@@ -34,7 +34,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
 | Languages | CA / ES / EN, with flag buttons and the choice remembered. **ES is the source language** (the plan is in Spanish); CA and EN are translations. |
 | Mascot | **El Titán**: a cartoon luchador in a yellow mask, drawn as SVG with poses (idle, work, rest, cheer). |
 | Voice tone | A gym bro from Spain with a luchador flavour: "¡Qué pasa, fiera!", "¡Al ring!". The motto is "¡La constancia en los básicos construye titanes!" |
-| Voice | On by default, with a mute button in the player. Beeps still play when muted. Web Speech API (no key, offline). If there is no Catalan voice, it falls back to Spanish. |
+| Voice | On by default, with a mute button in the player. Beeps still play when muted. Spanish sentences are recorded clips (Piper, open source, made with `npm run speech`; 0.18.0), played by the RV Labs kit's `kit/speech.js`; anything else is read by the phone's best voice (Web Speech API). If there is no Catalan voice, it falls back to Spanish, recorded. |
 | Hub | Routines in folding groups (plain name, Titán subtitle, equipment chips, colour per group; duration computed from their steps) plus an exercise library (how to do it, posture cues, common mistakes) and a recent-history list. |
 | Sets | **Hybrid.** `time` steps count down. `reps` steps wait for a **Done** tap. Rests are always timed and start on their own. |
 | Durations | Configurable per routine. The total is **computed from the steps, never typed in**. Target lengths later: 15 / 30 / 60 min. |
@@ -188,7 +188,7 @@ Storage: an array of `{ at, routine, kind: work|rest|prep, ex, prev, seconds, ro
 first, at most 300.
 
 ## Player and phone behaviour (from research on 2026-11-04)
-- **Start is a tap**, and it unlocks everything. Inside that tap handler the player primes `speechSynthesis`, resumes the
+- **Start is a tap**, and it unlocks everything. Inside that tap handler the player (with `kit/speech.js`, which unlocks audio and speech on the first tap) resumes the
   `AudioContext` and asks for the screen Wake Lock.
 - **Countdowns come from timestamps** (`endAt`), never from counting ticks. On `visibilitychange` the player catches up
   with the clock and asks for the wake lock again, because the phone releases it when the page is hidden.

@@ -8,6 +8,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 - `app.json`: what the app is (id, names, pitch, colours, storage prefix `gym-coach`, the costume anchors, backup). **The source** for the generated head tags, the README header and the manifest's names and colours: edit it, then `node kit/tools/app-json.mjs --write`.
 - `kit/`: the RV Labs kit, a vendored copy from rvlabs-skeleton (docs/DEVELOPMENT.md § The kit).
 - `player.js`: builds the timeline from a routine and plays it (timestamps, cues, beeps, speech, wake lock).
+- `speech/`: El Titán's recorded voice ([how it works](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/SPEECH.md)). `phrases.mjs` lists every text he can say, from the data; `npm run speech` records the Spanish sentences that are missing (Piper, open source, local) and removes stale ones. **After changing any cue, tip, line, exercise name or routine, run `npm run speech` and commit `speech/`**: `npm test` fails until every Spanish sentence has its clip.
 - `detail.js`: the exercise explanation (`Detail.html`) and equipment names, shared by the hub's exercise page and the player's info overlay.
 - `fx.js`: the fun layer (the intro's look, played by `Kit.intro.play`; hub entrance, step transitions, confetti). Decoration only; never touches timers, speech or data.
 - `progress.js`: pure progress rules over the history log (`Progress.series`, `advice`, `latest`).
@@ -25,10 +26,10 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 
 ## Content rules
 - **ES is the source language.** CA (natural Catalan) and EN are translations. Every user-facing string has all 3.
-- Cues and lines are spoken by text-to-speech, so keep each one short (under about 12 words), with no emoji and no symbols.
+- Cues and lines are spoken (recorded in Spanish, text-to-speech otherwise), so keep each one short (under about 12 words), with no emoji and no symbols. Build spoken text from whole sentences: clips are per sentence.
 - Posture first: cues are written and reviewed by hand, never generated at run time. No medical claims.
 - Routine durations are **computed from the steps**. Never type a total.
-- `npm test` must pass before every commit: `scripts/validate.mjs` (data, version, shell, tags), `kit/tools/check.mjs` (the kit is untouched), `kit/tools/app-json.mjs` (everything agrees with app.json), `scripts/test.mjs` (timeline, progress rules, backup round trip), `scripts/test-browser.mjs` (real Chrome through playwright-core; `npm install` once) and `scripts/test-phone.mjs` (emulated iPhone and Android). CI runs the same on every push (`.github/workflows/test.yml`, the skeleton's, unchanged). What only a real phone can confirm is in `docs/PHONE-CHECK.md`.
+- `npm test` must pass before every commit: `scripts/validate.mjs` (data, version, shell, tags), `kit/tools/check.mjs` (the kit is untouched), `kit/tools/app-json.mjs` (everything agrees with app.json), `kit/tools/speech.mjs --check` (every Spanish sentence has its clip), `scripts/test.mjs` (timeline, progress rules, backup round trip), `scripts/test-speech-app.mjs` (voice coverage and El Titán speaking in Chrome), `scripts/test-browser.mjs` (real Chrome through playwright-core; `npm install` once) and `scripts/test-phone.mjs` (emulated iPhone and Android). CI runs the same on every push (`.github/workflows/test.yml`, the skeleton's, unchanged). What only a real phone can confirm is in `docs/PHONE-CHECK.md`.
 - A timed step's cue `at` values stay below `seconds - 3`, because the last 3 s are the beep countdown.
 
 ## Player rules (see SPEC § Player)
