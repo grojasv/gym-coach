@@ -29,8 +29,6 @@
     notFound: { es: 'No encontrado.', ca: 'No trobat.', en: 'Not found.' },
     loadError: { es: 'No se han podido cargar los datos.', ca: 'No s’han pogut carregar les dades.', en: 'Couldn’t load the data.' },
     disclaimer: { es: 'No es consejo médico. Si algo duele, para.', ca: 'No és consell mèdic. Si alguna cosa fa mal, atura’t.', en: 'Not medical advice. If something hurts, stop.' },
-    install: { es: 'Instala la app', ca: 'Instal·la l’app', en: 'Install the app' },
-    installOther: { es: 'Abre el menú del navegador (⋮) y elige «Instalar aplicación».', ca: 'Obre el menú del navegador (⋮) i tria «Instal·la l’aplicació».', en: 'Open the browser menu (⋮) and choose “Install app”.' },
     more: { es: 'Más rutinas', ca: 'Més rutines', en: 'More routines' },
     up: { es: 'subir', ca: 'pujar', en: 'level up' },
     toLevel: { es: 'Para subir', ca: 'Per pujar', en: 'To level up' },
@@ -399,22 +397,16 @@
     window.scrollTo(0, hubState.y);
   }
 
-  // ---------- shell ----------
-  let installEvent = null;
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // ---------- shell: the footer (kit/footer.js) with the install button (kit/install.js) ----------
+  // The disclaimer on top, the install button and its help (the iPhone steps on an iPhone), then one quiet line:
+  // "Gym Coach v… · What's new • · More · RV Labs". More opens the kit's sheet (Your data: backup and restore).
+  // Drawn once the data is in (or failed), as before.
+  let footer = null;
   function renderFoot() {
-    foot.innerHTML = `<p>${esc(t(TEXT.disclaimer))}</p>
-      ${standalone ? '' : `<button class="btn small" id="installBtn" type="button">📲 ${esc(t(TEXT.install))}</button>
-      <p class="install-help" id="installHelp" hidden>${esc(t(TEXT.installOther))}</p>`}
-      <p class="ver"><a href="#/news">Gym Coach v${VERSION} · ${esc(Kit.t('news'))}${news.unseen() ? '<i class="dot" aria-hidden="true"></i>' : ''}</a> <span class="nowrap">· <a class="lab" href="https://rvlabs.app/">RV Labs</a></span></p>`;
-    $('installBtn')?.addEventListener('click', async () => {
-      if (!installEvent) { $('installHelp').hidden = !$('installHelp').hidden; return; }
-      installEvent.prompt();
-      await installEvent.userChoice;
-      installEvent = null;
-    });
+    if (!footer) footer = Kit.footer.mount(foot, { name: NAME, version: VERSION, installClass: 'btn small', before: '<p class="disclaimer"></p>', news: { href: '#/news', unseen: () => news.unseen() } });
+    else footer.render();
+    foot.querySelector('.disclaimer').textContent = t(TEXT.disclaimer); // follows the language (the kit's `before` is fixed HTML)
   }
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
 
   // The language switch (kit/i18n.js): it saves the choice, sets <html lang> and marks the button; the app draws again.
   L.switcher(document.querySelector('.langs'));
