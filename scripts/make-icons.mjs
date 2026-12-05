@@ -29,8 +29,7 @@ function burst(cx, cy, r, n = 20) {
   return out;
 }
 
-// The head's viewBox is 108 wide; drawn at 340 px its mask stays well inside the
-// maskable safe circle (radius 205 around 256,256).
+// Draw the head at 340 px to keep the mask inside the 205 px maskable safe circle.
 const HEAD = 340;
 const head = Titan.head('idle').replace(
   '<svg ',

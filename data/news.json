@@ -1,5 +1,16 @@
 [
   {
+    "id": 11,
+    "version": "0.20.1",
+    "date": "2026-12-05",
+    "emoji": "⭐",
+    "text": {
+      "es": "¡Estreno máscara, fiera! Verás mi nueva sonrisa entre series y cuando celebremos tu entreno.",
+      "ca": "Estreno màscara, fiera! Veuràs el meu somriure nou entre sèries i quan celebrem el teu entrenament.",
+      "en": "New mask, beast! Look for my new grin between sets and when we celebrate your workout."
+    }
+  },
+  {
     "id": 10,
     "version": "0.20.0",
     "date": "2026-12-05",

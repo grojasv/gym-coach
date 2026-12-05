@@ -42,20 +42,20 @@
   },
   "costume": {
     "into": ".titan-body",
-    "ink": "#1a1a2e",
-    "stroke": 3,
+    "ink": "#25172a",
+    "stroke": 3.5,
     "mode": "on",
     "head": {
-      "x": -2,
-      "y": -32,
-      "w": 78,
-      "tilt": -6,
+      "x": 0,
+      "y": -41,
+      "w": 82,
+      "tilt": -4,
       "into": ".titan-face"
     },
     "eyes": {
       "x": 0,
-      "y": -3,
-      "w": 56,
+      "y": -7,
+      "w": 77,
       "into": ".titan-face"
     },
     "hand": {
@@ -66,9 +66,9 @@
     "poses": {
       "champ": {
         "head": {
-          "w": 68,
-          "y": -31,
-          "tilt": -4
+          "w": 76,
+          "y": -43,
+          "tilt": 0
         }
       }
     },

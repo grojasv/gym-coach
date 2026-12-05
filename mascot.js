@@ -1,209 +1,169 @@
-/* El Titán: the Gym Coach mascot, a cartoon luchador drawn as inline SVG.
- * Browser: <script src="mascot.js"></script> then Titan.svg('work').
- * Node:    const Titan = require('./mascot.js').
- * No external assets and no text. The app animates <g class="titan-mouth"> while he speaks. */
+/* El Titán: Gym Coach's luchador, drawn as inline SVG.
+ * The app animates .titan-mouth while he speaks and .titan-eye when he blinks. */
 (function (root) {
   'use strict';
 
   const C = {
-    ink: '#1a1a2e',
-    gold: '#ffc72c',
-    goldHi: '#ffe08a',
-    red: '#e63946',
-    navy: '#1b2340',
-    navyHi: '#34406e',
-    skin: '#d99a6c',
-    skinDark: '#b8794f',
-    white: '#ffffff',
-    mouth: '#5a1420',
+    ink: '#25172a',
+    gold: '#ffca37',
+    goldHi: '#ffe17f',
+    red: '#d93642',
+    redDark: '#a82e3d',
+    navy: '#272b48',
+    navyHi: '#42496d',
+    skin: '#dba171',
+    skinDark: '#b87956',
+    white: '#fff5df',
+    mouth: '#67243a',
     tongue: '#f07a8a',
     water: '#8fd8ff',
   };
-  const SW = 3; // outline width
-
   const POSES = ['idle', 'work', 'rest', 'cheer', 'champ'];
-  const face = (pose) => (pose === 'champ' ? 'cheer' : pose); // champ: the cheer face, with the belt held overhead
+  const outline = `stroke="${C.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
 
-  // ---------- small helpers ----------
-  const pts = (p) => p.map(([x, y]) => `${x},${y}`).join(' ');
-  const mirror = (p) => p.map(([x, y]) => [200 - x, y]);
-
-  function star(cx, cy, r, fill = C.gold) {
-    const out = [];
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      const rr = i % 2 ? r * 0.45 : r;
-      out.push([+(cx + rr * Math.cos(a)).toFixed(1), +(cy + rr * Math.sin(a)).toFixed(1)]);
-    }
-    return `<polygon points="${pts(out)}" fill="${fill}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`;
+  function shape(d, fill, width = 4) {
+    return `<path d="${d}" fill="${fill}" stroke="${C.ink}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
 
-  // A chunky limb: an ink layer and a skin layer, so bulges merge into the arm cleanly.
-  function limb(path, { bulge } = {}) {
-    const line = (w, col) =>
-      `<polyline points="${pts(path)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const b = (grow, col) =>
-      bulge ? `<ellipse cx="${bulge[0]}" cy="${bulge[1]}" rx="${bulge[2] + grow}" ry="${bulge[3] + grow}" fill="${col}"/>` : '';
-    return line(26 + SW * 2, C.ink) + b(SW, C.ink) + line(26, C.skin) + b(0, C.skin);
+  function detail(d, color, width) {
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
 
-  function fist(x, y, r = 12.5) {
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.skin}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      `<path d="M ${x - r * 0.55} ${y - r * 0.15} Q ${x} ${y - r * 0.5} ${x + r * 0.55} ${y - r * 0.15}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>`;
+  function star(x, y, radius, fill = C.gold) {
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const r = i % 2 ? radius * 0.48 : radius;
+      return `${(x + r * Math.cos(angle)).toFixed(1)},${(y + r * Math.sin(angle)).toFixed(1)}`;
+    });
+    return `<polygon points="${points.join(' ')}" fill="${fill}" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`;
   }
 
-  // ---------- head (local coords, centred on 0,0) ----------
-  // Left eye flame trim; the right one is the same shape mirrored.
-  const FLAME = 'M -3 -1 Q -12 11 -27 3 L -38 -9 L -30 -10 L -35 -22 L -24 -16 L -21 -27 L -14 -16 Q -5 -15 -3 -1 Z';
-
-  function eyes(kind) {
-    const one = (side) => {
-      const s = side; // -1 left, +1 right
-      const ex = 15 * s, ey = -4;
-      const trim = `<path d="${FLAME}" transform="scale(${s === -1 ? 1 : -1},1)" fill="${C.red}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
-      const hole = (fill) => `<ellipse cx="${ex}" cy="${ey}" rx="8.5" ry="7.5" fill="${fill}" stroke="${C.ink}" stroke-width="2.5"/>`;
-      const closed = `<path d="M ${ex - 6} ${ey + 2} Q ${ex} ${ey - 6} ${ex + 6} ${ey + 2}" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`;
-      const pupil = (dx = 1.5 * -s, r = 3.8) =>
-        `<circle cx="${ex + dx}" cy="${ey + 0.5}" r="${r}" fill="${C.ink}"/><circle cx="${ex + dx + 1.3}" cy="${ey - 1}" r="1.2" fill="${C.white}"/>`;
-      switch (kind) {
-        case 'work': // determined: angled brow cuts the top of the eye
-          return trim + hole(C.white) + pupil(1.5 * -s, 3.4) +
-            `<path d="M ${ex - 11 * s} ${ey - 11} L ${ex + 9 * s} ${ey - 4} L ${ex + 9 * s} ${ey - 14} Z" fill="${C.red}"/>` +
-            `<line x1="${ex - 11 * s}" y1="${ey - 11}" x2="${ex + 9 * s}" y2="${ey - 3}" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`;
-        case 'rest': // wink: left eye closed, right open
-          return trim + (s === -1 ? hole(C.skin) + closed : hole(C.white) + pupil());
-        case 'cheer': // both closed in a big happy ^ ^
-          return trim + hole(C.skin) + closed;
-        default: // idle: open, confident
-          return trim + `<g class="titan-eye">` + hole(C.white) + pupil() +
-            `<path d="M ${ex - 8} ${ey - 4} Q ${ex} ${ey - 9} ${ex + 8} ${ey - 4}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/></g>`;
-      }
-    };
-    return one(-1) + one(1);
+  // Drawn in local coordinates so the same mask works in the app icon and on the body.
+  function eye(kind, side) {
+    const flame = shape('M -4 -7 Q -12 9 -27 4 Q -38 0 -43 -17 Q -35 -12 -29 -13 L -33 -28 Q -23 -18 -15 -16 Q -8 -14 -4 -7 Z', C.red, 3);
+    const open = kind === 'work'
+      ? 'M -31 -13 Q -20 -10 -9 -6 Q -15 5 -25 0 Q -30 -4 -31 -13 Z'
+      : 'M -32 -8 Q -28 -19 -19 -17 Q -11 -15 -8 -7 Q -14 5 -24 2 Q -31 0 -32 -8 Z';
+    const closed = kind === 'cheer' || (kind === 'rest' && side === -1);
+    const eyelid = detail('M -29 -4 Q -21 -16 -12 -4', C.ink, 3.2);
+    const pupil = `<circle cx="-19" cy="-7" r="4.9" fill="${C.ink}"/><circle cx="-17.6" cy="-8.9" r="1.5" fill="${C.white}"/>`;
+    return `<g transform="scale(${-side} 1)">${flame}
+      <g${kind === 'idle' ? ' class="titan-eye"' : ''}>
+        ${shape(open, closed ? C.skin : C.white, 2.5)}${closed ? eyelid : pupil}
+      </g></g>`;
   }
 
   function mouth(kind) {
-    let m;
+    let expression;
     switch (kind) {
-      case 'work': // open, shouting
-        m = `<ellipse cx="0" cy="25" rx="8" ry="8.5" fill="${C.mouth}" stroke="${C.ink}" stroke-width="2.2"/>` +
-          `<path d="M -6 19.5 Q 0 17.5 6 19.5 L 5.5 22 Q 0 21 -5.5 22 Z" fill="${C.white}"/>` +
-          `<ellipse cx="0" cy="29.5" rx="4.5" ry="2.6" fill="${C.tongue}"/>`;
+      case 'work':
+        expression = shape('M -9 24 Q -8 19 1 19 Q 11 19 11 27 Q 9 37 0 37 Q -9 36 -9 24 Z', C.mouth, 2.4) +
+          `<path d="M -7 23 Q 1 19 8 23 L 7 26 Q 1 24 -7 26 Z" fill="${C.white}"/>` +
+          `<ellipse cx="1" cy="33" rx="4.4" ry="2.1" fill="${C.tongue}"/>`;
         break;
-      case 'rest': // soft smile
-        m = `<path d="M -8 22 Q 0 29 8 22" fill="none" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+      case 'rest':
+        expression = detail('M -12 26 Q -3 32 7 27 Q 11 25 12 22', C.ink, 3);
         break;
-      case 'cheer': // huge smile
-        m = `<path d="M -12 18.5 L 12 18.5 Q 12 34 0 34 Q -12 34 -12 18.5 Z" fill="${C.mouth}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>` +
-          `<path d="M -10.8 19.5 L 10.8 19.5 L 10.3 23 L -10.3 23 Z" fill="${C.white}"/>` +
-          `<ellipse cx="0" cy="30" rx="6" ry="3" fill="${C.tongue}"/>`;
+      case 'cheer':
+        expression = shape('M -17 22 Q -3 26 17 20 Q 15 37 3 39 Q -10 41 -17 22 Z', C.mouth, 2.4) +
+          `<path d="M -14 24 Q 1 27 14 22 L 11 28 Q 0 32 -12 28 Z" fill="${C.white}"/>` +
+          `<path d="M -4 36 Q 1 31 9 34 Q 3 39 -4 36 Z" fill="${C.tongue}"/>`;
         break;
-      default: // confident grin
-        m = `<path d="M -11 19.5 Q 0 22 11 19.5 Q 9 32 0 32 Q -9 32 -11 19.5 Z" fill="${C.white}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>` +
-          `<path d="M -10 23 Q 0 25.5 10 23" fill="none" stroke="${C.ink}" stroke-width="1.4"/>`;
+      default:
+        expression = shape('M -15 23 Q -2 29 15 21 Q 11 34 1 35 Q -8 35 -15 23 Z', C.white, 2.4);
     }
-    return `<g class="titan-mouth">${m}</g>`;
+    return `<g class="titan-mouth">${expression}</g>`;
   }
 
   function headGroup(kind) {
-    const laceCord = (d) =>
-      `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${4 + SW * 2 - 1}" stroke-linecap="round"/>` +
-      `<path d="${d}" fill="none" stroke="${C.red}" stroke-width="4" stroke-linecap="round"/>`;
     return (
-      // laces tied at the back, tails flying out behind the head
-      laceCord('M 28 -26 Q 44 -34 50 -22') +
-      laceCord('M 30 -22 Q 46 -16 47 -4') +
-      `<circle cx="33" cy="-25" r="4.5" fill="${C.red}" stroke="${C.ink}" stroke-width="2.5"/>` +
-      // mask base
-      `<ellipse cx="0" cy="0" rx="38" ry="42" fill="${C.gold}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      `<ellipse cx="-17" cy="-26" rx="9" ry="5" fill="${C.goldHi}" transform="rotate(-30 -17 -26)"/>` +
-      // red crest down the centre of the forehead
-      `<path d="M -8 -40.5 Q 0 -43.5 8 -40.5 L 4.5 -14 L 0 -7 L -4.5 -14 Z" fill="${C.red}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>` +
-      // lace seam visible along the cheek
-      `<path d="M 33 -12 L 37 -8 M 34 -4 L 38 0 M 34 4 L 37.5 8" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>` +
-      eyes(kind) +
-      // nose under the mask
-      `<path d="M -5 9 Q 0 13 5 9" fill="none" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/>` +
-      // mouth opening: red trim, skin inside
-      `<ellipse cx="0" cy="24.5" rx="18.5" ry="14" fill="${C.red}" stroke="${C.ink}" stroke-width="2.5"/>` +
-      `<ellipse cx="0" cy="24.5" rx="14" ry="10.5" fill="${C.skin}" stroke="${C.ink}" stroke-width="2"/>` +
+      shape('M 36 -25 Q 51 -36 59 -25 Q 53 -16 39 -18 Q 53 -16 55 -8 Q 48 -5 37 -13 Z', C.red, 3.5) +
+      shape('M -44 -11 C -47 -39 -29 -51 -1 -52 C 27 -53 44 -37 46 -15 L 43 14 Q 41 35 20 47 Q 0 56 -20 47 Q -41 36 -44 13 Z', C.gold) +
+      `<path d="M -38 -25 Q -29 -46 -9 -46 L -16 -36 Q -27 -35 -38 -25 Z" fill="${C.goldHi}"/>` +
+      shape('M 0 -48 L 9 -35 L 1 -21 L -8 -35 Z', C.red, 3) +
+      eye(kind, -1) + eye(kind, 1) +
+      detail('M -4 10 Q 0 13 4 9', C.ink, 2.4) +
+      shape('M -26 22 Q -17 12 -2 15 Q 13 12 26 21 Q 19 41 0 43 Q -19 40 -26 22 Z', C.red, 3) +
+      shape('M -21 22 Q -8 16 0 18 Q 10 15 21 21 Q 15 38 0 39 Q -13 38 -21 22 Z', C.skin, 2) +
       mouth(kind)
     );
   }
 
-  // ---------- body ----------
-  function torso() {
+  function arm(d) {
+    return detail(d, C.ink, 36) + detail(d, C.skin, 28);
+  }
+
+  function wrappedFist(x, y, angle) {
+    return `<g transform="translate(${x} ${y}) rotate(${angle})">
+      ${shape('M -14 4 L -14 -7 Q -14 -14 -7 -15 Q -3 -18 2 -15 Q 9 -17 13 -11 Q 16 -8 14 0 L 12 10 Q 0 17 -13 10 Z', C.skin, 3.5)}
+      ${shape('M -14 3 Q 0 6 14 2 L 12 11 Q 0 16 -13 11 Z', C.red, 3)}
+      ${detail('M -7 -13 L -7 -9 M 1 -14 L 1 -10 M 8 -12 L 8 -8', C.skinDark, 2)}
+    </g>`;
+  }
+
+  function belt(x, y, scale, strap) {
+    return `<g transform="translate(${x} ${y}) scale(${scale})">
+      ${shape(strap, C.redDark)}
+      ${shape('M -24 -8 L -18 -15 H 18 L 24 -8 L 22 9 L 16 15 H -16 L -22 9 Z', C.gold, 3.5)}
+      ${detail('M -17 -10 H 17', C.goldHi, 2.3)}
+      ${star(0, 1, 10.5, C.red)}
+    </g>`;
+  }
+
+  function torso(pose) {
     return (
-      // neck
-      `<path d="M 84 84 L 84 104 L 116 104 L 116 84 Z" fill="${C.skinDark}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      // delts
-      `<circle cx="47" cy="122" r="19" fill="${C.skin}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      `<circle cx="153" cy="122" r="19" fill="${C.skin}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      // chest and torso (V-taper)
-      `<path d="M 58 104 Q 100 92 142 104 Q 162 112 160 134 Q 154 162 140 188 L 60 188 Q 46 162 40 134 Q 38 112 58 104 Z" fill="${C.skin}" stroke="${C.ink}" stroke-width="${SW}" stroke-linejoin="round"/>` +
-      `<path d="M 100 110 L 100 124 M 84 118 Q 92 124 100 122 Q 108 124 116 118" fill="none" stroke="${C.skinDark}" stroke-width="2.5" stroke-linecap="round"/>` +
-      // navy singlet with a scoop neck
-      `<path d="M 70 107 L 82 104 Q 100 146 118 104 L 130 107 Q 146 140 140 188 L 60 188 Q 54 140 70 107 Z" fill="${C.navy}" stroke="${C.ink}" stroke-width="${SW}" stroke-linejoin="round"/>` +
-      `<path d="M 66 124 Q 59 154 64 186 M 134 124 Q 141 154 136 186" fill="none" stroke="${C.red}" stroke-width="4" stroke-linecap="round"/>` +
-      `<path d="M 72 146 Q 86 156 98 150 M 128 146 Q 114 156 102 150 M 100 154 L 100 178 M 86 166 L 96 166 M 104 166 L 114 166" fill="none" stroke="${C.navyHi}" stroke-width="2.5" stroke-linecap="round"/>` +
-      // trunks below the belt (cropped)
-      `<path d="M 60 196 L 140 196 L 144 224 L 56 224 Z" fill="${C.navy}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      // championship belt
-      `<rect x="54" y="181" width="92" height="20" rx="5" fill="${C.gold}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      `<circle cx="66" cy="191" r="3" fill="${C.red}" stroke="${C.ink}" stroke-width="1.5"/>` +
-      `<circle cx="134" cy="191" r="3" fill="${C.red}" stroke="${C.ink}" stroke-width="1.5"/>` +
-      `<ellipse cx="100" cy="191" rx="21" ry="15" fill="${C.goldHi}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-      `<ellipse cx="100" cy="191" rx="15" ry="10" fill="${C.gold}" stroke="${C.ink}" stroke-width="1.8"/>` +
-      star(100, 191, 8, C.red)
+      shape('M 61 113 Q 74 99 88 100 H 113 Q 131 100 141 113 Q 156 133 150 158 L 141 193 L 148 218 H 52 L 59 193 L 50 158 Q 45 132 61 113 Z', C.navy) +
+      shape('M 71 106 Q 83 99 88 100 H 113 Q 121 101 129 105 Q 123 135 100 140 Q 78 135 71 106 Z', C.skin, 3.5) +
+      detail('M 63 128 Q 56 152 67 178 M 137 128 Q 144 152 133 178', C.red, 5) +
+      detail('M 81 153 Q 91 158 100 154 Q 109 158 119 153', C.navyHi, 3) +
+      (pose === 'champ' ? detail('M 61 189 Q 100 196 139 189', C.red, 5) :
+        belt(100, 191, 1, 'M -41 -11 Q 0 -6 41 -11 L 45 8 Q 0 15 -45 8 Z'))
     );
   }
 
   function arms(pose) {
     switch (pose) {
-      case 'work': { // double-biceps flex
-        const L = [[47, 122], [15, 116], [26, 74]];
-        const bL = [31, 108, 13, 10];
-        return limb(L, { bulge: bL }) + limb(mirror(L), { bulge: [200 - bL[0], bL[1], bL[2], bL[3]] }) +
-          fist(26, 70) + fist(174, 70) +
-          // sweat drop
-          `<path d="M 150 26 Q 144 36 150 40 Q 156 36 150 26 Z" fill="${C.water}" stroke="${C.ink}" stroke-width="2"/>`;
-      }
-      case 'rest': { // towel on the shoulder, water bottle, thumbs up
-        const L = [[47, 122], [30, 160], [40, 192]];
-        const R = [[153, 122], [182, 150], [172, 116]];
-        const bottle =
-          `<rect x="32" y="160" width="16" height="44" rx="5" fill="${C.water}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-          `<rect x="35" y="152" width="10" height="9" rx="2" fill="${C.red}" stroke="${C.ink}" stroke-width="2.5"/>`;
-        const thumb =
-          `<rect x="163" y="84" width="11" height="26" rx="5.5" fill="${C.skin}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-          `<rect x="158" y="102" width="28" height="24" rx="8" fill="${C.skin}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-          `<path d="M 175 109 L 186 109 M 175 116 L 186 116" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>`;
-        const towel =
-          `<path d="M 27 124 Q 36 98 62 99 L 84 104 L 86 162 L 64 164 L 62 122 Q 46 118 38 136 Z" fill="${C.white}" stroke="${C.ink}" stroke-width="${SW}" stroke-linejoin="round"/>` +
-          `<path d="M 64 146 L 85 145 M 64 153 L 85.5 152" stroke="${C.red}" stroke-width="3.5" stroke-linecap="round"/>` +
-          `<path d="M 62 122 Q 72 116 84 118" fill="none" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round"/>`;
-        return limb(L) + bottle + fist(40, 186) + limb(R) + thumb + towel;
-      }
-      case 'cheer': { // both fists up, star sparks
-        const L = [[47, 122], [20, 90], [32, 46]];
-        return limb(L) + limb(mirror(L)) + fist(32, 40) + fist(168, 40) +
-          star(12, 18, 8) + star(188, 18, 8) + star(70, 8, 5) + star(130, 8, 5) + star(8, 70, 5) + star(192, 70, 5);
-      }
-      case 'champ': { // the championship belt held high over the head (the svg gets a taller viewBox)
-        const L = [[47, 122], [18, 84], [26, 34]];
-        const strap = (w, col) => `<path d="M 26 26 Q 100 -24 174 26" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
-        return limb(L) + limb(mirror(L)) + strap(18 + SW * 2, C.ink) + strap(18, C.gold) +
-          `<circle cx="58" cy="9" r="3" fill="${C.red}" stroke="${C.ink}" stroke-width="1.5"/>` +
-          `<circle cx="142" cy="9" r="3" fill="${C.red}" stroke="${C.ink}" stroke-width="1.5"/>` +
-          `<ellipse cx="100" cy="-5" rx="27" ry="18" fill="${C.goldHi}" stroke="${C.ink}" stroke-width="${SW}"/>` +
-          `<ellipse cx="100" cy="-5" rx="20" ry="12.5" fill="${C.gold}" stroke="${C.ink}" stroke-width="1.8"/>` +
-          star(100, -5, 10, C.red) + fist(26, 28) + fist(174, 28) +
-          star(8, -12, 7) + star(192, -12, 7) + star(52, -20, 4.5) + star(148, -20, 4.5) + star(6, 72, 5) + star(194, 72, 5);
-      }
-      default: { // idle: hands on hips
-        const L = [[47, 122], [20, 156], [62, 180]];
-        return limb(L) + limb(mirror(L)) + fist(62, 180) + fist(138, 180);
-      }
+      case 'work':
+        return arm('M 58 122 Q 38 134 22 123 Q 19 118 26 78') +
+          arm('M 142 122 Q 162 134 178 123 Q 181 118 174 78');
+      case 'rest':
+        return arm('M 58 121 Q 34 126 32 152 L 38 178') +
+          arm('M 142 120 Q 160 126 175 147 Q 182 148 172 114');
+      case 'cheer':
+        return arm('M 58 125 Q 34 107 24 88 Q 21 82 32 44') +
+          arm('M 142 125 Q 165 107 176 88 Q 179 82 168 44');
+      case 'champ':
+        return arm('M 58 125 Q 33 104 22 81 Q 20 75 28 19') +
+          arm('M 142 125 Q 167 104 178 81 Q 180 75 172 19');
+      default:
+        return arm('M 59 123 Q 38 111 32 91 L 29 75') +
+          arm('M 141 121 Q 169 126 167 147 Q 165 161 141 178');
+    }
+  }
+
+  function handsAndProps(pose) {
+    switch (pose) {
+      case 'work':
+        return wrappedFist(26, 75, 12) + wrappedFist(174, 75, -12) +
+          shape('M 168 28 Q 157 41 163 45 Q 173 50 168 28 Z', C.water, 2.4);
+      case 'rest':
+        return shape('M 29 154 H 46 L 49 164 V 199 Q 49 204 44 204 H 33 Q 27 204 27 199 V 163 Z', C.water, 3) +
+          `<rect x="30" y="146" width="15" height="9" rx="2.5" fill="${C.red}" ${outline}/>` +
+          wrappedFist(37, 180, 90) +
+          shape('M 162 105 L 161 91 Q 161 85 166 85 Q 172 85 173 92 L 174 102 Q 185 102 185 109 L 183 120 Q 180 130 164 126 Q 157 124 157 116 Q 157 109 162 105 Z', C.skin, 3.5) +
+          detail('M 174 111 H 183 M 173 117 H 181', C.skinDark, 2.4) +
+          shape('M 29 125 Q 42 100 67 105 L 80 114 L 82 160 L 60 163 L 55 122 Q 46 122 39 134 Z', C.white, 3.5) +
+          detail('M 61 151 L 80 149', C.red, 4);
+      case 'cheer':
+        return wrappedFist(32, 42, 14) + wrappedFist(168, 42, -14) +
+          star(12, 19, 8) + star(188, 19, 8) + star(8, 63, 5) + star(192, 63, 5);
+      case 'champ':
+        // Draw the raised belt in front of the face group so seasonal hats pass behind it.
+        return belt(100, -4, 1.15, 'M -62 12 Q 0 -12 62 12 L 62 27 Q 0 3 -62 27 Z') +
+          wrappedFist(28, 19, 12) + wrappedFist(172, 19, -12) +
+          star(11, -9, 7) + star(189, -9, 7) + star(55, -16, 5) + star(145, -16, 5);
+      default:
+        return wrappedFist(29, 72, -10) + wrappedFist(140, 178, 52);
     }
   }
 
@@ -213,19 +173,23 @@
   const api = {
     poses: POSES.slice(),
 
-    /** Full-body SVG string. pose: idle | work | rest | cheer | champ. size: width in px (height keeps 200:220; champ is 200:250). */
+    /** Waist-up SVG string. Size is the width in pixels. */
     svg(pose = 'idle', { size } = {}) {
       if (!POSES.includes(pose)) pose = 'idle';
       const tall = pose === 'champ';
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${tall ? '0 -30 200 250' : '0 0 200 220'}"${sizeAttrs(size, tall ? 1.25 : 1.1)} class="titan titan-${pose}" role="img" aria-label="El Titán">` +
-        `<g class="titan-body">${torso()}${arms(pose)}<g class="titan-face" transform="translate(100 56)">${headGroup(face(pose))}</g></g></svg>`;
+      const head = tall ? 'translate(100 69)' : 'translate(100 61) rotate(4)';
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${tall ? '0 -30 200 250' : '0 0 200 220'}"${sizeAttrs(size, tall ? 1.25 : 1.1)} class="titan titan-${pose}" role="img" aria-label="El Titán">
+        <g class="titan-body">${arms(pose)}${torso(pose)}
+          <g class="titan-face" transform="${head}">${headGroup(tall ? 'cheer' : pose)}</g>
+          ${handsAndProps(pose)}
+        </g></svg>`;
     },
 
-    /** Just the masked head on a square viewBox (for the app icon). */
+    /** Just the masked head, on a square viewBox for the app icon. */
     head(pose = 'idle', { size } = {}) {
       if (!POSES.includes(pose)) pose = 'idle';
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -50 108 108"${sizeAttrs(size, 1)} class="titan-head" role="img" aria-label="El Titán">` +
-        `<g class="titan-body">${headGroup(pose)}</g></svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -58 116 116"${sizeAttrs(size, 1)} class="titan-head" role="img" aria-label="El Titán">
+        <g class="titan-body">${headGroup(pose === 'champ' ? 'cheer' : pose)}</g></svg>`;
     },
   };
 

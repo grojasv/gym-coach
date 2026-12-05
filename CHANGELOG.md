@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.20.1] — 2026-12-05
+### Changed
+- El Titán gets a refreshed gold mask, more expressive workout poses, and a new look across the app, its icons and share cards.
+- Service worker cache `gym-coach-0.20.1`.
+
 ## [0.20.0] — 2026-12-05
 ### Added
 - **El Titán has his own jingle** (`app.json` `sound`, played by the RV Labs kit's `kit/sound.js`): a heavy brass fanfare, two low hits, a fifth, a bluesy flat seventh and a held major chord (`C4:0.5 C4:0.5 G4:0.5 Bb4:0.5 C5+E5+G5:2` at 150 bpm, the palette five semitones down). It plays when you tap him on the hub, and a finished workout ends on the kit's `win` (a fanfare that ends on his jingle), after any line he is still saying and before his end lines, so a sound never covers his voice. The secrets sound too (`success`, the party `notice`), and a backup that cannot be read (`error`). Ordinary taps stay silent, nothing sounds before the first tap, Android phones vibrate with the same moments. The player's 🔊/🔇 is the one mute: his voice, these sounds and their vibration. The workout's timing beeps are unchanged and keep playing, muted or not.
