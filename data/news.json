@@ -1,5 +1,16 @@
 [
   {
+    "id": 8,
+    "version": "0.19.2",
+    "date": "2026-12-05",
+    "emoji": "💪",
+    "text": {
+      "es": "¡Tengo voz propia, fiera! Más grave y con más peso, como un luchador de verdad.",
+      "ca": "Tinc veu pròpia, fiera! En castellà sono més greu i amb més pes, com un lluitador de veritat.",
+      "en": "I have my own voice, beast! In Spanish I sound deeper and heavier, like a real wrestler."
+    }
+  },
+  {
     "id": 7,
     "version": "0.19.0",
     "date": "2026-12-05",

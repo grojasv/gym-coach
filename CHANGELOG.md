@@ -2,6 +2,10 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.19.2] — 2026-12-05
+### Changed
+- **El Titán has his own voice:** the Spanish clips are recorded again with the Piper voice `es_ES-sharvard-medium` (male speaker), a touch slower (0.95×), so he sounds heavier and no longer like the other RV Labs mascots (`speech/config.json`).
+
 ## [0.19.1] — 2026-12-05
 ### Changed
 - **On the RV Labs kit 1.2.0** (was 1.1.0, vendored in `kit/`). The voice (`kit/speech.js`) works as before.
