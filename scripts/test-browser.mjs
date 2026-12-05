@@ -252,6 +252,74 @@ await test('costume: ?season= dresses El Titán inside his face group, on the hu
   assert.equal(await page.locator('.kit-costume').count(), 0, 'no costume when forced off');
 });
 
+// A phone with real use: history with weights and results, level marks, notes, a workout in progress, settings. The values
+// are the raw strings app.js and player.js write (the language as 0.17.0 saved it: a plain string).
+function phoneData() {
+  const at = (d) => new Date(Date.now() - d * 864e5).toISOString();
+  const log = Array.from({ length: 9 }, (_, i) => ({ at: at(i * 2 + 1), routine: ROUTINE, done: i !== 4, steps: i === 4 ? 7 : 18, total: 18,
+    weights: { dumbbells: i < 4 ? 12 : 10 }, results: { [EXERCISE]: { sets: [8, 8 - (i % 2), 7], max: 10 } } }));
+  return {
+    log: JSON.stringify(log),
+    feel: JSON.stringify([{ at: at(1), routine: ROUTINE, ex: EXERCISE, v: 'easy' }, { at: at(3), routine: ROUTINE, ex: EXERCISE, v: 'easy' }]),
+    notes: JSON.stringify([{ at: at(1), routine: ROUTINE, kind: 'work', ex: EXERCISE, seconds: 40, round: 1, rounds: 2, tag: 'hard', text: 'hombro «derecho» & codo' }]),
+    session: JSON.stringify({ routine: ROUTINE, sig: 'x', idx: 3, at: Date.now() - 600e3, set: 2, sets: 6, steps: 2, total: 6, weights: { dumbbells: 12 }, results: {} }),
+    lang: 'en', muted: '1', open: '["r:more","e:floor"]', newsSeen: '5',
+  };
+}
+const ours = (page) => page.evaluate((id) => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(`${id}.`)).sort().map((k) => [k, localStorage.getItem(k)])), ID);
+for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
+  await test('the More sheet (Your data) fits', { width, height, dark }, async (page) => {
+    await hub(page);
+    await page.locator('.kit-more-btn').click();
+    await page.locator('.kit-bk-export').waitFor();
+    await fits(page, ['.kit-sheet', '.kit-sheet-head h2', '.kit-bk-hint', '.kit-bk-export', '.kit-bk-import'], 'More sheet');
+  });
+}
+await test('backup: export, wipe, import: history, weights, marks, notes and the workout in progress are back, byte for byte', {}, async (page) => {
+  await hub(page);
+  await page.evaluate(([id, d]) => { for (const [k, v] of Object.entries(d)) localStorage.setItem(`${id}.${k}`, v); }, [ID, phoneData()]);
+  await page.reload();
+  await page.locator('.history li').first().waitFor();
+  const before = await ours(page);
+  await page.locator('.kit-more-btn').click();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
+  assert.match(dl.suggestedFilename(), new RegExp(`^${ID}-\\d{4}-\\d{2}-\\d{2}\\.json$`));
+  const file = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+  assert.equal(file.app, ID);
+  assert.equal(file.version, VERSION);
+  assert.equal(file.data.log.length, 9, 'the whole history');
+  assert.equal(file.data.log[0].weights.dumbbells, 12, 'with its weights');
+  assert.equal(file.data.lang, 'en', 'and the settings');
+  assert.ok(!('version' in file.data) && !('backupAt' in file.data), 'neither the running version nor the kit\'s own note');
+  assert.match(await page.locator('.kit-bk-last').innerText(), /Last copy/, 'the sheet says when');
+  // A new phone: nothing saved, then something else written.
+  await page.evaluate((id) => { for (const k of Object.keys(localStorage)) if (k.startsWith(`${id}.`)) localStorage.removeItem(k); localStorage.setItem(`${id}.junk`, '1'); }, ID);
+  await page.goto(URL_);
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.locator('.history li').count(), 0, 'the wiped phone has no history');
+  await page.locator('.langs [data-lang=en]').click();
+  await page.locator('.kit-more-btn').click();
+  const input = page.locator('.kit-bk-import input');
+  await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, app: 'padel-score' })) });
+  await page.locator('.kit-bk-msg').waitFor();
+  assert.match(await page.locator('.kit-bk-msg').innerText(), /another app \(padel-score\)/, 'another app\'s copy is refused');
+  await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(readFileSync(await dl.path())) });
+  await page.locator('.kit-bk-confirm').waitFor();
+  const facts = await page.locator('.kit-bk-facts').innerText();
+  for (const re of [/9 workouts in the history/, /Dumbbells: 12 kg/, /2 level marks/, /1 notes/, /A workout in progress/]) assert.match(facts, re, 'the copy says what it holds');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('.kit-bk-yes').click();
+  await reloaded;
+  await page.locator('.history li').first().waitFor();
+  const after = await ours(page);
+  for (const k of Object.keys(before)) if (!/\.(version|backupAt)$/.test(k)) assert.equal(after[k], before[k], `${k} restored exactly`);
+  assert.equal(after[`${ID}.junk`], undefined, 'what the copy did not have is gone');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the language came back');
+  assert.equal(await page.locator('.history li').count(), 5, 'the hub shows the history again');
+  assert.ok(await page.locator('.card.pending').count(), 'and the workout in progress');
+});
+
 // ---------- updates and offline (a real service worker) ----------
 // A new release comes out (the server serves a newer sw.js) while a workout is running, then paused: no reload. Leaving
 // the player reloads the page once, onto the new version. The first install never reloads.

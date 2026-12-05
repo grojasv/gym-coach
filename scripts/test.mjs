@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Tests for the player's timeline (player.js buildTimeline) and the progress rules (progress.js). No dependencies.
+// Tests for the player's timeline (player.js buildTimeline), the progress rules (progress.js) and the backup round trip of
+// this app's real keys (kit/backup.js, pure part). No dependencies.
 //   node scripts/test.mjs
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -11,8 +12,8 @@ const ROOT = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 globalThis.window = globalThis; // the app's files are browser scripts that hang their API on window
 globalThis.document = { addEventListener() {}, documentElement: { lang: 'es' } };
-for (const f of ['detail.js', 'player.js', 'progress.js']) vm.runInThisContext(read(f), { filename: f });
-const { Player, Progress, Detail } = globalThis;
+for (const f of ['detail.js', 'player.js', 'progress.js', 'kit/core.js', 'kit/backup.js']) vm.runInThisContext(read(f), { filename: f });
+const { Player, Progress, Detail, Kit } = globalThis;
 
 const exercises = JSON.parse(read('data/exercises.json'));
 const routines = JSON.parse(read('data/routines.json'));
@@ -149,6 +150,33 @@ test('progress: the top of the range in every set twice in a row → harder', ()
 });
 test('progress: latest is the newest result per exercise', () => {
   assert.deepEqual(Progress.latest(log({ x: { sets: [8] } }, { x: { sets: [9] } })).x.sets, [9]);
+});
+
+// ---------- backup: every key as the app writes it (raw strings, a cleared session '', the language from before 0.18) ----------
+const memory = (o = {}) => { const m = new Map(Object.entries(o)); return { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null,
+  getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), dump: () => Object.fromEntries([...m].sort()) }; };
+const phone = { 'gym-coach.log': JSON.stringify([{ at: '2026-12-04T19:00:00.000Z', routine: 'despegue-titan', done: true, steps: 18, total: 18, weights: { dumbbells: 12 }, results: { 'flexiones-flecha': { sets: [10, 9, 8], max: 10 } } }]),
+  'gym-coach.feel': '[{"at":"2026-12-04T19:00:00.000Z","routine":"despegue-titan","ex":"press-militar","v":"hard"}]', 'gym-coach.notes': '[]', 'gym-coach.session': '',
+  'gym-coach.lang': 'es', 'gym-coach.muted': '1', 'gym-coach.open': '["r:more"]', 'gym-coach.newsSeen': '5', 'gym-coach.version': '0.17.0', 'gym-coach.backupAt': '"2026-12-01T10:00:00.000Z"',
+  'other-app.log': '[1]' };
+const OPTS = { id: 'gym-coach', prefix: 'gym-coach', skip: ['version', 'backupAt'] }; // app.json backup.skip, plus the kit's own note
+test('backup: a file of this app\'s keys restores them byte for byte into an empty phone', () => {
+  const file = JSON.parse(JSON.stringify(Kit.backup.pack(memory(phone), { ...OPTS, version: '0.18.0' })));
+  assert.deepEqual(Kit.backup.check(file, { id: 'gym-coach' }).ok, true);
+  assert.equal(file.raw.lang, 'es', 'a plain string travels as it is');
+  assert.equal(file.raw.session, '', 'a cleared workout too');
+  assert.ok(!('version' in file.data) && !('other-app.log' in file.data));
+  const empty = memory({ 'gym-coach.version': '0.18.0', 'gym-coach.junk': '1' });
+  Kit.backup.restore(empty, file, OPTS);
+  const want = Object.fromEntries(Object.entries(phone).filter(([k]) => k.startsWith('gym-coach.') && !/\.(version|backupAt)$/.test(k)));
+  const got = empty.dump();
+  for (const [k, v] of Object.entries(want)) assert.equal(got[k], v, k);
+  assert.equal(got['gym-coach.version'], '0.18.0', 'the running version is left alone');
+  assert.equal(got['gym-coach.junk'], undefined, 'what the copy did not have is gone');
+});
+test('backup: another app\'s file is refused', () => {
+  assert.equal(Kit.backup.check({ app: 'padel-score', data: {} }, { id: 'gym-coach' }).error, 'app');
+  assert.equal(Kit.backup.check({ nope: 1 }, { id: 'gym-coach' }).error, 'shape');
 });
 
 if (failed) { console.error(`\n✗ ${failed} of ${count} tests failed`); process.exit(1); }

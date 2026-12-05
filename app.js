@@ -63,6 +63,11 @@
     tagLong: { es: 'Largo', ca: 'Llarg', en: 'Too long' },
     hello: { es: '¡Qué pasa, fiera! ¡A darle con todo!', ca: 'Què passa, fiera? A donar-ho tot!', en: 'What’s up, beast? Let’s give it everything!' },
     updated: { es: '¡Versión {v} en el ring, fiera! Ya estás al día.', ca: 'Versió {v} al ring, fiera! Ja estàs al dia.', en: 'Version {v} is in the ring, beast! You’re up to date.' },
+    bkWorkouts: { es: '{n} entrenos en el historial', ca: '{n} entrenaments a l’historial', en: '{n} workouts in the history' },
+    bkKg: { es: 'Mancuernas: {kg} kg', ca: 'Manuelles: {kg} kg', en: 'Dumbbells: {kg} kg' },
+    bkMarks: { es: '{n} marcas de nivel (fácil, duro)', ca: '{n} marques de nivell (fàcil, dur)', en: '{n} level marks (easy, hard)' },
+    bkNotes: { es: '{n} notas', ca: '{n} notes', en: '{n} notes' },
+    bkSession: { es: 'Un entreno a medias', ca: 'Un entrenament a mitges', en: 'A workout in progress' },
   };
   const EQUIP = Detail.EQUIP; // shared with the player's info overlay (detail.js)
 
@@ -87,6 +92,13 @@
     if (e.target.open) openSet.add(k); else openSet.delete(k);
     store.set('gym-coach.open', JSON.stringify([...openSet]));
   }, true);
+
+  // El Titán says a line: in the hub's bubble when it is on screen, else in the kit's toast (backup messages, secret lines).
+  function say(text) {
+    const b = !player && view.querySelector('.hero .bubble');
+    if (b) b.textContent = text; else Kit.toast(text);
+  }
+  Kit.config({ say });
 
   let data = null; // { exercises, routines, lines }; routines have their includes resolved
 
@@ -127,8 +139,8 @@
   }
   const upTag = () => `<span class="up" title="${esc(t(TEXT.toLevel))}">⬆ ${esc(t(TEXT.up))}</span>`;
   // The one dumbbell weight: the newest logged one (older entries only have per-exercise weights).
-  function lastKg() {
-    for (const e of readLog()) {
+  function lastKg(log = readLog()) {
+    for (const e of log) {
       const w = e.weights || {};
       if (w.dumbbells != null) return w.dumbbells;
       const v = Object.values(w).find((x) => typeof x === 'number');
@@ -422,6 +434,20 @@
   // ---------- seasonal costumes (kit/season.js): a Santa hat in December, and so on. app.json "costume" says where they go on
   // El Titán (inside his face group, so a hat follows every pose); every Titán drawn later (hub, player, intro) is dressed too.
   Kit.season.start();
+
+  // ---------- backup and restore (kit/backup.js): "Your data" in the footer's More sheet ----------
+  // Every key under gym-coach. (history with its weights and results, level marks, notes, the workout in progress, the
+  // language, open sections, mute, What's new seen) except gym-coach.version (app.json backup.skip), so a restore never
+  // claims an update. describe() says what a file holds before it replaces anything.
+  Kit.backup.start({
+    describe: (d) => {
+      const n = (x) => (Array.isArray(x) ? x.length : 0);
+      const kg = lastKg(Array.isArray(d.log) ? d.log : []);
+      return [Kit.fill(t(TEXT.bkWorkouts), { n: n(d.log) }), kg !== '' && Kit.fill(t(TEXT.bkKg), { kg }),
+        n(d.feel) && Kit.fill(t(TEXT.bkMarks), { n: n(d.feel) }), n(d.notes) && Kit.fill(t(TEXT.bkNotes), { n: n(d.notes) }),
+        d.session && typeof d.session === 'object' && t(TEXT.bkSession)];
+    },
+  });
   let justUpdated = false; // true once after the running version changed (never on a first visit)
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });

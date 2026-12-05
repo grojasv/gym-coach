@@ -161,7 +161,10 @@ a.card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge
 .foot p { margin: 6px 0; }
 .foot .ver { font: 12px/1.7 var(--display); letter-spacing: 1px; opacity: .8; }
 .foot .ver a { text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
-.foot .ver .nowrap { white-space: nowrap; } /* on a narrow phone "· RV Labs" moves to the next line whole */
+.foot .ver .kit-ver-name, .foot .ver .kit-more-btn { white-space: nowrap; letter-spacing: inherit; }
+/* The kit's sheet (More: Your data) in the poster look: display-font title, the app's buttons. */
+.kit-sheet-head h2 { font: 18px/1.1 var(--display); letter-spacing: .5px; }
+.kit-more-sec h3 { font-weight: 800; }
 .install-help { max-width: 320px; margin-inline: auto; }
 .dot { display: inline-block; width: 8px; height: 8px; margin-left: 4px; border-radius: 50%; background: var(--red); border: 1.5px solid var(--edge); vertical-align: 1px; }
 
