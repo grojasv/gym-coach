@@ -12,7 +12,6 @@
   const LOG_KEY = 'gym-coach.log';
   const FEEL_KEY = 'gym-coach.feel';
   const NOTE_KEY = 'gym-coach.notes'; // 📝 notes written mid-workout, to copy and paste to Claude
-  const NEWS_KEY = 'gym-coach.newsSeen'; // the newest What's new entry (id) the player has seen
   const EASY_IN_A_ROW = 2; // an exercise marked easy this many times in a row is a level-up candidate
 
   const TEXT = {
@@ -65,9 +64,6 @@
     tagShort: { es: 'Corto', ca: 'Curt', en: 'Too short' },
     tagLong: { es: 'Largo', ca: 'Llarg', en: 'Too long' },
     hello: { es: '¡Qué pasa, fiera! ¡A darle con todo!', ca: 'Què passa, fiera? A donar-ho tot!', en: 'What’s up, beast? Let’s give it everything!' },
-    news: { es: 'Novedades', ca: 'Novetats', en: 'What’s new' },
-    newsFresh: { es: 'Novedad', ca: 'Novetat', en: 'New' },
-    changelog: { es: 'Registro técnico de cambios', ca: 'Registre tècnic de canvis', en: 'Technical changelog' },
     updated: { es: '¡Versión {v} en el ring, fiera! Ya estás al día.', ca: 'Versió {v} al ring, fiera! Ja estàs al dia.', en: 'Version {v} is in the ring, beast! You’re up to date.' },
   };
   const EQUIP = Detail.EQUIP; // shared with the player's info overlay (detail.js)
@@ -289,13 +285,13 @@
     const hello = justUpdated ? t(TEXT.updated).replace('{v}', VERSION)
       : helloPool?.length ? helloPool[Math.floor(Math.random() * helloPool.length)] : t(TEXT.hello);
     justUpdated = false;
-    const fresh = unseenNews() ? data.news.find((n) => n.id === latestNews()) : null;
+    const fresh = news.fresh();
     view.innerHTML = `
       <section class="hero">
         <div class="mascot pose-idle" id="heroMascot">${mascot('idle')}</div>
         <div class="bubble">${esc(hello)}</div>
       </section>
-      ${fresh ? `<a class="card news-card" href="#/news"><span class="pill">${esc(t(TEXT.newsFresh))}</span>
+      ${fresh ? `<a class="card news-card" href="#/news"><span class="pill">${esc(Kit.t('newsFresh'))}</span>
         <span><span aria-hidden="true">${esc(fresh.emoji)}</span> ${esc(t(fresh.text))}</span></a>` : ''}
       ${pendingSection()}
       ${levelUpSection()}
@@ -336,39 +332,18 @@
       <article class="card detail">${Detail.html(ex, L.lang, { extraChips: candidates()[id] ? upTag() : '' })}
       </article>`;
   }
-  // ---------- What's new (data/news.json, for players, newest first) and the changelog (CHANGELOG.md, technical) ----------
-  const latestNews = () => (data.news || []).reduce((m, n) => Math.max(m, n.id), 0);
-  const unseenNews = () => latestNews() > Number(store.get(NEWS_KEY) || 0);
-  const newsDate = (iso) => new Intl.DateTimeFormat(Kit.locale(L.lang), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${iso}T12:00`));
+  // ---------- What's new (data/news.json, for players, newest first) and the changelog (CHANGELOG.md, technical): kit/news.js ----------
+  // Kit.news keeps gym-coach.newsSeen (the newest entry seen) and draws the entries; the page keeps the app's own heading and link.
+  let news = Kit.news.create({ items: [], store: kstore }); // filled once data/news.json is in
   function renderNews() {
-    store.set(NEWS_KEY, String(latestNews()));
+    news.markSeen();
     renderFoot();
     view.innerHTML = `<a class="back" href="#/">${esc(t(TEXT.back))}</a>
-      <h2 class="sec">${esc(t(TEXT.news))}</h2>
-      <ul class="news">${(data.news || []).map((n) => `<li class="card"><span class="news-emoji" aria-hidden="true">${esc(n.emoji)}</span>
-        <div><small>v${esc(n.version)} · ${esc(newsDate(n.date))}</small><p>${esc(t(n.text))}</p></div></li>`).join('')}</ul>
-      <p class="news-more"><a href="#/changelog">${esc(t(TEXT.changelog))}</a></p>`;
+      <h2 class="sec">${esc(Kit.t('news'))}</h2>
+      ${news.list()}
+      <p class="news-more"><a href="#/changelog">${esc(Kit.t('changelog'))}</a></p>`;
   }
-  // A very small Markdown subset: headings, bullets, bold, code, links (as text).
-  function md(src) {
-    const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\[(.+?)\]\((https?:[^)]+)\)/g, '$1');
-    let html = '', inList = false;
-    for (const l of src.split('\n')) {
-      const li = l.match(/^\s*- (.*)/);
-      if (li) { html += `${inList ? '' : '<ul>'}<li>${inline(li[1])}</li>`; inList = true; continue; }
-      if (inList) { html += '</ul>'; inList = false; }
-      const h = l.match(/^(#{1,3}) (.*)/);
-      if (h) html += `<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`;
-      else if (l.trim()) html += `<p>${inline(l)}</p>`;
-    }
-    return html + (inList ? '</ul>' : '');
-  }
-  function renderChangelog() {
-    view.innerHTML = `<a class="back" href="#/news">${esc(t(TEXT.back))}</a><article class="card prose" id="clog"><p class="muted">…</p></article>`;
-    fetch('CHANGELOG.md', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('CHANGELOG.md'); return r.text(); })
-      .then((text) => { if ($('clog')) $('clog').innerHTML = md(text); })
-      .catch(() => { if ($('clog')) $('clog').innerHTML = `<p>${esc(t(TEXT.loadError))}</p>`; });
-  }
+  const renderChangelog = () => Kit.news.changelog(view, { url: 'CHANGELOG.md', back: '#/news' });
 
   function openPlayer(id) {
     const routine = data.routines.find((r) => r.id === id);
@@ -431,7 +406,7 @@
     foot.innerHTML = `<p>${esc(t(TEXT.disclaimer))}</p>
       ${standalone ? '' : `<button class="btn small" id="installBtn" type="button">📲 ${esc(t(TEXT.install))}</button>
       <p class="install-help" id="installHelp" hidden>${esc(t(TEXT.installOther))}</p>`}
-      <p class="ver"><a href="#/news">Gym Coach v${VERSION} · ${esc(t(TEXT.news))}${data && unseenNews() ? '<i class="dot" aria-hidden="true"></i>' : ''}</a> <span class="nowrap">· <a class="lab" href="https://rvlabs.app/">RV Labs</a></span></p>`;
+      <p class="ver"><a href="#/news">Gym Coach v${VERSION} · ${esc(Kit.t('news'))}${news.unseen() ? '<i class="dot" aria-hidden="true"></i>' : ''}</a> <span class="nowrap">· <a class="lab" href="https://rvlabs.app/">RV Labs</a></span></p>`;
     $('installBtn')?.addEventListener('click', async () => {
       if (!installEvent) { $('installHelp').hidden = !$('installHelp').hidden; return; }
       installEvent.prompt();
@@ -455,12 +430,12 @@
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   Promise.all([get('exercises.json'), get('routines.json'), get('groups.json'), get('lines.json').catch(() => ({})), get('news.json').catch(() => [])])
-    .then(([exercises, routines, groups, lines, news]) => {
-      data = { exercises, routines: resolveRoutines(routines), groups, lines, news };
+    .then(([exercises, routines, groups, lines, list]) => {
+      data = { exercises, routines: resolveRoutines(routines), groups, lines };
       justUpdated = Kit.update.justUpdated({ version: VERSION, store: kstore, key: 'version' }); // gym-coach.version, as before
       // A first visit counts every entry as seen: nothing is new to a new player. A player who was here before What's new
-      // existed gets this release's entries as new.
-      if (store.get(NEWS_KEY) == null) store.set(NEWS_KEY, String(returning ? news.filter((n) => n.version !== VERSION).reduce((m, n) => Math.max(m, n.id), 0) : latestNews()));
+      // existed gets the newest entry as new.
+      news = Kit.news.create({ items: list, store: kstore, returning });
       L.set(L.lang); // saves the language on every open (the "returning" test above) and draws the app
     })
     .catch(() => { view.innerHTML = `<p class="empty">⚠️ ${esc(t(TEXT.loadError))}</p>`; renderFoot(); });
