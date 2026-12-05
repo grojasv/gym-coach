@@ -360,6 +360,7 @@
       return;
     }
     closePlayer();
+    if (reloadPending) { location.reload(); return; } // a new version arrived during a workout: it runs now, between workouts
     if (kind === 'ex') { renderExercise(decodeURIComponent(id)); window.scrollTo(0, 0); return; }
     renderHub();
     onHub = true;
@@ -396,7 +397,27 @@
     if (b) setLang(b.dataset.lang);
   });
   window.addEventListener('hashchange', route);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
+
+  // ---------- updates ----------
+  // The browser checks sw.js on every open; we check again whenever the app comes back to the screen (an installed
+  // app resumed from the background never reloads by itself). When a new version takes over, the page reloads once to
+  // run the new code, but never while the player is open (a workout running, paused or just finished): it waits until
+  // the player closes (route() reloads then). The workout in progress is saved on every step anyway.
+  let reloadPending = false;
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { /* offline */ }); });
+    }).catch(() => { /* offline cache is optional */ });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // The first install claims a page that was running without a worker: the code is the same, so no reload. Only that
+      // first change is skipped: a release that comes out while this page is still open must reload it too.
+      if (!hadController) { hadController = true; return; }
+      if (reloadPending) return;
+      reloadPending = true;
+      if (!player) location.reload();
+    });
+  }
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   Promise.all([get('exercises.json'), get('routines.json'), get('groups.json'), get('lines.json').catch(() => ({}))])

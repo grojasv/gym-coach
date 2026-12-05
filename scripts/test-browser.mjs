@@ -18,7 +18,8 @@ const VERSION = readFileSync(join(ROOT, 'app.js'), 'utf8').match(/const VERSION 
 const routines = JSON.parse(readFileSync(join(ROOT, 'data/routines.json'), 'utf8'));
 const exercises = JSON.parse(readFileSync(join(ROOT, 'data/exercises.json'), 'utf8'));
 const ROUTINE = routines[0].id, EXERCISE = Object.keys(exercises)[0];
-const server = await serve();
+let bumped = false; // the update test flips this to serve a newer sw.js
+const server = await serve({ rewrite: (file, body) => (bumped && file === '/sw.js' ? body.toString().replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-next'") : body) });
 const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
@@ -192,17 +193,63 @@ await test('footer: version, RV Labs link, install help', {}, async (page) => {
   assert.ok(await page.locator('#installHelp').isVisible(), 'the install help shows when the browser cannot prompt');
 });
 
-// ---------- the service worker and offline ----------
-await test('service worker: installs, cache named after the version, works offline', { sw: true }, async (page, ctx) => {
+// ---------- updates and offline (a real service worker) ----------
+// A new release comes out (the server serves a newer sw.js) while a workout is running, then paused: no reload. Leaving
+// the player reloads the page once, onto the new version. The first install never reloads.
+const newWorker = (page) => page.waitForFunction((v) => navigator.serviceWorker.controller && caches.keys().then((k) => k.includes(v)), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+await test('updates: no reload on first install, none during a workout (running or paused), one after it; offline', { sw: true }, async (page, ctx) => {
+  bumped = false;
   await hub(page);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  await page.evaluate(() => { window.__same = 1; });
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
   assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
+  await page.locator('.card.routine').first().click();
+  await page.locator('#player [data-act=start]').click();
+  await page.locator('#player [data-act=pause]').waitFor();
+  bumped = true; // a new release is out, and the app comes back to the screen mid-set
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await newWorker(page);
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while a workout runs');
+  await page.locator('#player [data-act=pause]').click();
+  assert.ok(await page.locator('.player.is-paused, #player.is-paused').count(), 'paused');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while a workout is paused');
+  assert.ok(await page.locator('body.playing').count(), 'still in the workout');
+  const reloaded = page.waitForEvent('load', { timeout: 5000 });
+  await page.locator('#player [data-act=exit]').click(); // the "leave the workout?" confirm is accepted
+  await reloaded;
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded once the workout was left');
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}-next`], 'the old cache is gone');
+  await page.evaluate(() => { window.__same = 2; });
+  await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => window.__same), 2, 'only one reload');
+  bumped = false;
   await ctx.setOffline(true);
   await page.reload();
   await page.locator('.card.routine').first().waitFor();
   await page.goto(`${URL_}#/play/${ROUTINE}`);
   await page.locator('#player [data-act=start]').waitFor();
   await ctx.setOffline(false);
+});
+
+// The hub and the exercise page are never busy: a new version there reloads at once.
+await test('updates: on the hub a new version reloads at once', { sw: true }, async (page) => {
+  bumped = false;
+  await hub(page);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  await page.evaluate(() => { window.__same = 1; });
+  bumped = true;
+  const reloaded = page.waitForEvent('load', { timeout: 8000 });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await reloaded;
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded on the hub');
+  bumped = false;
 });
 
 await browser.close();

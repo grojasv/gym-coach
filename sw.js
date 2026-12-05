@@ -1,7 +1,8 @@
 // Gym Coach service worker: makes the site installable and usable offline.
 // Network-first for everything, so new routines are never hidden behind the cache; the cache is only the offline
 // fallback. CACHE is named after the version (scripts/validate.mjs checks it), so every release changes this file and
-// the browser installs the new worker, which deletes every older cache on activate.
+// the browser installs the new worker, which takes over at once and deletes every older cache; app.js then reloads the
+// page once (never during a workout).
 // GitHub Pages sends max-age=600, so fetches use cache: 'no-cache' (revalidate with the ETag; a 304 is cheap) and a
 // new release shows on the next open instead of up to 10 minutes later.
 const CACHE = 'gym-coach-0.16.4';
