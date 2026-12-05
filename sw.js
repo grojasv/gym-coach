@@ -1,11 +1,12 @@
 // Gym Coach service worker: makes the site installable and usable offline.
 // Network-first for everything, so new routines are never hidden behind the cache; the cache is only the offline
-// fallback. Bump CACHE when SHELL changes.
+// fallback. CACHE is named after the version (scripts/validate.mjs checks it), so every release changes this file and
+// the browser installs the new worker, which deletes every older cache on activate.
 // GitHub Pages sends max-age=600, so fetches use cache: 'no-cache' (revalidate with the ETag; a 304 is cheap) and a
 // new release shows on the next open instead of up to 10 minutes later.
-const CACHE = 'gym-coach-v6';
+const CACHE = 'gym-coach-0.16.4';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'player.js', 'mascot.js', 'detail.js', 'progress.js', 'fx.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
+  'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'data/exercises.json', 'data/routines.json', 'data/groups.json', 'data/lines.json'];
 
 self.addEventListener('install', (e) => {

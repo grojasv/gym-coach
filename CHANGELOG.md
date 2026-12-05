@@ -2,6 +2,17 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.16.4] — 2026-12-05
+A tooling release: nothing changes in how the app looks or works.
+### Added
+- **A small PNG favicon** (`icons/favicon-32.png`) next to the SVG one, for browsers that do not show SVG favicons.
+- **`npm test`** runs every check: `scripts/validate.mjs`, `scripts/test.mjs` and the new `scripts/test-browser.mjs`, a smoke test in real Google Chrome (the app loads with no errors, the intro, the language switch, the hub, an exercise, the player, the footer, the service worker and offline, and nothing cut off at 320×568 and 390×844 in light and dark). `npm install` once; the app itself still has no dependencies.
+- `npm start` serves the app on port 8766 with Node (`scripts/serve.mjs`); `python3 -m http.server 8766` still works.
+### Changed
+- **The offline cache is named after the version** (`gym-coach-0.16.4` instead of a counter bumped by hand), so every release replaces it. Older caches are still deleted when the new version takes over.
+- `scripts/validate.mjs` also checks that the version in `app.js`, the newest changelog entry and the cache name agree, that every file the service worker lists exists, and the tags in `index.html` and the manifest.
+- `scripts/make-icons.mjs` draws the PNG icons with Google Chrome (through playwright-core) instead of uv and resvg-py, and also writes the favicon. The icons were regenerated and look the same.
+
 ## [0.16.3] — 2026-12-05
 ### Changed
 - The **RV Labs** link in the footer and the README now goes straight to https://rvlabs.app/, the site's new address.
