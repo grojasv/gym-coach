@@ -13,7 +13,6 @@
   const FEEL_KEY = 'gym-coach.feel';
   const NOTE_KEY = 'gym-coach.notes'; // 📝 notes written mid-workout, to copy and paste to Claude
   const NEWS_KEY = 'gym-coach.newsSeen'; // the newest What's new entry (id) the player has seen
-  const VERSION_KEY = 'gym-coach.version'; // the version that ran last, to say so after an update
   const EASY_IN_A_ROW = 2; // an exercise marked easy this many times in a row is a level-up candidate
 
   const TEXT = {
@@ -416,7 +415,7 @@
       return;
     }
     closePlayer();
-    if (reloadPending) { location.reload(); return; } // a new version arrived during a workout: it runs now, between workouts
+    if (Kit.update.apply()) return; // a new version arrived during a workout: it runs now, between workouts
     if (kind === 'ex') { renderExercise(decodeURIComponent(id)); window.scrollTo(0, 0); return; }
     const page = location.hash.match(/^#\/(news|changelog)$/)?.[1];
     if (page) { (page === 'news' ? renderNews : renderChangelog)(); window.scrollTo(0, 0); return; }
@@ -447,35 +446,18 @@
   L.onChange(() => { renderFoot(); if (player) player.rerender(); else route(); });
   window.addEventListener('hashchange', route);
 
-  // ---------- updates ----------
-  // The browser checks sw.js on every open; we check again whenever the app comes back to the screen (an installed
-  // app resumed from the background never reloads by itself). When a new version takes over, the page reloads once to
-  // run the new code, but never while the player is open (a workout running, paused or just finished): it waits until
-  // the player closes (route() reloads then). The workout in progress is saved on every step anyway.
-  let reloadPending = false;
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    let hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('sw.js').then((reg) => {
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { /* offline */ }); });
-    }).catch(() => { /* offline cache is optional */ });
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      // The first install claims a page that was running without a worker: the code is the same, so no reload. Only that
-      // first change is skipped: a release that comes out while this page is still open must reload it too.
-      if (!hadController) { hadController = true; return; }
-      if (reloadPending) return;
-      reloadPending = true;
-      if (!player) location.reload();
-    });
-  }
+  // ---------- updates (kit/update.js) ----------
+  // The kit checks for a new version whenever the app comes back to the screen and reloads once when it takes over, but
+  // never while the player is open (a workout running, paused or on its end screen): route() reloads once it closes
+  // (Kit.update.apply). The workout in progress is saved on every step anyway. Not on the very first install either.
+  Kit.update.start({ isBusy: () => !!player });
   let justUpdated = false; // true once after the running version changed (never on a first visit)
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   Promise.all([get('exercises.json'), get('routines.json'), get('groups.json'), get('lines.json').catch(() => ({})), get('news.json').catch(() => [])])
     .then(([exercises, routines, groups, lines, news]) => {
       data = { exercises, routines: resolveRoutines(routines), groups, lines, news };
-      const last = store.get(VERSION_KEY);
-      store.set(VERSION_KEY, VERSION);
-      justUpdated = !!last && last !== VERSION;
+      justUpdated = Kit.update.justUpdated({ version: VERSION, store: kstore, key: 'version' }); // gym-coach.version, as before
       // A first visit counts every entry as seen: nothing is new to a new player. A player who was here before What's new
       // existed gets this release's entries as new.
       if (store.get(NEWS_KEY) == null) store.set(NEWS_KEY, String(returning ? news.filter((n) => n.version !== VERSION).reduce((m, n) => Math.max(m, n.id), 0) : latestNews()));
