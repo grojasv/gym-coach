@@ -1,5 +1,16 @@
 [
   {
+    "id": 9,
+    "version": "0.19.3",
+    "date": "2026-12-05",
+    "emoji": "🎅",
+    "text": {
+      "es": "¡Mi gorro de Papá Noel ya se ve entero también durante el entreno, fiera!",
+      "ca": "El meu barret de Pare Noel ja es veu sencer també durant l'entrenament, fiera!",
+      "en": "My Santa hat now shows whole during the workout too, beast!"
+    }
+  },
+  {
     "id": 8,
     "version": "0.19.2",
     "date": "2026-12-05",

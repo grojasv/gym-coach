@@ -2,6 +2,13 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.19.3] — 2026-12-05
+### Fixed
+- **El Titán's hat was cut off in the workout.** The player's stage scrolls inside itself, so a seasonal hat rising above him (the Santa hat now) lost its top at the stage's edge, under the progress bar. The player now leaves the room the kit measures for today's costume (`--kit-hat-room`, as a share of his height, a third more for his breathing and pumping) above him on every player screen, in every pose, and dresses him before the step is fitted to the screen, so the auto-fit counts the room. The browser test checks every hat (birthday, New Year, Sant Jordi, Halloween, Christmas) on the start screen, get ready, work, rest and the end, at 360×640, 640×360 and 390×844: the whole hat inside the stage and over no button or bar; and in the intro, on the screen.
+### Changed
+- **On the RV Labs kit 1.2.1** (was 1.2.0). The voice (`kit/speech.js`) works as before.
+- **The smallest supported screen is 360×640** (640×360 sideways), the RV Labs rule. The browser test checks every screen at 360×640, 390×844, 412×915, 640×360 and 844×390, light and dark, with text at 130 % on 360×640 and 160 % on 390×844 (the browser's text-size setting); the phone test adds an Android at 360×640, turned sideways too. The 320×568 checks are gone. The page's base text size is `1rem` (same size), so the phone's text-size setting reaches it.
+
 ## [0.19.2] — 2026-12-05
 ### Changed
 - **El Titán has his own voice:** the Spanish clips are recorded again with the Piper voice `es_ES-sharvard-medium` (male speaker), a touch slower (0.95×), so he sounds heavier and no longer like the other RV Labs mascots (`speech/config.json`).

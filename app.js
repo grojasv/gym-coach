@@ -2,7 +2,7 @@
 // the kit does the shared parts (languages, footer, install, What's new, updates, backup, costumes, secrets), this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.19.2'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.19.3'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)

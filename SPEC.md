@@ -224,4 +224,4 @@ The shared parts run on the RV Labs kit (`kit/`, a vendored copy from rvlabs-ske
 - **Costumes** (`kit/season.js`): El Titán wears a Santa hat from 1 December to 6 January, a party hat on 4 November (his birthday) and 1 January, a rose on 23 April, a witch hat from 24 to 31 October, sunglasses in July and August. `?season=<name>` or `?season=none` forces one.
 - **Secrets** (`kit/secrets.js`): five quick taps on El Titán on the hub (a silly move and a line from the `secret` pool), the Konami code or a long press on the version (the party). Never while the player is open.
 - **Version:** one `VERSION` constant in `app.js`, shown in the footer, matching `CHANGELOG.md` (Keep a Changelog, SemVer).
-- **Small phones:** check 320×568 and 390×844, in light and dark mode.
+- **Small phones:** the floor is 360×640 (640×360 sideways), the RV Labs rule; check 360×640 and 390×844, in light and dark mode.

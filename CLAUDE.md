@@ -42,5 +42,5 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 - Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer, `## [x.y.z] — YYYY-MM-DD`) and `CACHE` in `sw.js` (`gym-coach-<version>`), all in the same commit as the change. `scripts/validate.mjs` checks that the three agree.
 - Icons and `docs/mascot.svg`: `npm run icons` (Google Chrome through playwright-core). Never edit them by hand; look at them after.
 - Tooling is Node and Google Chrome only: no uv, no Python tools.
-- Check 320×568 and 390×844, light and dark, after any UI change. Run with `npm start` (port 8766) or `python3 -m http.server 8766`.
+- The smallest supported screen is 360×640 (640×360 sideways); below it is not supported or tested. Check 360×640 and 390×844, light and dark, after any UI change. Run with `npm start` (port 8766) or `python3 -m http.server 8766`.
 - Commits use the GitHub noreply email (repo-local git config), never a work address.

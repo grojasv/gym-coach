@@ -4,7 +4,9 @@
 // it, no replay in the same session, ?intro, reduced motion, not on a deep link), the language switch, the hub, an
 // exercise page and the player (start screen, start, pause, leave), the footer, What's new and the changelog, the update
 // flow with a real service worker (no reload on the first install, none during a workout, one after it) and offline,
-// and that nothing is cut off at 320×568 and 390×844, light and dark.
+// and that nothing is cut off at the smallest supported screen and above (360×640, 390×844, 412×915, sideways 640×360 and
+// 844×390, light and dark; text at 130 % on 360×640 and 160 % on 390×844), and that El Titán's seasonal hat is never cut
+// off and never covers a control on the hub, the intro and every player screen.
 // Any page error or console error fails it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +29,8 @@ const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
-async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false } = {}, fn) {
+// text: the player's text size in per cent (130 = 130 %): the browser's default font size, as a phone's text-size setting sets it.
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, text = 100 } = {}, fn) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale: 'es-ES', hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   const errors = [];
@@ -43,11 +46,12 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
       window.__firstFrame = { intro: document.documentElement.classList.contains('kit-intro'), hubShown: !!top && getComputedStyle(top).visibility !== 'hidden' };
     });
   }, ID);
+  if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
   try {
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
     passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}`); }
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}`); }
   await ctx.close();
 }
 
@@ -87,33 +91,38 @@ async function onScreen(page, sel, where) {
   assert.ok(r && r.y >= 0 && r.y + r.height <= h + 1, `${where}: ${sel} is not on screen without scrolling (${r && Math.round(r.y)}..${r && Math.round(r.y + r.height)} of ${h})`);
 }
 const SHELL = ['.top', '.brand', '.langs button', '.foot', '.foot .ver'];
+// The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640 portrait and 640×360 sideways; below it is not tested.
+const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
 
-// ---------- every screen at both phone sizes, light and dark ----------
-for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
-  await test('screens fit: hub (groups open), exercise, What\'s new, changelog, player start, player running', { width, height, dark }, async (page) => {
-    await hub(page);
-    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    await fits(page, [...SHELL, '.hero', '.mascot', '.bubble', '.card.routine', '.card.routine .btn', '.chip', '.card.ex', 'details.group summary', '#installBtn'], 'hub');
-    await page.goto(`${URL_}#/ex/${EXERCISE}`);
-    await page.locator('.card.detail').waitFor();
-    await fits(page, [...SHELL, '.back', '.card.detail', '.card.detail h2, .card.detail h3', '.card.detail li'], 'exercise');
-    await page.goto(`${URL_}#/news`);
-    await page.locator('.news li').first().waitFor();
-    await fits(page, [...SHELL, '.foot .ver a', '.back', '.news li', '.news p', '.news-more a'], 'What\'s new');
-    await page.locator('.news-more a').click();
-    await page.locator('#clog h3').first().waitFor();
-    await fits(page, [...SHELL, '#clog', '#clog h3', '#clog li'], 'changelog');
-    await page.goto(`${URL_}#/play/${ROUTINE}`);
-    await page.locator('#player [data-act=start]').waitFor();
-    await fits(page, ['.p-top', '.p-label', '.p-title', '.p-meta', '.p-list li', '.p-controls .btn'], 'player start');
-    await onScreen(page, '#player [data-act=start]', 'player start');
-    await page.locator('#player [data-act=start]').click();
-    await page.locator('#player [data-act=pause]').waitFor();
-    await page.waitForTimeout(500); // the step's entrance (fx.js, about 0.4 s) scales things up on purpose
-    await fits(page, ['.p-top', '.p-stage', '.p-phase', '.p-controls .icon-btn'], 'player running');
-    await onScreen(page, '#player [data-act=pause]', 'player running');
-  });
+// ---------- every screen at every size, light and dark, and with bigger text ----------
+async function everyScreen(page) {
+  await hub(page);
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+  await fits(page, [...SHELL, '.hero', '.mascot', '.bubble', '.card.routine', '.card.routine .btn', '.chip', '.card.ex', 'details.group summary', '#installBtn'], 'hub');
+  await page.goto(`${URL_}#/ex/${EXERCISE}`);
+  await page.locator('.card.detail').waitFor();
+  await fits(page, [...SHELL, '.back', '.card.detail', '.card.detail h2, .card.detail h3', '.card.detail li'], 'exercise');
+  await page.goto(`${URL_}#/news`);
+  await page.locator('.news li').first().waitFor();
+  await fits(page, [...SHELL, '.foot .ver a', '.back', '.news li', '.news p', '.news-more a'], 'What\'s new');
+  await page.locator('.news-more a').click();
+  await page.locator('#clog h3').first().waitFor();
+  await fits(page, [...SHELL, '#clog', '#clog h3', '#clog li'], 'changelog');
+  await page.goto(`${URL_}#/play/${ROUTINE}`);
+  await page.locator('#player [data-act=start]').waitFor();
+  await fits(page, ['.p-top', '.p-label', '.p-title', '.p-meta', '.p-list li', '.p-controls .btn'], 'player start');
+  await onScreen(page, '#player [data-act=start]', 'player start');
+  await page.locator('#player [data-act=start]').click();
+  await page.locator('#player [data-act=pause]').waitFor();
+  await page.waitForTimeout(500); // the step's entrance (fx.js, about 0.4 s) scales things up on purpose
+  await fits(page, ['.p-top', '.p-stage', '.p-phase', '.p-controls .icon-btn'], 'player running');
+  await onScreen(page, '#player [data-act=pause]', 'player running');
 }
+for (const [width, height] of SIZES) for (const dark of [false, true]) {
+  await test('screens fit: hub (groups open), exercise, What\'s new, changelog, player start, player running', { width, height, dark }, everyScreen);
+}
+await test('text at 130 % on the smallest screen: screens fit', { width: 360, height: 640, text: 130 }, everyScreen);
+await test('text at 160 % on 390×844: screens fit', { width: 390, height: 844, text: 160 }, everyScreen);
 
 // ---------- the intro ----------
 await test('intro: plays on open, a tap skips it, no replay in the session, ?intro forces it, the hub works after', {}, async (page) => {
@@ -207,16 +216,16 @@ await test('footer: version, What\'s new, changelog, RV Labs link, install help'
   assert.ok((await page.locator('.foot .ver').innerText()).includes(`v${VERSION}`), 'the footer shows the version');
   assert.equal(await page.locator('.foot .ver a.lab').getAttribute('href'), 'https://rvlabs.app/');
   assert.equal(await page.locator('.news-card').count(), 0, 'a first visit has no news to show');
-  assert.equal(await page.locator('.foot .dot').count(), 0);
+  assert.equal(await page.locator('.foot .kit-dot').count(), 0);
   await page.evaluate((id) => localStorage.setItem(`${id}.newsSeen`, '0'), ID); // as if a release came out since the last visit
   await page.reload();
   await page.locator('.news-card').waitFor();
-  assert.equal(await page.locator('.foot .dot').count(), 1, 'the footer marks the news');
+  assert.equal(await page.locator('.foot .kit-dot').count(), 1, 'the footer marks the news');
   await page.locator('.foot .ver a[href="#/news"]').click(); // the footer leads to What's new
   await page.locator('.news li').first().waitFor();
   assert.equal(await page.locator('.news li').count(), news.length, 'every entry is listed');
   assert.match(await page.locator('.news').innerText(), /Novedades/, 'in the player\'s language');
-  assert.equal(await page.locator('.foot .dot').count(), 0, 'seen news lose the dot');
+  assert.equal(await page.locator('.foot .kit-dot').count(), 0, 'seen news lose the dot');
   await page.locator('.langs [data-lang=en]').click();
   assert.match(await page.locator('.news').innerText(), /What's new/, 'the page follows the language');
   await page.locator('.news-more a').click(); // and from there to the technical changelog
@@ -240,20 +249,22 @@ await test('footer: version, What\'s new, changelog, RV Labs link, install help'
 });
 
 // ---------- the kit's extras: costumes, backup, secrets ----------
+const SEASONS = ['birthday', 'newyear', 'santjordi', 'halloween', 'christmas']; // the costumes that rise above his head (summer: sunglasses)
+const HAT_SIZES = [[360, 640], [640, 360], [390, 844]];
 await test('costume: ?season= dresses El Titán inside his face group, on the hub, a redraw and the player; ?season=none leaves him bare', {}, async (page) => {
   await hub(page, `${URL_}?season=christmas`);
   await page.locator('#heroMascot svg[data-kit-costume="christmas"] .titan-face > .kit-costume-christmas').waitFor({ state: 'attached' });
   await page.waitForFunction(() => !document.body.classList.contains('fx-first')); // the hub's entrance (fx.js) is over
   await page.evaluate(() => { document.querySelector('.hero .bubble').textContent = 'Hola'; }); // the shortest bubble: the mascot sets the height
-  for (const w of [320, 390]) {
-    await page.setViewportSize({ width: w, height: 844 });
+  for (const [w, h] of HAT_SIZES) {
+    await page.setViewportSize({ width: w, height: h });
     const [hat, top] = await page.evaluate(() => [document.querySelector('#heroMascot .kit-costume').getBoundingClientRect().top, document.querySelector('.top').getBoundingClientRect().bottom]);
     assert.ok(hat >= top, `the hat is not under the header at ${w}px (hat ${Math.round(hat)}, header ends ${Math.round(top)})`);
   }
   // Every costume that rises above him gets its room (kit/season.js measures it: --kit-hat-room-px), in every hub pose.
-  for (const season of ['birthday', 'newyear', 'santjordi', 'halloween', 'christmas']) {
-    for (const w of [320, 390]) { // a fresh page per width: three taps each, never the five of the secret
-      await page.setViewportSize({ width: w, height: 844 });
+  for (const season of SEASONS) {
+    for (const [w, h] of HAT_SIZES) { // a fresh page per size: three taps each, never the five of the secret
+      await page.setViewportSize({ width: w, height: h });
       await hub(page, `${URL_}?season=${season}`);
       await page.locator(`#heroMascot .kit-costume-${season}`).waitFor({ state: 'attached' });
       await page.waitForFunction(() => !document.body.classList.contains('fx-first'));
@@ -280,6 +291,62 @@ await test('costume: ?season= dresses El Titán inside his face group, on the hu
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.kit-costume').count(), 0, 'no costume when forced off');
 });
+// The player (0.19.3): its stage scrolls inside itself, so a hat rising above El Titán was cut off at the stage's top edge.
+// Every hat in every pose the player shows (idle on the start screen and the get-ready step, work, rest, champ at the end),
+// at the smallest screen, sideways and a common phone: the whole hat inside the stage, over no button, bar or field.
+// Reduced motion keeps him still (the room has a margin for his breathing; the kit does not count CSS animations).
+async function hatOnStage(page, where) {
+  const r = await page.evaluate(() => {
+    const m = document.querySelector('#player .p-stage .mascot'), stage = m && m.closest('.p-stage');
+    if (!m || !m.getBoundingClientRect().width) return { hidden: true }; // compact steps leave him out (style.css)
+    const s = stage.getBoundingClientRect(), hats = [...m.querySelectorAll('.kit-costume')].map((e) => e.getBoundingClientRect()).filter((h) => h.height);
+    const controls = [...document.querySelectorAll('#player button, #player input, #player .progress')].filter((c) => !m.contains(c)).map((c) => [c.dataset.act || c.className, c.getBoundingClientRect()]);
+    return { kind: stage.className, scroll: stage.scrollTop, n: hats.length, hats: hats.map((h) => [h.top, h.bottom, h.left, h.right]), stage: [s.top, s.bottom, s.left, s.right],
+      over: hats.flatMap((h) => controls.filter(([, c]) => c.width && h.left < c.right && h.right > c.left && h.top < c.bottom && h.bottom > c.top).map(([n]) => n)) };
+  });
+  if (r.hidden) return false;
+  assert.ok(r.n > 0, `${where}: El Titán wears the costume (${r.kind})`);
+  assert.equal(r.scroll, 0, `${where}: the stage starts at its top`);
+  for (const [top, , left, right] of r.hats) {
+    assert.ok(top >= r.stage[0] - 0.5, `${where}: the hat is cut off at the top of the stage (${r.kind}: hat from ${Math.round(top)}, stage from ${Math.round(r.stage[0])})`);
+    assert.ok(left >= r.stage[2] - 0.5 && right <= r.stage[3] + 0.5, `${where}: the hat leaves the stage sideways (${r.kind})`);
+  }
+  assert.deepEqual(r.over, [], `${where}: the hat covers a control (${r.kind})`);
+  return true;
+}
+for (const [width, height] of HAT_SIZES) {
+  await test('costume: every hat in every player pose, whole and over no control (start, get ready, work, rest, end)', { width, height, motion: 'reduce' }, async (page) => {
+    for (const season of SEASONS) {
+      await page.goto(`${URL_}?season=${season}#/play/micro-dosis`); // R8, short: get ready, work, rest, the end
+      await page.locator(`#player .mascot svg[data-kit-costume="${season}"]`).waitFor({ state: 'attached' });
+      await page.waitForTimeout(60); // the kit measures again after the first layout
+      assert.ok(await hatOnStage(page, `${season} start`), `${season}: El Titán is on the start screen`);
+      await page.locator('#player [data-act=start]').click();
+      const poses = new Set();
+      for (let i = 0; i < 20; i++) {
+        await page.waitForTimeout(80);
+        if (await hatOnStage(page, `${season} step ${i}`)) poses.add(await page.locator('#player .p-stage .mascot svg').getAttribute('class'));
+        const skip = page.locator('#player [data-act=skip]');
+        if (!(await skip.count())) break;
+        await skip.click();
+      }
+      for (const p of ['work', 'rest', 'champ']) assert.ok([...poses].some((c) => c.includes(`titan-${p}`)), `${season}: checked the ${p} pose (${[...poses].join(', ')})`);
+    }
+  });
+}
+// The intro: El Titán drops into the ring wearing the hat; the hat stays on the screen.
+for (const [width, height] of HAT_SIZES) {
+  await test('costume: the hat stays on the screen in the intro', { width, height }, async (page) => {
+    for (const season of SEASONS) {
+      await page.goto(`${URL_}?intro&season=${season}`);
+      await page.locator(`.intro-titan .kit-costume-${season}`).waitFor({ state: 'attached' });
+      await page.waitForTimeout(700); // the drop is over (0.55 s)
+      const [top, bottom] = await page.locator(`.intro-titan .kit-costume-${season}`).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; });
+      assert.ok(top >= 0 && bottom <= height, `${season}: the hat is on the screen in the intro (${Math.round(top)} to ${Math.round(bottom)})`);
+      await page.evaluate((id) => sessionStorage.removeItem(`${id}.intro`), ID);
+    }
+  });
+}
 
 // A phone with real use: history with weights and results, level marks, notes, a workout in progress, settings. The values
 // are the raw strings app.js and player.js write (the language as 0.17.0 saved it: a plain string).
@@ -296,8 +363,8 @@ function phoneData() {
   };
 }
 const ours = (page) => page.evaluate((id) => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(`${id}.`)).sort().map((k) => [k, localStorage.getItem(k)])), ID);
-for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
-  await test('the More sheet (Your data) fits', { width, height, dark }, async (page) => {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [640, 360, 100], [390, 844, 160]]) for (const dark of [false, true]) {
+  await test('the More sheet (Your data) fits', { width, height, dark, text }, async (page) => {
     await hub(page);
     await page.locator('.kit-more-btn').click();
     await page.locator('.kit-bk-export').waitFor();

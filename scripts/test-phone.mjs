@@ -1,6 +1,6 @@
 // Gym Coach in emulated phones (Google Chrome through playwright-core): node scripts/test-phone.mjs
 // The closest a computer gets to a real phone: an iPhone (Safari's iOS user agent, 390×844 and 375×667, DPR 3) and an
-// Android (Chrome's user agent, 412×915, DPR 2.625), both touch-only (no hover, no mouse, no keyboard). It runs the main
+// Android (Chrome's user agent, 412×915 at DPR 2.625, and the smallest supported screen, 360×640 at DPR 3), all touch-only (no hover, no mouse, no keyboard). It runs the main
 // journeys with taps: the hub, a routine and its workout, an exercise, What's new and the changelog, the language, the
 // More sheet (Your data); the install help each phone gets (and Android's own install prompt); the safe areas of a notched
 // phone (viewport-fit=cover, insets simulated through Chrome's DevTools protocol); the update flow and offline with a real
@@ -30,6 +30,9 @@ export const PHONES = {
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.7 Mobile/15E148 Safari/604.1' },
   'Android 412×915': { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, ios: false,
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36' },
+  // The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640, sideways 640×360. Below it is not tested.
+  'Android 360×640': { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, ios: false,
+    userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36' },
 };
 
 let bumped = false; // the update test flips this to serve a newer sw.js
@@ -38,11 +41,8 @@ const URL_ = server.url;
 const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
-async function test(name, phone, { sw = false, dark = false, zoom = 1 } = {}, fn) {
+async function test(name, phone, { sw = false, dark = false, text = 100 } = {}, fn) {
   const { ios, ...device } = PHONES[phone];
-  // Bigger text: Chrome's text scaling on Android and Safari's page zoom on iPhone make every CSS pixel bigger, which is the
-  // same as a narrower viewport on a denser screen.
-  if (zoom !== 1) Object.assign(device, { viewport: { width: Math.round(device.viewport.width / zoom), height: Math.round(device.viewport.height / zoom) }, deviceScaleFactor: device.deviceScaleFactor * zoom });
   const ctx = await browser.newContext({ ...device, locale: 'es-ES', colorScheme: dark ? 'dark' : 'light', serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   const errors = [];
@@ -53,11 +53,13 @@ async function test(name, phone, { sw = false, dark = false, zoom = 1 } = {}, fn
     if (sessionStorage.getItem('test.init')) return;
     sessionStorage.setItem('test.init', '1'); sessionStorage.setItem(`${id}.intro`, '1'); localStorage.setItem(`${id}.muted`, '1');
   }, ID);
+  // Bigger text: the browser's default font size, as the phone's text-size setting sets it (it reaches sizes in rem and em).
+  if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
   try {
     await fn(page, ctx, { ios });
     assert.deepEqual(errors, [], 'page errors');
     passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${phone}${dark ? ', dark' : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}`); }
+  } catch (e) { failed++; console.error(`✗ ${name} (${phone}${dark ? ', dark' : ''}${text !== 100 ? `, text ${text} %` : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}`); }
   await ctx.close();
 }
 
@@ -215,22 +217,30 @@ await test('safe areas: with viewport-fit=cover nothing sits under the notch or 
 });
 
 // ---------- turned sideways ----------
-await test('sideways: the hub and the player still fit (in the browser; the installed app stays upright)', 'Android 412×915', {}, async (page) => {
-  await hub(page);
-  await page.setViewportSize({ width: 915, height: 412 });
-  await page.waitForTimeout(300);
-  await fits(page, ['.top', '.hero', '.card.routine', '.foot .ver'], 'hub sideways');
-  await page.goto(`${URL_}#/play/${ROUTINE}`);
-  await page.locator('#player [data-act=start]').waitFor();
-  await fits(page, ['.p-top', '.p-controls .btn'], 'player start sideways');
-  await page.setViewportSize({ width: 412, height: 915 });
-  await page.waitForTimeout(300);
-  await fits(page, ['.p-top', '.p-controls .btn'], 'player start upright again');
-});
+for (const [phone, w, h] of [['Android 412×915', 915, 412], ['Android 360×640', 640, 360]]) {
+  await test('sideways: the hub and the player still fit (in the browser; the installed app stays upright)', phone, {}, async (page) => {
+    await hub(page);
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(300);
+    await fits(page, ['.top', '.hero', '.card.routine', '.foot .ver'], 'hub sideways');
+    await page.goto(`${URL_}#/play/${ROUTINE}`);
+    await page.locator('#player [data-act=start]').waitFor();
+    await fits(page, ['.p-top', '.p-controls .btn'], 'player start sideways');
+    await onScreen(page, '#player [data-act=start]', 'player start sideways');
+    await page.locator('#player [data-act=start]').tap();
+    await page.locator('#player [data-act=pause]').waitFor();
+    await page.waitForTimeout(500);
+    await fits(page, ['.p-top', '.p-stage', '.p-controls .icon-btn'], 'player running sideways');
+    await onScreen(page, '#player [data-act=pause]', 'player running sideways');
+    await page.setViewportSize({ width: h, height: w });
+    await page.waitForTimeout(300);
+    await fits(page, ['.p-top', '.p-stage', '.p-controls .icon-btn'], 'player running upright again');
+  });
+}
 
 // ---------- bigger text ----------
-for (const phone of ['iPhone SE 375×667', 'Android 412×915']) {
-  await test('bigger text (130 %): nothing cut off on the hub, an exercise, the player and the More sheet', phone, { zoom: 1.3 }, async (page) => {
+for (const [phone, text] of [['Android 360×640', 130], ['iPhone 390×844', 160]]) {
+  await test('bigger text: nothing cut off on the hub, an exercise, the player and the More sheet', phone, { text }, async (page) => {
     await hub(page);
     await fits(page, ['.top', '.langs button', '.bubble', '.card.routine', '.card.routine h3', '.chip', '.card.routine .btn', '.foot .ver', '#installBtn'], 'hub');
     await page.goto(`${URL_}#/ex/cuelgue-activo`);

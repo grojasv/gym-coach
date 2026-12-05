@@ -270,6 +270,9 @@
     // ----- rendering -----
     const pose = (it) => (!it ? 'idle' : it.kind === 'work' ? 'work' : it.kind === 'rest' ? 'rest' : it.kind === 'done' ? 'champ' : 'idle');
     const mascot = (p) => (window.Titan ? window.Titan.svg(p) : '<div class="mascot-fallback">🦾</div>');
+    // kit/season.js dresses a redrawn El Titán on its own, a moment later; the player dresses him at once, so the room his
+    // hat needs (style.css, .p-stage .mascot svg) is there when fit() measures the step.
+    const dressNow = () => { const svg = root.querySelector('.p-stage .mascot svg'); if (svg) window.Kit?.season?.dress?.(svg); };
     const ring = (frac) => {
       const C = 2 * Math.PI * 54;
       return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="ring-bg"/>
@@ -423,6 +426,7 @@
              <button class="icon-btn lg" data-act="pause" aria-label="${esc(t(pausedLeft != null && !readyAt ? TEXT.resume : TEXT.pause))}">${pausedLeft != null && !readyAt ? '▶' : '⏸'}</button>
              <button class="icon-btn lg" data-act="skip" aria-label="${esc(t(TEXT.skip))}">⏭</button>`}</div>`;
       root.classList.toggle('is-paused', pausedLeft != null);
+      dressNow(); // the hat and its room before the auto-fit measures
       fit(true);
       if (readyAt) root.querySelector('.p-stage .mascot')?.insertAdjacentHTML('beforeend', `<div class="p-ready" role="status" aria-label="${esc(t(TEXT.ready))}"><b>${readyLeft()}</b></div>`);
       showInfo(); showNote();
