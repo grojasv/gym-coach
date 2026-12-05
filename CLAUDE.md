@@ -4,7 +4,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 
 ## Files
 - `index.html`, `style.css`: the shell and the Lucha Libre poster look (tokens on `:root`, light and dark).
-- `app.js`: the hub (routines, exercise library, history), languages, install button, footer. **`VERSION` here must match `CHANGELOG.md`.**
+- `app.js`: the hub (routines, exercise library, history), languages, install button, footer. **`VERSION` here must match `CHANGELOG.md` and `CACHE` in `sw.js`.**
 - `player.js`: builds the timeline from a routine and plays it (timestamps, cues, beeps, speech, wake lock).
 - `detail.js`: the exercise explanation (`Detail.html`) and equipment names, shared by the hub's exercise page and the player's info overlay.
 - `fx.js`: the fun layer (intro, hub entrance, step transitions, confetti). Decoration only; never touches timers, speech or data.
@@ -18,8 +18,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 - Cues and lines are spoken by text-to-speech, so keep each one short (under about 12 words), with no emoji and no symbols.
 - Posture first: cues are written and reviewed by hand, never generated at run time. No medical claims.
 - Routine durations are **computed from the steps**. Never type a total.
-- `node scripts/validate.mjs` must pass before every commit that touches `data/`.
-- `node scripts/test.mjs` must pass before every commit that touches `player.js`, `progress.js`, `detail.js` or `data/`.
+- `npm test` must pass before every commit: `scripts/validate.mjs` (data, version, shell, tags), `scripts/test.mjs` (timeline and progress rules) and `scripts/test-browser.mjs` (real Chrome through playwright-core; `npm install` once).
 - A timed step's cue `at` values stay below `seconds - 3`, because the last 3 s are the beep countdown.
 
 ## Player rules (see SPEC § Player)
@@ -28,8 +27,9 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 - Mute silences speech only. Beeps keep playing.
 
 ## Shell
-- PWA: `manifest.webmanifest` + `sw.js` (network-first). **Bump `CACHE` in `sw.js` when `SHELL` changes.**
-- Icons: `node scripts/make-icons.mjs` (needs uv).
-- Check 320×568 and 390×844, light and dark, after any UI change. Run with `python3 -m http.server 8766`.
-- `CHANGELOG.md` (Keep a Changelog + SemVer) is updated in the same commit.
+- PWA: `manifest.webmanifest` + `sw.js` (network-first). New files the app needs offline go in `SHELL`.
+- Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer, `## [x.y.z] — YYYY-MM-DD`) and `CACHE` in `sw.js` (`gym-coach-<version>`), all in the same commit as the change. `scripts/validate.mjs` checks that the three agree.
+- Icons and `docs/mascot.svg`: `npm run icons` (Google Chrome through playwright-core). Never edit them by hand; look at them after.
+- Tooling is Node and Google Chrome only: no uv, no Python tools.
+- Check 320×568 and 390×844, light and dark, after any UI change. Run with `npm start` (port 8766) or `python3 -m http.server 8766`.
 - Commits use the GitHub noreply email (repo-local git config), never a work address.

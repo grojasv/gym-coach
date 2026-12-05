@@ -1,0 +1,196 @@
+// Gym Coach in a real browser (Google Chrome through playwright-core): node scripts/test-browser.mjs
+// Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
+// A smoke test of the app as it is today, adapted from rvlabs-skeleton's: the app loads with no page errors, the intro
+// (plays, a tap skips it, no replay in the same session, ?intro, reduced motion, not on a deep link), the language
+// switch, the hub, an exercise page and the player (start screen, start, pause, leave), the footer, the service worker
+// (its cache is named after the version) and offline, and that nothing is cut off at 320×568 and 390×844, light and dark.
+// Any page error or console error fails it.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { serve, ROOT } from './serve.mjs';
+
+let chromium;
+try { ({ chromium } = await import('playwright-core')); } catch { console.error('playwright-core is missing: run `npm install` first'); process.exit(1); }
+
+const ID = 'gym-coach'; // storage prefix, intro key and cache name
+const VERSION = readFileSync(join(ROOT, 'app.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
+const routines = JSON.parse(readFileSync(join(ROOT, 'data/routines.json'), 'utf8'));
+const exercises = JSON.parse(readFileSync(join(ROOT, 'data/exercises.json'), 'utf8'));
+const ROUTINE = routines[0].id, EXERCISE = Object.keys(exercises)[0];
+const server = await serve();
+const URL_ = server.url;
+const browser = await chromium.launch({ channel: 'chrome' });
+
+let passed = 0, failed = 0;
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false } = {}, fn) {
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale: 'es-ES', hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)\.com/.test(m.location()?.url || '')) errors.push(m.text()); });
+  page.on('dialog', (d) => d.accept()); // the player's "leave the workout?" confirm
+  // The player's voice is muted, so the test makes no noise (gym-coach.muted is the player's own key).
+  await page.addInitScript((id) => {
+    if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem(`${id}.muted`, '1'); }
+  }, ID);
+  try {
+    await fn(page, ctx);
+    assert.deepEqual(errors, [], 'page errors');
+    passed++;
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}`); }
+  await ctx.close();
+}
+
+// ---------- helpers ----------
+const introOn = (page) => page.locator('.fx-intro').count();
+async function hub(page, url = URL_) { // open the app and wait until the intro (if any) is over
+  await page.goto(url);
+  await page.locator('.hero').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.fx-intro'), null, { timeout: 4000 });
+}
+// Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
+async function fits(page, selectors, where) {
+  const bad = await page.evaluate((sels) => {
+    const out = [], W = innerWidth;
+    if (document.documentElement.scrollWidth > W + 1) out.push(`page is ${document.documentElement.scrollWidth}px wide, screen ${W}px`);
+    for (const sel of sels) {
+      const all = document.querySelectorAll(sel);
+      if (!all.length) out.push(`${sel} is missing`);
+      for (const e of all) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height) continue; // hidden at this size (a closed group)
+        const text = `${sel} «${e.textContent.trim().slice(0, 24)}»`;
+        if (r.left < -1 || r.right > W + 1) out.push(`${text} leaves the screen (${Math.round(r.left)} to ${Math.round(r.right)})`);
+        const cs = getComputedStyle(e);
+        if (e.scrollWidth > e.clientWidth + 1 && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') out.push(`${text} is cut (${e.scrollWidth}px in ${e.clientWidth}px)`);
+      }
+    }
+    return out;
+  }, selectors);
+  assert.deepEqual(bad, [], where);
+}
+// The main action is on screen without scrolling.
+async function onScreen(page, sel, where) {
+  const r = await page.locator(sel).first().boundingBox();
+  const h = page.viewportSize().height;
+  assert.ok(r && r.y >= 0 && r.y + r.height <= h + 1, `${where}: ${sel} is not on screen without scrolling (${r && Math.round(r.y)}..${r && Math.round(r.y + r.height)} of ${h})`);
+}
+const SHELL = ['.top', '.brand', '.langs button', '.foot', '.foot .ver'];
+
+// ---------- every screen at both phone sizes, light and dark ----------
+for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
+  await test('screens fit: hub (groups open), exercise, player start, player running', { width, height, dark }, async (page) => {
+    await hub(page);
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+    await fits(page, [...SHELL, '.hero', '.mascot', '.bubble', '.card.routine', '.card.routine .btn', '.chip', '.card.ex', 'details.group summary', '#installBtn'], 'hub');
+    await page.goto(`${URL_}#/ex/${EXERCISE}`);
+    await page.locator('.card.detail').waitFor();
+    await fits(page, [...SHELL, '.back', '.card.detail', '.card.detail h2, .card.detail h3', '.card.detail li'], 'exercise');
+    await page.goto(`${URL_}#/play/${ROUTINE}`);
+    await page.locator('#player [data-act=start]').waitFor();
+    await fits(page, ['.p-top', '.p-label', '.p-title', '.p-meta', '.p-list li', '.p-controls .btn'], 'player start');
+    await onScreen(page, '#player [data-act=start]', 'player start');
+    await page.locator('#player [data-act=start]').click();
+    await page.locator('#player [data-act=pause]').waitFor();
+    await page.waitForTimeout(500); // the step's entrance (fx.js, about 0.4 s) scales things up on purpose
+    await fits(page, ['.p-top', '.p-stage', '.p-phase', '.p-controls .icon-btn'], 'player running');
+    await onScreen(page, '#player [data-act=pause]', 'player running');
+  });
+}
+
+// ---------- the intro ----------
+await test('intro: plays on open, a tap skips it, no replay in the session, ?intro forces it, the hub works after', {}, async (page) => {
+  await page.goto(URL_);
+  await page.locator('.fx-intro').waitFor();
+  assert.ok(await page.evaluate((id) => sessionStorage.getItem(`${id}.intro`), ID), 'the intro marks the session');
+  await page.waitForTimeout(150);
+  await page.mouse.click(30, 700); // a tap anywhere
+  await page.locator('.fx-intro').waitFor({ state: 'detached', timeout: 600 });
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  await page.waitForTimeout(200);
+  assert.equal(await introOn(page), 0, 'a reload in the same session does not replay it');
+  await page.goto(`${URL_}?intro`);
+  await page.locator('.fx-intro').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.fx-intro'), null, { timeout: 3000 }); // it ends by itself, in about 2 s
+  await page.locator('.card.routine').first().click(); // nothing left on top of the hub
+  await page.locator('#player [data-act=start]').waitFor();
+});
+await test('intro: never on a deep link', {}, async (page) => {
+  await page.goto(`${URL_}#/ex/${EXERCISE}`);
+  await page.locator('.card.detail').waitFor();
+  await page.waitForTimeout(200);
+  assert.equal(await introOn(page), 0, 'no intro outside the hub');
+});
+await test('reduced motion: no intro, even with ?intro', { motion: 'reduce' }, async (page) => {
+  await page.goto(`${URL_}?intro`);
+  await page.locator('.hero').waitFor();
+  await page.waitForTimeout(200);
+  assert.equal(await introOn(page), 0, 'no intro with reduced motion');
+});
+
+// ---------- languages ----------
+await test('languages: ES from the phone, EN and CA by tap, remembered', {}, async (page) => {
+  await hub(page);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'Spanish from the phone\'s language');
+  assert.match(await page.locator('#view').innerText(), /Rutinas/);
+  await page.locator('.langs [data-lang=en]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+  assert.match(await page.locator('#view').innerText(), /Routines/);
+  assert.match(await page.locator('.foot').innerText(), /Not medical advice/);
+  assert.ok(await page.locator('.langs [data-lang=en]').evaluate((b) => b.classList.contains('active')), 'the EN button is marked');
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice is remembered');
+  await page.locator('.langs [data-lang=ca]').click();
+  assert.match(await page.locator('#view').innerText(), /Rutines/);
+  assert.equal(await page.evaluate((id) => localStorage.getItem(`${id}.lang`), ID), 'ca');
+});
+
+// ---------- the main screens ----------
+await test('hub, exercise and player: open, start, pause, leave', {}, async (page) => {
+  await hub(page);
+  await page.locator('.langs [data-lang=en]').click();
+  assert.ok(await page.locator('.card.routine').count() > 0, 'the hub lists routines');
+  await page.locator('.card.ex').first().evaluate((a) => a.closest('details').open = true);
+  await page.locator('.card.ex').first().click();
+  await page.locator('.card.detail').waitFor();
+  assert.match(page.url(), /#\/ex\//);
+  await page.locator('.back').click();
+  await page.locator('.hero').waitFor();
+  await page.goto(`${URL_}#/play/${ROUTINE}`);
+  await page.locator('#player [data-act=start]').waitFor();
+  assert.ok(await page.locator('body.playing').count(), 'the player is open');
+  await page.locator('#player [data-act=start]').click();
+  await page.locator('#player [data-act=pause]').click();
+  await page.locator('#player [data-act=exit]').click(); // the confirm is accepted
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.locator('body.playing').count(), 0, 'leaving the workout closes the player');
+});
+await test('footer: version, RV Labs link, install help', {}, async (page) => {
+  await hub(page);
+  assert.ok((await page.locator('.foot .ver').innerText()).includes(`v${VERSION}`), 'the footer shows the version');
+  assert.equal(await page.locator('.foot .ver a').getAttribute('href'), 'https://rvlabs.app/');
+  assert.ok(await page.locator('#installHelp').isHidden());
+  await page.locator('#installBtn').click(); // no install prompt in a test browser: the help shows instead
+  assert.ok(await page.locator('#installHelp').isVisible(), 'the install help shows when the browser cannot prompt');
+});
+
+// ---------- the service worker and offline ----------
+await test('service worker: installs, cache named after the version, works offline', { sw: true }, async (page, ctx) => {
+  await hub(page);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'the cache is named after the version');
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.locator('.card.routine').first().waitFor();
+  await page.goto(`${URL_}#/play/${ROUTINE}`);
+  await page.locator('#player [data-act=start]').waitFor();
+  await ctx.setOffline(false);
+});
+
+await browser.close();
+await server.close();
+console.log(`test-browser: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);
+if (failed) process.exit(1);
