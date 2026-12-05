@@ -313,6 +313,9 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 @keyframes pump { 50% { transform: scale(1.03); } }
 .mascot.wiggle { animation: wiggle .5s; }
 @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+/* The kit's secret moves (kit/secrets.js) win over the wiggle that the same tap starts. */
+.mascot.kit-spin { animation: kit-spin .8s cubic-bezier(.4, 0, .3, 1); }
+.mascot.kit-jump { animation: kit-jump .7s cubic-bezier(.3, .7, .4, 1); }
 
 @media (max-height: 700px) { /* compact text; 600 → 700 in 0.15.0 for the iPhone SE as an installed app */
   .p-stage .mascot { width: calc(17vh * var(--fit, 1)); }

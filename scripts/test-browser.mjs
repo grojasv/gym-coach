@@ -19,6 +19,7 @@ const VERSION = readFileSync(join(ROOT, 'app.js'), 'utf8').match(/const VERSION 
 const routines = JSON.parse(readFileSync(join(ROOT, 'data/routines.json'), 'utf8'));
 const exercises = JSON.parse(readFileSync(join(ROOT, 'data/exercises.json'), 'utf8'));
 const news = JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8'));
+const lines = JSON.parse(readFileSync(join(ROOT, 'data/lines.json'), 'utf8'));
 const ROUTINE = routines[0].id, EXERCISE = Object.keys(exercises)[0];
 let bumped = false; // the update test flips this to serve a newer sw.js
 const server = await serve({ rewrite: (file, body) => (bumped && file === '/sw.js' ? body.toString().replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-next'") : body) });
@@ -318,6 +319,55 @@ await test('backup: export, wipe, import: history, weights, marks, notes and the
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the language came back');
   assert.equal(await page.locator('.history li').count(), 5, 'the hub shows the history again');
   assert.ok(await page.locator('.card.pending').count(), 'and the workout in progress');
+});
+
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+await test('secrets: five quick taps make El Titán do something silly and say a secret line; every tap still strikes a pose; the Konami code starts the party', {}, async (page) => {
+  await hub(page);
+  await page.locator('.langs [data-lang=en]').click();
+  await page.waitForFunction(() => !document.body.classList.contains('fx-first')); // the hub's entrance (fx.js) is over
+  // Quick taps, as a thumb does them (a locator click waits for the wiggling mascot to stand still: too slow for 5 in 2 s).
+  const box = await page.locator('#heroMascot').boundingBox();
+  const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 4; i++) { await tap(); await page.waitForTimeout(120); }
+  assert.match(await page.locator('#heroMascot svg').getAttribute('class'), /titan-(work|cheer|rest)/, 'a tap still strikes a pose');
+  assert.ok(!lines.secret.en.includes(await page.locator('.hero .bubble').innerText()), 'four taps are not the secret');
+  await tap();
+  await page.waitForFunction((pool) => pool.includes(document.querySelector('.hero .bubble').textContent), lines.secret.en, { timeout: 2000 });
+  assert.ok(await page.evaluate(() => !!document.querySelector('#heroMascot.kit-spin, #heroMascot.kit-jump')), 'a silly move');
+  const anim = await page.locator('#heroMascot').evaluate((e) => `${e.className} → ${getComputedStyle(e).animationName}`);
+  assert.match(anim, /→ kit-(spin|jump)/, `the move wins over the wiggle (${anim})`);
+  for (const k of KONAMI) await page.keyboard.press(k);
+  await page.locator('.kit-party img').first().waitFor({ state: 'attached' });
+  assert.ok(await page.locator('.kit-party img').count() > 10, 'it rains Titáns');
+  assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party never takes a tap');
+  await page.locator('.card.routine').first().click(); // the app works under it
+  await page.locator('#player [data-act=start]').waitFor();
+});
+await test('secrets: a long press on the version starts the party; never while the player is open', {}, async (page) => {
+  await page.goto(`${URL_}#/play/${ROUTINE}`);
+  await page.locator('#player [data-act=start]').waitFor();
+  for (const k of KONAMI) await page.keyboard.press(k);
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.kit-party').count(), 0, 'no party on the start screen');
+  await page.locator('#player [data-act=start]').click();
+  await page.locator('#player [data-act=pause]').waitFor();
+  for (const k of KONAMI) await page.keyboard.press(k);
+  assert.equal(await page.evaluate(() => Kit.secrets.party()), false, 'nor in a workout');
+  await page.locator('#player [data-act=exit]').click();
+  await page.locator('.hero').waitFor();
+  await page.locator('.kit-ver-name').scrollIntoViewIfNeeded();
+  const v = await page.locator('.kit-ver-name').boundingBox();
+  await page.mouse.move(v.x + 5, v.y + 5); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up();
+  await page.locator('.kit-party').waitFor({ state: 'attached' });
+});
+await test('secrets: with reduced motion nothing moves, the line is still said, the party is a still row', { motion: 'reduce' }, async (page) => {
+  await hub(page);
+  for (let i = 0; i < 5; i++) await page.locator('#heroMascot').click();
+  await page.waitForFunction((pool) => pool.includes(document.querySelector('.hero .bubble').textContent), lines.secret.es, { timeout: 2000 });
+  assert.equal(await page.locator('#heroMascot.kit-spin, #heroMascot.kit-jump, .kit-confetti').count(), 0);
+  await page.evaluate(() => Kit.secrets.party());
+  await page.locator('.kit-party-calm').waitFor();
 });
 
 // ---------- updates and offline (a real service worker) ----------

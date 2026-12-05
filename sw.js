@@ -7,7 +7,7 @@
 // new release shows on the next open instead of up to 10 minutes later.
 const CACHE = 'gym-coach-0.17.0';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'player.js', 'mascot.js', 'detail.js', 'progress.js', 'fx.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
-  'kit/core.js', 'kit/i18n.js', 'kit/intro.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/kit.css',
+  'kit/core.js', 'kit/i18n.js', 'kit/intro.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'data/exercises.json', 'data/routines.json', 'data/groups.json', 'data/lines.json', 'data/news.json'];
 

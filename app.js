@@ -448,6 +448,22 @@
         d.session && typeof d.session === 'object' && t(TEXT.bkSession)];
     },
   });
+
+  // ---------- secrets (kit/secrets.js): five quick taps on El Titán, the Konami code or a long press on the version ----------
+  // The kit only listens: every tap still strikes a pose (fx.js). Never while the player is open (Kit.update.isBusy).
+  // The lines are the "secret" pool of data/lines.json, never the same one twice in a row.
+  let lastSecret = -1;
+  Kit.secrets.start({
+    mascot: '#heroMascot',
+    line: () => {
+      const pool = data?.lines?.secret?.[L.lang] || data?.lines?.secret?.es || [];
+      if (!pool.length) return '';
+      let i = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && i === lastSecret) i = (i + 1) % pool.length;
+      lastSecret = i;
+      return pool[i];
+    },
+  });
   let justUpdated = false; // true once after the running version changed (never on a first visit)
 
   const get = (f) => fetch(`data/${f}`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });

@@ -492,5 +492,22 @@
       "Put {x} away, we are done there.",
       "Time to clear {x} away, beast."
     ]
+  },
+  "secret": {
+    "es": [
+      "¡Eh, fiera! La máscara no se toca, que es sagrada.",
+      "¡Cosquillas no, que pierdo la concentración del ring!",
+      "Shhh, el secreto del Titán: técnica antes que ego."
+    ],
+    "ca": [
+      "Ei, fiera! La màscara no es toca, que és sagrada.",
+      "Pessigolles no, que perdo la concentració del ring!",
+      "Xxt, el secret del Titan: tècnica abans que ego."
+    ],
+    "en": [
+      "Hey, beast! Hands off the mask, it's sacred.",
+      "No tickling, I'll lose my ring focus!",
+      "Shhh, the Titan's secret: technique before ego."
+    ]
   }
 }

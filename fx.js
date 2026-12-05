@@ -37,7 +37,13 @@
     const m = e.target.closest('#heroMascot');
     if (!m || !window.Titan) return;
     const pose = SHOW[showN++ % SHOW.length];
-    m.innerHTML = titan(pose); m.className = `mascot pose-${pose} wiggle`;
+    // Drawn after the tap has finished its way up, so listeners above (kit/secrets.js counts taps on #heroMascot)
+    // still find the tapped element in the page.
+    setTimeout(() => {
+      if (!m.isConnected) return;
+      const kit = [...m.classList].filter((c) => c.startsWith('kit-')); // a secret move the same tap started stays on
+      m.innerHTML = titan(pose); m.className = ['mascot', `pose-${pose}`, 'wiggle', ...kit].join(' ');
+    });
     clearTimeout(showT);
     showT = setTimeout(() => { if (m.isConnected) { m.innerHTML = titan('idle'); m.className = 'mascot pose-idle'; } }, 1400);
   });
