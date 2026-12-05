@@ -1,8 +1,14 @@
-// Gym Coach: the hub (routines, exercise library, history) and the shell (languages, install, footer).
+// Gym Coach: the hub (routines, exercise library, history) and the shell, on the RV Labs kit (kit/, see docs/DEVELOPMENT.md):
+// the kit does the shared parts (languages, footer, install, What's new, updates, backup, costumes, secrets), this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
   const VERSION = '0.17.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
+  const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
+  const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
+  const NAME = 'Gym Coach';
   const LANGS = ['es', 'ca', 'en'];
+  Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE });
   const LOG_KEY = 'gym-coach.log';
   const FEEL_KEY = 'gym-coach.feel';
   const NOTE_KEY = 'gym-coach.notes'; // 📝 notes written mid-workout, to copy and paste to Claude
@@ -67,15 +73,18 @@
   };
   const EQUIP = Detail.EQUIP; // shared with the player's info overlay (detail.js)
 
+  // The app's own keys (history, marks, notes, the workout in progress) keep their raw strings, read and written by full key;
+  // the kit's keys (lang, newsSeen, version, backupAt) go through Kit.store under the same prefix, which reads both shapes.
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
-  const guess = (navigator.language || '').slice(0, 2);
+  const kstore = Kit.store(STORE);
   const returning = store.get('gym-coach.lang') != null; // saved on every open, so this player has been here before
-  let lang = LANGS.includes(store.get('gym-coach.lang')) ? store.get('gym-coach.lang') : LANGS.includes(guess) ? guess : 'es';
-  const t = (o) => (o && (o[lang] ?? o.es)) || '';
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Languages: the saved choice, else the phone's, else Spanish. The switch in the header, <html lang>, the kit's own strings.
+  const L = Kit.i18n({ langs: LANGS, store: kstore });
+  const t = (o) => L.t(o);
+  const esc = Kit.esc;
   const $ = (id) => document.getElementById(id);
   const view = $('view'), playerEl = $('player'), foot = $('foot');
 
@@ -220,7 +229,7 @@
     catch { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     b.textContent = `✓ ${t(TEXT.copied)}`;
   });
-  const dateFmt = (iso) => new Intl.DateTimeFormat({ es: 'es-ES', ca: 'ca-ES', en: 'en-GB' }[lang], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  const dateFmt = (iso) => new Intl.DateTimeFormat(Kit.locale(L.lang), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
   // ---------- views ----------
   const mascot = (pose) => (window.Titan ? window.Titan.svg(pose) : '<div class="mascot-fallback">🦾</div>');
@@ -276,7 +285,7 @@
     settleSession();
     cand = candidates();
     const log = readLog().slice(0, 5);
-    const helloPool = data.lines?.hello?.[lang];
+    const helloPool = data.lines?.hello?.[L.lang];
     // Right after an update El Titán says which version is running, once; otherwise a random hello.
     const hello = justUpdated ? t(TEXT.updated).replace('{v}', VERSION)
       : helloPool?.length ? helloPool[Math.floor(Math.random() * helloPool.length)] : t(TEXT.hello);
@@ -325,13 +334,13 @@
     if (!ex) { view.innerHTML = `<p class="empty">${esc(t(TEXT.notFound))}</p>`; return; }
     view.innerHTML = `
       <a class="back" href="#/">${esc(t(TEXT.back))}</a>
-      <article class="card detail">${Detail.html(ex, lang, { extraChips: candidates()[id] ? upTag() : '' })}
+      <article class="card detail">${Detail.html(ex, L.lang, { extraChips: candidates()[id] ? upTag() : '' })}
       </article>`;
   }
   // ---------- What's new (data/news.json, for players, newest first) and the changelog (CHANGELOG.md, technical) ----------
   const latestNews = () => (data.news || []).reduce((m, n) => Math.max(m, n.id), 0);
   const unseenNews = () => latestNews() > Number(store.get(NEWS_KEY) || 0);
-  const newsDate = (iso) => new Intl.DateTimeFormat({ es: 'es-ES', ca: 'ca-ES', en: 'en-GB' }[lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${iso}T12:00`));
+  const newsDate = (iso) => new Intl.DateTimeFormat(Kit.locale(L.lang), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${iso}T12:00`));
   function renderNews() {
     store.set(NEWS_KEY, String(latestNews()));
     renderFoot();
@@ -368,7 +377,7 @@
     document.body.classList.add('playing');
     playerEl.hidden = false;
     player = Player.open(playerEl, {
-      routine, exercises: data.exercises, lines: data.lines, getLang: () => lang, store, lastKg: lastKg(), lastResults: Progress.latest(readLog()),
+      routine, exercises: data.exercises, lines: data.lines, getLang: () => L.lang, store, lastKg: lastKg(), lastResults: Progress.latest(readLog()),
       onFinish: (r) => addLog({ at: new Date().toISOString(), routine: id, ...r }),
       onFeel: (ex, v, at) => setFeel(id, ex, v, at),
       onNote: addNote,
@@ -433,18 +442,9 @@
   }
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
 
-  function setLang(next) {
-    lang = next;
-    store.set('gym-coach.lang', next);
-    document.documentElement.lang = next;
-    document.querySelectorAll('.langs button').forEach((b) => b.classList.toggle('active', b.dataset.lang === next));
-    renderFoot();
-    if (player) player.rerender(); else route();
-  }
-  document.querySelector('.langs').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-lang]');
-    if (b) setLang(b.dataset.lang);
-  });
+  // The language switch (kit/i18n.js): it saves the choice, sets <html lang> and marks the button; the app draws again.
+  L.switcher(document.querySelector('.langs'));
+  L.onChange(() => { renderFoot(); if (player) player.rerender(); else route(); });
   window.addEventListener('hashchange', route);
 
   // ---------- updates ----------
@@ -479,7 +479,7 @@
       // A first visit counts every entry as seen: nothing is new to a new player. A player who was here before What's new
       // existed gets this release's entries as new.
       if (store.get(NEWS_KEY) == null) store.set(NEWS_KEY, String(returning ? news.filter((n) => n.version !== VERSION).reduce((m, n) => Math.max(m, n.id), 0) : latestNews()));
-      setLang(lang);
+      L.set(L.lang); // saves the language on every open (the "returning" test above) and draws the app
     })
     .catch(() => { view.innerHTML = `<p class="empty">⚠️ ${esc(t(TEXT.loadError))}</p>`; renderFoot(); });
 })();

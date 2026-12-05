@@ -169,7 +169,11 @@ await test('languages: ES from the phone, EN and CA by tap, remembered', {}, asy
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice is remembered');
   await page.locator('.langs [data-lang=ca]').click();
   assert.match(await page.locator('#view').innerText(), /Rutines/);
-  assert.equal(await page.evaluate((id) => localStorage.getItem(`${id}.lang`), ID), 'ca');
+  assert.equal(await page.evaluate((id) => JSON.parse(localStorage.getItem(`${id}.lang`)), ID), 'ca'); // kit/i18n.js saves it as JSON (a raw string from before reads too)
+  await page.evaluate((id) => localStorage.setItem(`${id}.lang`, 'en'), ID); // as saved by 0.17.0 and before: a plain string
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'a choice saved by an older version still counts');
 });
 
 // ---------- the main screens ----------
