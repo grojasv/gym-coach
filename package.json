@@ -1,0 +1,13 @@
+{
+  "name": "gym-coach",
+  "private": true,
+  "description": "Dev tooling only: the app itself has no build step and no dependencies.",
+  "scripts": {
+    "test": "node scripts/validate.mjs && node scripts/test.mjs && node scripts/test-browser.mjs",
+    "start": "node scripts/serve.mjs 8766",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2"
+  }
+}

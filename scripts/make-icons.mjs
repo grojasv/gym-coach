@@ -1,9 +1,9 @@
-// Builds the PWA icons from the mascot's head: node scripts/make-icons.mjs
-// Writes icons/icon.svg, icon-192.png, icon-512.png and apple-touch-icon.png (180, opaque),
+// Builds the PWA icons from the mascot's head: node scripts/make-icons.mjs [--svg-only] [--out <dir>]
+// Writes icons/icon.svg, favicon-32.png, icon-192.png, icon-512.png and apple-touch-icon.png (180, opaque),
 // plus docs/mascot.svg (El Titán full body, for the README).
-// PNGs are rasterized with resvg-py through uv (no npm dependencies). --svg-only skips them.
+// The PNGs are drawn by Google Chrome through playwright-core (`npm install` once): no other tools. --svg-only skips them;
+// --out <dir> writes the PNGs to another folder, to compare them with the committed ones before replacing them.
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,8 @@ const require = createRequire(import.meta.url);
 const Titan = require(join(root, 'mascot.js'));
 const outDir = join(root, 'icons');
 mkdirSync(outDir, { recursive: true });
+const outArg = process.argv.indexOf('--out');
+const pngDir = outArg > 0 ? process.argv[outArg + 1] : outDir;
 
 const NAVY = '#1b2340', RED = '#e63946', GOLD = '#ffc72c', INK = '#1a1a2e';
 
@@ -55,16 +57,14 @@ writeFileSync(join(root, 'docs', 'mascot.svg'), Titan.svg('cheer') + '\n');
 process.stdout.write('icon.svg\ndocs/mascot.svg\n');
 if (process.argv.includes('--svg-only')) process.exit(0);
 
-const py = `
-import sys, resvg_py
-svg_path, outdir = sys.argv[1], sys.argv[2]
-for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180)):
-    data = resvg_py.svg_to_bytes(svg_path=svg_path, width=size, height=size)
-    with open(outdir + "/" + name, "wb") as f:
-        f.write(bytes(data))
-    print(name, size, len(data))
-`;
-const out = execFileSync('uv', ['run', '-q', '--with', 'resvg-py', 'python', '-I', '-c', py, svgPath, outDir], {
-  encoding: 'utf8',
-});
-process.stdout.write(out);
+const { chromium } = await import('playwright-core');
+const browser = await chromium.launch({ channel: 'chrome' });
+mkdirSync(pngDir, { recursive: true });
+for (const [name, size] of [['favicon-32.png', 32], ['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180]]) {
+  const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+  await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
+  await page.screenshot({ path: join(pngDir, name) });
+  await page.close();
+  process.stdout.write(`${name} ${size}\n`);
+}
+await browser.close();
