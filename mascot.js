@@ -156,7 +156,7 @@
           detail('M 61 151 L 80 149', C.red, 4);
       case 'cheer':
         return wrappedFist(32, 42, 14) + wrappedFist(168, 42, -14) +
-          star(12, 19, 8) + star(188, 19, 8) + star(8, 63, 5) + star(192, 63, 5);
+          '<g class="mascot-deco">' + star(12, 19, 8) + star(188, 19, 8) + star(8, 63, 5) + star(192, 63, 5) + '</g>';
       case 'champ':
         // The raised belt is drawn in front of the face. A seasonal hat in this pose goes after it, tilted on his head
         // below the belt (app.json costume.poses.champ, into .titan-body), so it is never hidden behind it or set on top of it.

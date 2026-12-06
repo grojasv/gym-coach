@@ -11,7 +11,7 @@ The app is plain HTML, CSS and JavaScript, with no build step.
 - `fx.js`: the fun layer (intro, entrances, confetti). Decoration only. Whether the intro plays is decided by `kit/intro.js` in `index.html`'s `<head>`, before the first paint; `fx.js` plays it with `Kit.intro.play`.
 - `mascot.js`: El Titán (SVG).
 - `data/`: exercises, routines, hub sections, the mascot's lines and `news.json` (What's new, for players).
-- `scripts/make-icons.mjs`: generates the app icons and `docs/mascot.svg` from the mascot.
+- `scripts/make-icons.mjs`: a few lines round the kit's shared recipe (`kit/tools/icons.mjs`). The icon is El Titán's real head on one flat colour (`app.json` `colors.icon`), with a maskable set of its own; `docs/mascot.svg` is the whole mascot in the frame all the RV Labs apps share. Detached decoration in the drawing (the cheer pose's stars) carries the class `mascot-deco`, so the icon leaves it out.
 - `scripts/shots.mjs` (`npm run shots`): the README's `docs/phones.png` (intro, hub, a timed set; framed by `scripts/frame.mjs`, the skeleton's).
 - `speech/`: El Titán's recorded Spanish voice (`npm run speech`; [how it works](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/SPEECH.md)).
 - `kit/`: the RV Labs kit (below). Never edited here.
@@ -72,9 +72,8 @@ right (`style.css`, the end of the file), each half fitted on its own (`fit()` i
 
 ## Icons
 ```bash
-npm run icons                                # the SVGs, then the PNGs drawn by Google Chrome
-node scripts/make-icons.mjs --svg-only       # only icons/icon.svg and docs/mascot.svg
-node scripts/make-icons.mjs --out /tmp/x     # the PNGs to another folder, to compare before replacing
+npm run icons                                # icons/, docs/mascot.svg and the manifest's icon list, drawn by Google Chrome
+node scripts/make-icons.mjs --out /tmp/x     # the same to another folder, to compare before replacing
 ```
 
 ## Releases

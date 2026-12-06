@@ -41,7 +41,7 @@ Phone-first hub of workout routines, played as a timed script by El Titán (a ca
 ## Shell
 - PWA: `manifest.webmanifest` + `sw.js` (network-first). New files the app needs offline go in `SHELL`.
 - Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer, `## [x.y.z] — YYYY-MM-DD`) and `CACHE` in `sw.js` (`gym-coach-<version>`), all in the same commit as the change. `scripts/validate.mjs` checks that the three agree. `node kit/tools/release.mjs --patch|--minor --note "…"` does all three (then add the What's new line by hand). Keep the version only in those places: `.github/workflows/kit-update.yml` (the skeleton's, never edited here; `node scripts/sync.mjs --workflow ../gym-coach` in the skeleton) uses the same tool to install a newer kit by itself every day when `npm test` passes.
-- Icons and `docs/mascot.svg`: `npm run icons` (Google Chrome through playwright-core). Never edit them by hand; look at them after.
+- Icons and `docs/mascot.svg`: `npm run icons` (Google Chrome through playwright-core). Never edit them by hand; look at them after. The recipe is the kit's (`kit/tools/icons.mjs`): his real head on the flat colour `app.json` `colors.icon`; the name under the icon is `short` ("Gym").
 - Tooling is Node and Google Chrome only: no uv, no Python tools.
 - The smallest supported screen is 360×640 (640×360 sideways); below it is not supported or tested. Check 360×640 and 390×844, light and dark, after any UI change. Run with `npm start` (port 8766) or `python3 -m http.server 8766`.
 - Commits use the GitHub noreply email (repo-local git config), never a work address.

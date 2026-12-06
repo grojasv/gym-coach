@@ -8,6 +8,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkIcons } from '../kit/tools/icons.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -203,6 +204,7 @@ if (manifest.start_url !== './' || manifest.scope !== './') err('manifest', 'sta
 if (description && manifest.description !== description) err('manifest', 'description must match the meta description in index.html');
 for (const i of manifest.icons || []) if (!existsSync(join(ROOT, i.src))) err('manifest', `${i.src} does not exist`);
 if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest', 'no maskable icon');
+for (const m of checkIcons(ROOT)) err('icons', m);
 
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n✗ ${errors.length} problem(s)`); process.exit(1); }
 console.log(`✓ ${Object.keys(exercises).length} exercises, ${routines.length} routines, ${KEYS.length} line pools; version ${VERSION}, ${shell.length} shell files`);

@@ -2,6 +2,15 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.21.0] — 2026-12-06
+### Changed
+- **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).
+- The icon is drawn by the kit's shared recipe (`kit/tools/icons.mjs`): El Titán's real head, bigger, on one flat plum (`#503251`), with a thicker outline; no rays and no rings. A maskable set of its own in 192 and 512, fitted inside the safe circle. The four stars of his cheer pose carry the class `mascot-deco`, so the recipe can tell them from him.
+- `docs/mascot.svg` is in the frame all the RV Labs apps share (238 × 220, the same height, the feet on one line).
+- New: on the dark theme El Titán wears the kit's thin warm rim (`--kit-rim`, through the app's new `--halo` token) on the hub and in the player, so his navy suit no longer sinks into the page. Nothing on the light theme, and none on the red intro.
+- The name under the icon is now `Gym` (it was `Gym Coach`, too long for a launcher's line); an iPhone is told it too (`apple-mobile-web-app-title`).
+- Service worker cache `gym-coach-0.21.0`.
+
 ## [0.20.6] — 2026-12-06
 ### Fixed
 - **«Técnica de cirujano» twice in a row.** At the end of a workout El Titán says a finish line, then a motto; after «¡Brutal! Hoy has blindado el chasis con técnica de cirujano.» the motto could be «Técnica de cirujano sobre el ego.». He now never picks a motto that shares a word of six letters or more with the finish line in ES, CA or EN (decided on the same line in every language, as Catalan can be said with the Spanish clips), and says no motto when every one would repeat it. No new lines, nothing re-recorded. `Player.mottoChoices`; tested in `scripts/test.mjs` and in the browser's end-of-workout test.

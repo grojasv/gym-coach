@@ -1,6 +1,7 @@
 {
   "id": "gym-coach",
   "name": "Gym Coach",
+  "short": "Gym",
   "mascot": "El Titán",
   "pitch": "El Titán, a luchador coach, runs your workout with a timer, voice and posture cues.",
   "description": "El Titán, tu coach luchador: rutinas con cronómetro, voz y técnica.",
@@ -17,7 +18,8 @@
     "background": "#121830",
     "og": "#ffc72c",
     "ogInk": "#1b2340",
-    "icon": "#1b2340"
+    "icon": "#503251",
+    "ink": "#25172a"
   },
   "url": "https://grojasv.github.io/gym-coach/",
   "repo": "https://github.com/grojasv/gym-coach",
