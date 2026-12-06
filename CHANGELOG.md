@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.20.5] — 2026-12-06
+### Changed
+- **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `gym-coach-0.20.5`.
+
 ## [0.20.4] — 2026-12-06
 ### Fixed
 - **The hat in the champion pose sat on the belt.** Holding the belt over his head (the end screen and the share card), El Titán's seasonal hat was put on the top of his head, which the redrawn belt covers: it showed only above the belt, as if it sat on it. In that pose the hat now sits tilted on his head, in front of the belt and below it (`app.json` `costume.poses.champ`, into `.titan-body`); the belt stays in sight. Checked on the contact sheet for every hat in every pose, light and dark. The browser test draws every pose in every costume and checks that each hat sits on his head and shows at its middle (it fails on 0.20.3).
