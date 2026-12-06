@@ -249,11 +249,14 @@
     // A var may be a localized object ({ es, ca, en }: an exercise or station name): the shown line gets it in the UI language,
     // the spoken one in the voice's, so a Spanish line said for Catalan names the exercise in Spanish (and is recorded).
     const fill = (str, vars, l = L()) => str.replace(/\{(\w+)\}/g, (_, k) => { const v = vars?.[k]; return v && typeof v === 'object' ? v[l] ?? v.es : v ?? ''; });
-    function sayKey(key, vars) {
+    // only: the line indices allowed this time (the motto after the finish line, mottoChoices).
+    function sayKey(key, vars, only) {
       const pool = lines?.[key]?.[L()] || lines?.[key]?.es || [];
       if (!pool.length) return;
-      let i = Math.floor(Math.random() * pool.length);
-      if (pool.length > 1 && i === lastLine[key]) i = (i + 1) % pool.length;
+      const ok = only || pool.map((_, n) => n);
+      if (!ok.length) return;
+      let i = ok[Math.floor(Math.random() * ok.length)];
+      if (ok.length > 1 && i === lastLine[key]) i = ok[(ok.indexOf(i) + 1) % ok.length];
       lastLine[key] = i;
       const vpool = lines[key][speechLang(L())] || pool;
       say(fill(pool[i], vars), fill(vpool[i % vpool.length], vars, lines[key][speechLang(L())] ? speechLang(L()) : L()));
@@ -597,7 +600,9 @@
       spentEnd = spent();
       const lines = () => {
         if (closed) return;
-        sayKey('finish'); const f = spoken; finishLine = f; sayKey('motto'); spoken = `${f} ${spoken}`;
+        sayKey('finish'); const f = spoken; finishLine = f;
+        const ok = mottoChoices(opts.lines, lastLine.finish); // never a motto that repeats the finish line («técnica de cirujano» twice)
+        if (ok.length) { sayKey('motto', null, ok); spoken = `${f} ${spoken}`; }
         const b = root.querySelector('.bubble'); if (b) b.textContent = spoken;
       };
       // The win (kit/sound.js: a fanfare that ends on El Titán's jingle) when a set was done, then his lines: the sound waits
@@ -763,6 +768,20 @@
     return { close, closeOverlay, isActive: () => idx >= 0 && items[idx].kind !== 'done', rerender: () => (idx < 0 ? renderIntro() : renderItem()) };
   }
 
+  // The mottos El Titán may add after finish line number fi: none that shares a word of 6 letters or more with it (accents
+  // aside) in any language, so «…con técnica de cirujano» is never followed by «Técnica de cirujano sobre el ego». Decided
+  // on the same index in every language, since Catalan can be said with the Spanish clips (same index).
+  const words = (s) => new Set(String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter((w) => w.length >= 6));
+  function mottoChoices(lines, fi) {
+    const mottos = lines?.motto?.es || [];
+    return mottos.map((_, j) => j).filter((j) => !['es', 'ca', 'en'].some((l) => {
+      const f = lines.finish?.[l]?.[fi], m = lines.motto?.[l]?.[j];
+      if (!f || !m) return false;
+      const fw = words(f);
+      return [...words(m)].some((w) => fw.has(w));
+    }));
+  }
+
   const exitAsk = () => { const l = document.documentElement.lang; return TEXT.exitAsk[l] || TEXT.exitAsk.es; };
-  window.Player = { open, buildTimeline, REST, duration, fmtLen, exitAsk, SESSION_KEY, RESUME_MAX };
+  window.Player = { open, buildTimeline, mottoChoices, REST, duration, fmtLen, exitAsk, SESSION_KEY, RESUME_MAX };
 })();

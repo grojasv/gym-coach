@@ -24,7 +24,7 @@
   "prefix": "gym-coach",
   "birthday": "11-04",
   "shelf": {
-    "blurb": "El Titán, a cartoon luchador, coaches your workout with a timer, his voice and posture cues.",
+    "blurb": "El Titán, a cartoon luchador, coaches your workout out loud, with a timer and posture cues, and tells you when you are ready to level up.",
     "color": "#ffc72c"
   },
   "backup": {

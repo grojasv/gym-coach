@@ -179,5 +179,22 @@ test('backup: another app\'s file is refused', () => {
   assert.equal(Kit.backup.check({ nope: 1 }, { id: 'gym-coach' }).error, 'shape');
 });
 
+// ----- the end of a workout: the motto never repeats the finish line (0.20.6: «técnica de cirujano» twice in a row) -----
+test('end lines: after every finish line there is a motto that shares none of its words, in ES, CA and EN', () => {
+  const lines = JSON.parse(read('data/lines.json'));
+  const words = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter((w) => w.length >= 6);
+  lines.finish.es.forEach((f, fi) => {
+    const ok = Player.mottoChoices(lines, fi);
+    assert.ok(ok.length > 0, `finish line ${fi} «${f}» leaves El Titán a motto`);
+    for (const l of ['es', 'ca', 'en']) for (const j of ok) {
+      const fw = new Set(words(lines.finish[l][fi]));
+      assert.deepEqual(words(lines.motto[l][j]).filter((w) => fw.has(w)), [], `${l}: «${lines.finish[l][fi]}» then «${lines.motto[l][j]}»`);
+    }
+  });
+  const surgeon = lines.finish.es.findIndex((f) => /cirujano/.test(f));
+  assert.ok(surgeon >= 0 && Player.mottoChoices(lines, surgeon).every((j) => !/cirujano/i.test(lines.motto.es[j])), 'the surgeon finish line never gets the surgeon motto');
+  assert.deepEqual(Player.mottoChoices({ finish: { es: ['Técnica de cirujano.'] }, motto: { es: ['¡Técnica de cirujano!'] } }, 0), [], 'no motto at all when each one would repeat it');
+});
+
 if (failed) { console.error(`\n✗ ${failed} of ${count} tests failed`); process.exit(1); }
 console.log(`✓ ${count} tests`);

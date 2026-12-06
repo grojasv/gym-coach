@@ -250,6 +250,12 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .p-name i { font-style: normal; font-size: .8em; color: var(--muted); }
 .p-name:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .p-list .p-name { display: inline-block; padding: 3px 4px; }
+/* Their tap area, larger than the text and nothing visible moves: a title's name is tappable across the whole title and
+   at least 44 px tall; a start-screen list row across the whole row, rows edge to edge (no overlap, no gap: they sit
+   28 px apart, so a taller area would take the neighbour's taps). The weight field after a title stays on top of it. */
+.p-title:has(> .p-name), .p-list li, .p-main .weight { position: relative; }
+.p-name::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); translate: 0 -50%; }
+.p-list .p-name::after { top: 0; height: 100%; translate: none; }
 .p-info {
   position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); padding: inherit; text-align: left;

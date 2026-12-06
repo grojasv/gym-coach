@@ -2,6 +2,14 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.20.6] — 2026-12-06
+### Fixed
+- **«Técnica de cirujano» twice in a row.** At the end of a workout El Titán says a finish line, then a motto; after «¡Brutal! Hoy has blindado el chasis con técnica de cirujano.» the motto could be «Técnica de cirujano sobre el ego.». He now never picks a motto that shares a word of six letters or more with the finish line in ES, CA or EN (decided on the same line in every language, as Catalan can be said with the Spanish clips), and says no motto when every one would repeat it. No new lines, nothing re-recorded. `Player.mottoChoices`; tested in `scripts/test.mjs` and in the browser's end-of-workout test.
+- **The ⓘ exercise names are easier to tap.** A name in a step's title (the exercise, or «Siguiente: …») is now tappable across the whole title and at least 44 px tall (it was 21 px sideways); on the start screen each name is tappable across its whole row. The rows sit 28 px apart, so their areas meet edge to edge rather than reach 44 px, which would take the neighbour's taps. Nothing visible moves, and every other button, the weight field and El Titán keep their own taps. A new browser test walks the start screen and every step of R4 at 360 × 640, 640 × 360 and text at 130 %.
+### Changed
+- `app.json` `shelf.blurb` is the RV Labs site's blurb.
+- Service worker cache `gym-coach-0.20.6`.
+
 ## [0.20.5] — 2026-12-06
 ### Changed
 - **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

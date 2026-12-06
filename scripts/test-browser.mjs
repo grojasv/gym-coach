@@ -158,6 +158,59 @@ for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) 
   });
 }
 
+// ---------- the ⓘ exercise names (0.20.6): a tap area of about 44 px, and no tap area swallows a neighbour's ----------
+// A name in a title is tappable at least 44 px tall across the title; a start-screen list row across the whole row, rows
+// edge to edge. Every other button, field and El Titán still gets the taps at its own centre, on every step of R4.
+async function tapAreas(page, where) {
+  const bad = await page.evaluate(() => {
+    const out = [], H = innerHeight, W = innerWidth;
+    const at = (x, y) => document.elementFromPoint(x, y);
+    const owns = (e, x, y) => { const h = at(x, y); return !!h && (h === e || e.contains(h)); };
+    const seen = (r) => r.width && r.height && r.top >= 0 && r.bottom <= H && r.left >= 0 && r.right <= W;
+    const clipped = (e, r) => { for (let p = e.parentElement; p; p = p.parentElement) { const c = p.getBoundingClientRect(), o = getComputedStyle(p).overflowY; if (o !== 'visible' && (r.top < c.top || r.bottom > c.bottom)) return true; } return false; };
+    for (const e of document.querySelectorAll('#player .p-name')) {
+      const r = e.getBoundingClientRect();
+      if (!seen(r) || clipped(e, r)) continue;
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const name = `«${e.textContent.trim().slice(0, 24)}»`;
+      if (e.closest('.p-title')) {
+        let t = y, b = y; while (owns(e, x, t - 1) && t > 0) t--; while (owns(e, x, b + 1) && b < H) b++;
+        if (b - t + 1 < 43) out.push(`${name} in the title is ${Math.round(b - t + 1)} px tall to a tap`);
+      } else {
+        const li = e.closest('li').getBoundingClientRect();
+        for (const [px, py] of [[li.left + 2, li.top + 2], [li.right - 2, li.bottom - 2], [x, y]]) if (!owns(e, px, py)) out.push(`${name}: its row is not its own at ${Math.round(px)},${Math.round(py)}`);
+      }
+    }
+    for (const e of document.querySelectorAll('#player button:not(.p-name), #player input, #player .mascot')) {
+      const r = e.getBoundingClientRect();
+      if (!seen(r) || clipped(e, r) || getComputedStyle(e).visibility === 'hidden') continue;
+      if (!owns(e, r.left + r.width / 2, r.top + r.height / 2)) out.push(`${e.dataset.act || e.className || e.tagName} lost its own centre to ${at(r.left + r.width / 2, r.top + r.height / 2)?.className}`);
+    }
+    return out;
+  });
+  assert.deepEqual(bad, [], where);
+}
+for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+  await test('ⓘ names: a tap area of about 44 px in a title, the whole row in the list, and every neighbour keeps its taps', { width, height, motion: 'reduce', text }, async (page) => {
+    await hub(page);
+    await page.goto(`${URL_}#/play/codigo-titan`);
+    await page.locator('#player .p-list .p-name').first().waitFor();
+    await tapAreas(page, 'start screen');
+    await page.goto(`${URL_}#/play/ct-fuerza`);
+    await page.locator('#player [data-act=start]').click();
+    let titles = 0;
+    for (let i = 0; i < 80; i++) {
+      await page.waitForTimeout(60);
+      if (await page.locator('#player .kind-done').count()) break;
+      titles += await page.locator('#player .p-title .p-name').count();
+      await tapAreas(page, `step ${i}`);
+      const done = page.locator('#player [data-act=done]');
+      if (await done.count()) await done.click(); else await page.locator('#player [data-act=skip]').click();
+    }
+    assert.ok(titles > 5, `checked the names in the titles (${titles})`);
+  });
+}
+
 await test('text at 160 % on 390×844: screens fit', { width: 390, height: 844, text: 160 }, everyScreen);
 
 // ---------- the intro ----------
@@ -684,6 +737,9 @@ await test('sound: a finished workout ends on the win, after the line being said
   assert.ok(end.length >= 2, `his end lines are said (${JSON.stringify(said)})`);
   assert.ok(end[0].at >= plays[0].at + plays[0].ms, 'his lines wait for the win to end');
   assert.ok(lines.finish.es.includes(end[0].text) || lines.finish.es.some((l) => end[0].text.includes(l)), `the first is a finish line («${end[0].text}»)`);
+  assert.ok(lines.motto.es.includes(end[1].text), `then a motto («${end[1].text}»)`);
+  const words = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter((w) => w.length >= 6);
+  assert.deepEqual(words(end[1].text).filter((w) => words(end[0].text).includes(w)), [], 'the motto never repeats the finish line (0.20.6)');
 });
 await test('sound: muted, a finished workout plays no win and says nothing', {}, async (page) => {
   await page.addInitScript(audioProbe);
