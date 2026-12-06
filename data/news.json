@@ -1,5 +1,16 @@
 [
   {
+    "id": 13,
+    "version": "0.20.4",
+    "date": "2026-12-06",
+    "emoji": "🏆",
+    "text": {
+      "es": "¿Móvil tumbado, fiera? Ahora me ves a un lado y el ejercicio al otro, con Hecho a mano. Y con el cinturón en alto, el gorro sigue en mi cabeza.",
+      "ca": "Mòbil ajagut, fiera? Ara em veus a un costat i l'exercici a l'altre, amb Fet sempre a mà. I amb el cinturó enlaire, el barret continua al cap.",
+      "en": "Phone sideways, beast? Now I'm on one side and the exercise on the other, with Done in reach. And with the belt up, my hat stays on my head."
+    }
+  },
+  {
     "id": 12,
     "version": "0.20.3",
     "date": "2026-12-06",

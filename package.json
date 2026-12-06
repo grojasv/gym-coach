@@ -7,7 +7,8 @@
     "start": "node scripts/serve.mjs 8766",
     "icons": "node scripts/make-icons.mjs",
     "test:phone": "node scripts/test-phone.mjs",
-    "speech": "node kit/tools/speech.mjs"
+    "speech": "node kit/tools/speech.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.58.2",

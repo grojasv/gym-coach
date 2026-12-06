@@ -21,6 +21,11 @@
 - **Smart rests.** Four rest types, from a 10 s flow to a 90 s change of kit, picked from the set you just did.
 - **Tracks your progress.** Log your reps and mark how each exercise felt. Two "easy" marks in a row say it is time to level up.
 - **Picks up where you left off.** Pause, take notes, or close the app and continue the workout later.
+- **His own voice, and sounds only for the big moments.** El Titán's Spanish lines are recorded; in Catalan and English the phone's voice reads them. A tap on him on the hub plays his jingle, a finished workout ends on a win. One 🔊/🔇 silences his voice and sounds; the timing beeps always play.
+- **Share your win.** At the end of a workout, a card with El Titán as champion, the routine and your time, ready to send.
+- **Your data stays on your phone.** History, weights and notes are saved on the device; More › Your data makes a backup file and restores it.
+- **Upright or sideways.** From a 360 × 640 phone up; turned sideways, the workout shows El Titán on one side and the exercise and its buttons on the other.
+- **Seasonal costumes.** A Santa hat at Christmas, a rose for Sant Jordi, a witch hat at Halloween, and more.
 
 ## Run it locally
 
@@ -29,6 +34,8 @@ python3 -m http.server 8766
 ```
 
 Then open http://localhost:8766/.
+
+Built on the [RV Labs kit](https://github.com/grojasv/rvlabs-skeleton), which updates itself: a daily workflow installs a newer kit when the tests pass with it.
 
 ## More
 

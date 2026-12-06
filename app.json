@@ -66,9 +66,11 @@
     "poses": {
       "champ": {
         "head": {
-          "w": 76,
-          "y": -43,
-          "tilt": 0
+          "x": 120,
+          "y": 22,
+          "w": 60,
+          "tilt": 18,
+          "into": ".titan-body"
         }
       }
     },

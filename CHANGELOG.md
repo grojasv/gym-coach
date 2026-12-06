@@ -2,6 +2,17 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.20.4] — 2026-12-06
+### Fixed
+- **The hat in the champion pose sat on the belt.** Holding the belt over his head (the end screen and the share card), El Titán's seasonal hat was put on the top of his head, which the redrawn belt covers: it showed only above the belt, as if it sat on it. In that pose the hat now sits tilted on his head, in front of the belt and below it (`app.json` `costume.poses.champ`, into `.titan-body`); the belt stays in sight. Checked on the contact sheet for every hat in every pose, light and dark. The browser test draws every pose in every costume and checks that each hat sits on his head and shows at its middle (it fails on 0.20.3).
+- **The workout sideways.** At 640 × 360 a set counted in reps needed a scroll to reach **Hecho**, and the last lines of other steps were cut. Sideways (landscape, at most 500 px tall) the player now has two columns: El Titán, his line and the ⏮ ⏸ ⏭ buttons on the left, the exercise (phase, clock, name, target, weight, counter, Hecho) on the right, each half fitted to the screen on its own, so the main action is on the screen without scrolling at 640 × 360 and 844 × 390. The start and end screens use the same columns. Upright nothing changes. The timing beeps and the voice are untouched. A new browser test walks every step of R4 at 640 × 360, 844 × 390, 360 × 640 and 390 × 844.
+- **▶ Entrenar** broke over two lines on a routine card that shows its last date at 360 px; it stays on one line.
+- An exercise name's ⓘ no longer wraps onto a line of its own.
+- Bigger tap areas: ‹ Volver (44 px tall), the brand, and the small buttons (Instala la app, Copiar todo, Borrar, the level-up ✓) at least 40 px. The page has one h1 (the brand), so headings start at the top level.
+- Words: the Catalan subtitle of R6 says «Enlairament Titan», as El Titán is called everywhere else in Catalan; English says «padel», not «pádel».
+- Docs: the README says what the app does today (voice, sounds, share card, backup, sideways, costumes, kit updates) with new screenshots from `npm run shots` (new: `scripts/shots.mjs`, `scripts/frame.mjs` from the skeleton); docs/DEVELOPMENT.md lists the voice, sound and share modules, the kit updates, the release tool and the sideways layout.
+- Service worker cache `gym-coach-0.20.4`.
+
 ## [0.20.3] — 2026-12-06
 ### Fixed
 - **A mute on the hub.** Since 0.20.0 El Titán plays his jingle when tapped on the hub, but the only 🔊/🔇 was inside the workout player: who had muted there could not turn sound back on from the hub, and on the hub the jingle could not be muted. The top bar now has the 🔊/🔇 next to the languages. It is the same setting as the player's (`gym-coach.muted`, one stored value: a change in either place shows in the other, and it is remembered between visits): it silences El Titán's voice, the kit's sounds (his jingle, the win, the secrets) and their vibration, and muting stops a sound that is playing. The workout's timing beeps keep playing, muted or not, as before. Its tap is silent. Screen readers hear «Sonido y voz» / «So i veu» / «Sound and voice», pressed while the sound is on; the player's 🔊/🔇 now has the same name (it was «Voz»).

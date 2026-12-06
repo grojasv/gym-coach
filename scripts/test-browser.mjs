@@ -122,6 +122,42 @@ for (const [width, height] of SIZES) for (const dark of [false, true]) {
   await test('screens fit: hub (groups open), exercise, What\'s new, changelog, player start, player running', { width, height, dark }, everyScreen);
 }
 await test('text at 130 % on the smallest screen: screens fit', { width: 360, height: 640, text: 130 }, everyScreen);
+// ---------- the workout sideways (0.20.4): two columns, the main action on the screen ----------
+// Upright it is one column (El Titán, his line, the exercise); sideways (640×360, 844×390) El Titán, his line and the
+// transport buttons take the left column and the exercise the right, so every step of a set counted in reps (target,
+// weight, counter, Hecho) shows whole, with no scrolling. R4 has every kind of step: get ready with the weight, rest,
+// reps, a range with the weight, to failure.
+for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) {
+  await test('workout: every step\'s main action on the screen without scrolling; sideways in two columns', { width, height, motion: 'reduce' }, async (page) => {
+    const wide = width > height;
+    await hub(page);
+    await page.goto(`${URL_}#/play/ct-fuerza`);
+    await page.locator('#player [data-act=start]').click();
+    const kinds = new Set();
+    for (let i = 0; i < 80; i++) {
+      await page.waitForTimeout(60);
+      const st = await page.evaluate(() => {
+        const stage = document.querySelector('#player .p-stage'), box = (s) => document.querySelector(`#player ${s}`)?.getBoundingClientRect().toJSON();
+        const cut = [stage, ...stage.querySelectorAll('.p-side, .p-main')].filter((e) => getComputedStyle(e).display !== 'contents' && e.scrollHeight > e.clientHeight + 1).map((e) => e.className);
+        return { kind: stage.className, reps: !!stage.querySelector('.reps-target'), cut, mascot: box('.mascot'), done: box('[data-act=done]'), pause: box('[data-act=pause]'), main: box('.p-main') };
+      });
+      if (st.kind.includes('kind-done')) break;
+      kinds.add(st.reps ? 'reps' : st.kind.match(/kind-(\w+)/)[1]);
+      const where = `${st.kind} (step ${i})`;
+      if (wide || st.reps) assert.deepEqual(st.cut, [], `${where}: nothing to scroll to`);
+      await onScreen(page, '#player [data-act=pause]', where);
+      if (st.reps) await onScreen(page, '#player [data-act=done]', where);
+      if (wide) {
+        assert.ok(st.mascot?.width > 60, `${where}: El Titán is there sideways (${Math.round(st.mascot?.width)} px)`);
+        assert.ok(st.mascot.right <= st.main.left && st.pause.right <= st.main.left, `${where}: El Titán and the buttons on the left, the exercise on the right`);
+      } else assert.ok(!st.main?.width, `${where}: upright the stage is one column, as before`);
+      const done = page.locator('#player [data-act=done]');
+      if (await done.count()) await done.click(); else await page.locator('#player [data-act=skip]').click();
+    }
+    for (const k of ['prep', 'rest', 'reps']) assert.ok(kinds.has(k), `checked a ${k} step (${[...kinds].join(', ')})`);
+  });
+}
+
 await test('text at 160 % on 390×844: screens fit', { width: 390, height: 844, text: 160 }, everyScreen);
 
 // ---------- the intro ----------
@@ -297,7 +333,9 @@ await test('costume: ?season= dresses El Titán inside his face group, on the hu
 // Reduced motion keeps him still (the room has a margin for his breathing; the kit does not count CSS animations).
 async function hatOnStage(page, where) {
   const r = await page.evaluate(() => {
-    const m = document.querySelector('#player .p-stage .mascot'), stage = m && m.closest('.p-stage');
+    // Sideways the stage has no box (style.css): El Titán's half of it (.p-side) is the box that scrolls.
+    const m = document.querySelector('#player .p-stage .mascot'), side = m && m.closest('.p-side');
+    const stage = side && getComputedStyle(side).display !== 'contents' ? side : m && m.closest('.p-stage');
     if (!m || !m.getBoundingClientRect().width) return { hidden: true }; // compact steps leave him out (style.css)
     const s = stage.getBoundingClientRect(), hats = [...m.querySelectorAll('.kit-costume')].map((e) => e.getBoundingClientRect()).filter((h) => h.height);
     const controls = [...document.querySelectorAll('#player button, #player input, #player .progress')].filter((c) => !m.contains(c)).map((c) => [c.dataset.act || c.className, c.getBoundingClientRect()]);
@@ -334,6 +372,29 @@ for (const [width, height] of HAT_SIZES) {
     }
   });
 }
+// Every hat sits on El Titán's head and shows, in every pose (0.20.4: holding the belt over his head in the champion pose,
+// the end screen and the share card, the hat sat on top of the belt and behind it). Drawn big from app.json's costume.
+await test('costume: in every pose each hat is on his head and in sight, never hidden behind or sitting on the belt', {}, async (page) => {
+  await hub(page, `${URL_}?season=none`);
+  const bad = await page.evaluate(async (seasons) => {
+    const costume = (await (await fetch('app.json')).json()).costume, out = [];
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:40px;top:160px;width:300px;z-index:99;background:#fff';
+    document.body.append(box);
+    for (const pose of Titan.poses) for (const season of seasons) {
+      box.innerHTML = Titan.svg(pose);
+      const svg = box.querySelector('svg');
+      for (const p of Kit.season.place(season, costume, pose).parts) (svg.querySelector(p.into) || svg).insertAdjacentHTML('beforeend', p.svg);
+      const hat = svg.querySelector('.kit-costume').getBoundingClientRect(), face = svg.querySelector('.titan-face').getBoundingClientRect();
+      const x = hat.left + hat.width / 2, y = hat.top + hat.height * 0.6, hit = document.elementFromPoint(x, y);
+      if (!hit?.closest('.kit-costume')) out.push(`${season} ${pose}: the hat is hidden at its middle (by ${hit?.tagName})`);
+      if (hat.bottom < face.top + face.height * 0.08 || x < face.left || x > face.right) out.push(`${season} ${pose}: the hat is not on his head`);
+    }
+    box.remove();
+    return out;
+  }, SEASONS);
+  assert.deepEqual(bad, []);
+});
 // The intro: El Titán drops into the ring wearing the hat; the hat stays on the screen.
 for (const [width, height] of HAT_SIZES) {
   await test('costume: the hat stays on the screen in the intro', { width, height }, async (page) => {

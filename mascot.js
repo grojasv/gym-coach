@@ -158,7 +158,8 @@
         return wrappedFist(32, 42, 14) + wrappedFist(168, 42, -14) +
           star(12, 19, 8) + star(188, 19, 8) + star(8, 63, 5) + star(192, 63, 5);
       case 'champ':
-        // Draw the raised belt in front of the face group so seasonal hats pass behind it.
+        // The raised belt is drawn in front of the face. A seasonal hat in this pose goes after it, tilted on his head
+        // below the belt (app.json costume.poses.champ, into .titan-body), so it is never hidden behind it or set on top of it.
         return belt(100, -4, 1.15, 'M -62 12 Q 0 -12 62 12 L 62 27 Q 0 3 -62 27 Z') +
           wrappedFist(28, 19, 12) + wrappedFist(172, 19, -12) +
           star(11, -9, 7) + star(189, -9, 7) + star(55, -16, 5) + star(145, -16, 5);
