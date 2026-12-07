@@ -924,6 +924,101 @@ await test('updates: on the hub a new version reloads at once', { sw: true }, as
   bumped = false;
 });
 
+// ---------- the language switch (kit 1.5): the kit builds it, CA · ES · EN; gym-coach keeps its separate square buttons ----------
+const LANG_HITS = () => [...document.querySelectorAll('.langs [data-lang]')].map((b) => {
+  const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after'), bw = getComputedStyle(b);
+  const px = (v) => parseFloat(v) || 0;
+  const pad = { l: r.left + px(bw.borderLeftWidth), t: r.top + px(bw.borderTopWidth), r: r.right - px(bw.borderRightWidth), b: r.bottom - px(bw.borderBottomWidth) };
+  const hit = a.position === 'absolute' ? { l: pad.l + px(a.left), t: pad.t + px(a.top), r: pad.r - px(a.right), b: pad.b - px(a.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+  const x = { l: Math.min(hit.l, r.left), t: Math.min(hit.t, r.top), r: Math.max(hit.r, r.right), b: Math.max(hit.b, r.bottom) };
+  const n = (v) => Math.round(v * 100) / 100;
+  return { lang: b.dataset.lang, w: n(x.r - x.l), h: n(x.b - x.t), ...x };
+});
+for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, true]]) {
+  await test('language switch (kit 1.5): CA · ES · EN, separate gold-marked buttons, 44 × 44 to tap with no overlap, the top bar fits', { width, height, text, dark }, async (page) => {
+    await hub(page);
+    for (const lang of ['es', 'en']) {
+      if (lang !== 'es') await page.locator(`.langs [data-lang=${lang}]`).click();
+      const s = await page.evaluate(() => {
+        const g = document.querySelector('.langs'), bs = [...g.querySelectorAll('button')];
+        return { order: bs.map((b) => b.dataset.lang), pressed: bs.map((b) => b.getAttribute('aria-pressed')), labels: bs.map((b) => b.getAttribute('aria-label')),
+          group: [g.getAttribute('role'), g.classList.contains('kit-langs-joined')], radius: getComputedStyle(bs[0]).borderTopLeftRadius,
+          on: getComputedStyle(g.querySelector('[aria-pressed="true"]')).backgroundColor, gold: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() };
+      });
+      const where = `${lang} at ${width}px`;
+      assert.deepEqual(s.order, ['ca', 'es', 'en'], where);
+      assert.deepEqual(s.labels, ['Català', 'Español', 'English'], where);
+      assert.deepEqual(s.pressed, ['ca', 'es', 'en'].map((l) => String(l === lang)), where);
+      assert.deepEqual(s.group, ['group', false], `${where}: a group of separate buttons`);
+      assert.equal(s.radius, '10px', `${where}: square-ish buttons, as before`);
+      assert.equal(s.on, 'rgb(255, 199, 44)', `${where}: the current language is gold`);
+      const hits = await page.evaluate(LANG_HITS);
+      for (const h of hits) assert.ok(h.w >= 43.99 && h.h >= 43.99, `${where}: ${h.lang} takes a tap of ${h.w}×${h.h}`);
+      for (let i = 1; i < hits.length; i++) assert.ok(hits[i].l >= hits[i - 1].r - 0.5, `${where}: the taps of ${hits[i - 1].lang} and ${hits[i].lang} overlap`);
+      const bar = await page.evaluate(() => {
+        const W = innerWidth, els = ['.brand', '#muteBtn', '.langs'].map((q) => document.querySelector(q).getBoundingClientRect());
+        const cross = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        return { out: els.some((r) => r.left < -0.5 || r.right > W + 0.5), overlap: cross(els[1], els[2]) || cross(els[0], els[1]), page: document.documentElement.scrollWidth - W };
+      });
+      assert.deepEqual(bar, { out: false, overlap: false, page: 0 }, `${where}: the top bar fits`);
+    }
+  });
+}
+// The first open (kit 1.5): the phone's languages in order; the first that is CA, ES or EN wins; none: English.
+for (const [phone, want, word] of [[['fr-FR'], 'en', /Routines/], [['fr', 'es-MX'], 'es', /Rutinas/], [['de-DE', 'ca-ES', 'es-ES'], 'ca', /Rutines/], [['en-GB', 'ca'], 'en', /Routines/]]) {
+  await test(`languages (kit 1.5): a first open on a phone set to ${phone.join(', ')} shows ${want.toUpperCase()}`, { width: 360, height: 640 }, async (page) => {
+    await page.addInitScript((l) => { Object.defineProperty(Navigator.prototype, 'languages', { get: () => l }); Object.defineProperty(Navigator.prototype, 'language', { get: () => l[0] }); }, phone);
+    await hub(page);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), want);
+    assert.match(await page.locator('#view').innerText(), word);
+    assert.equal(await page.locator(`.langs [data-lang=${want}]`).getAttribute('aria-pressed'), 'true');
+  });
+}
+
+// ---------- the speech bubble (kit 1.5): the kit's .kit-bubble, its tail on El Titán's mouth, one line or three, bare or in a hat ----------
+const ONE = '¡Vamos!', THREE = '¡Bienvenido al ring, titán! Hoy toca construir ese chasis, serie a serie, sin prisa y sin pausa.';
+for (const [width, height, season, dark] of [[360, 640, 'none', false], [390, 844, 'none', true], [360, 640, 'christmas', true], [390, 844, 'christmas', false]]) {
+  await test(`bubble (kit 1.5): the hub's tail points at El Titán's mouth (${season})`, { width, height, dark, motion: 'reduce' }, async (page) => {
+    await hub(page, `${URL_}?season=${season}`);
+    assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.hero .bubble'); return [b.tagName, b.classList.contains('kit-bubble'), b.dataset.tail]; }), ['P', true, 'left']);
+    const seen = [];
+    for (const text of [ONE, THREE]) {
+      await page.evaluate((t) => { document.querySelector('.hero .bubble').textContent = t; }, text);
+      const m = await page.evaluate(() => {
+        const b = document.querySelector('.hero .bubble'), r = b.getBoundingClientRect(), s = getComputedStyle(b, '::before'), a = getComputedStyle(b, '::after');
+        const mo = document.querySelector('#heroMascot .titan-mouth').getBoundingClientRect(), sv = document.querySelector('#heroMascot svg').getBoundingClientRect();
+        const range = document.createRange(); range.selectNodeContents(b);
+        return { tail: r.top + parseFloat(s.top) + parseFloat(getComputedStyle(b).borderTopWidth), x: parseFloat(s.left) + parseFloat(getComputedStyle(b).borderLeftWidth),
+          drawn: [s.content, a.content, s.clipPath.startsWith('polygon')], mouth: mo.top + mo.height / 2, gap: r.left - sv.right,
+          lines: new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size, scroll: document.documentElement.scrollWidth - innerWidth };
+      });
+      const where = `«${text.slice(0, 10)}» at ${width}px`;
+      assert.deepEqual(m.drawn, ['""', '""', true], `${where}: the tail is the kit's two triangles`);
+      assert.ok(Math.abs(m.x) < 0.75, `${where}: the tail sits on the bubble's left edge (${m.x})`);
+      assert.ok(Math.abs(m.tail - m.mouth) <= 6, `${where}: the tail is at ${m.tail.toFixed(1)}, his mouth at ${m.mouth.toFixed(1)}`);
+      assert.ok(m.gap >= 12, `${where}: room for the tail beside him (${m.gap.toFixed(1)}px)`);
+      assert.equal(m.scroll, 0, `${where}: nothing sideways`);
+      seen.push(m);
+    }
+    assert.equal(seen[0].lines, 1); assert.ok(seen[1].lines >= 3, `the long line takes three lines or more (${seen[1].lines})`);
+    assert.ok(Math.abs(seen[0].tail - seen[1].tail) < 0.5, `the tail stays put from one line to three (${seen[0].tail} → ${seen[1].tail})`);
+  });
+}
+await test('bubble (kit 1.5): a new line pops; the player\'s bubbles have no tail', { width: 360, height: 640 }, async (page) => {
+  await hub(page);
+  await page.waitForFunction(() => !document.body.classList.contains('fx-first'));
+  await page.evaluate(() => Kit.ctx.say('¡Vamos!')); // what the backup messages and the secret lines go through
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hero .bubble')).animationName), 'kit-bubble-pop', 'a new line pops');
+  await page.goto(`${URL_}#/play/${ROUTINE}`);
+  await page.locator('#player [data-act=start]').waitFor();
+  const intro = await page.evaluate(() => { const b = document.querySelector('#player .bubble'); return [b.classList.contains('kit-bubble'), b.dataset.tail, getComputedStyle(b, '::before').content]; });
+  assert.deepEqual(intro, [true, 'none', 'none'], 'the start screen\'s bubble: the kit\'s, no tail');
+  await page.locator('#player [data-act=start]').click();
+  await page.locator('#player [data-act=pause]').waitFor();
+  const run = await page.evaluate(() => { const b = document.querySelector('#player .bubble'); return b && [b.classList.contains('kit-bubble'), b.dataset.tail, getComputedStyle(b, '::before').content]; });
+  if (run) assert.deepEqual(run, [true, 'none', 'none'], 'a running step\'s bubble: the kit\'s, no tail');
+});
+
 await browser.close();
 await server.close();
 console.log(`test-browser: ${passed} passed${failed ? `, ${failed} FAILED` : ''}`);

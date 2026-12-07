@@ -9,6 +9,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkIcons } from '../kit/tools/icons.mjs';
+import { langProblems } from '../kit/tools/langs.mjs';
+import { bubbleProblems } from '../kit/tools/bubble.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -196,6 +198,12 @@ tag(/<meta name="twitter:card" content="(summary_large_image)">/, 'twitter:card 
 const png = (f) => { const b = readFileSync(join(ROOT, f)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
 if (!existsSync(join(ROOT, 'icons/og.png'))) err('icons/og.png', 'missing');
 else if (png('icons/og.png') !== '1200x630') err('icons/og.png', `is ${png('icons/og.png')}, not 1200x630`);
+
+// ---------- the language switch and the bubble (kit 1.5): the kit's, the app sets only tokens ----------
+const ownOf = (ext) => readdirSync(ROOT).filter((x) => x.endsWith(ext) && x !== 'sw.js').map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
+for (const m of langProblems({ html, js: ownOf('.js'), css: ownOf('.css') })) err('language switch', m);
+for (const m of bubbleProblems({ html, js: ownOf('.js'), css: ownOf('.css') })) err('speech bubble', m);
+if (!/class="[^"]*\bkit-bubble\b[^"]*" data-tail="left"/.test(app)) err('app.js', 'the hub\'s bubble must be the kit\'s: <p class="bubble kit-bubble" data-tail="left">');
 
 // ---------- manifest ----------
 const manifest = JSON.parse(file('manifest.webmanifest'));

@@ -51,20 +51,24 @@ main, .foot, .top { max-width: 560px; margin-inline: auto; }
 }
 .brand { font: 20px/1 var(--display); letter-spacing: .5px; }
 .brand b { color: var(--red); font-weight: 400; }
-.langs { display: flex; gap: 6px; }
+/* The language switch is the kit's (.kit-langs, L.switcher): separate square buttons, the current one gold. Only its look is set here. */
+.langs { flex: none; --kit-langs-gap: 6px; --kit-langs-radius: 10px; --kit-langs-edge-width: 2.5px; --kit-langs-shadow: 2px 2px 0 var(--edge);
+  --kit-langs-on-bg: var(--gold); --kit-langs-on-ink: var(--navy); --kit-langs-font: var(--body); --kit-langs-weight: 600; --kit-langs-size: 15px; }
 /* The one mute (the player's 🔊/🔇 too), next to the languages: the brand takes the room that is left. */
 /* The brand is the page's one h1 (the sections are h2); a taller tap area than its text, the bar keeps its height. */
 .top .brand-h { margin: 0 auto 0 0; font: inherit; }
 .top .brand { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .top .mute-btn { flex: none; width: 44px; height: 40px; border-radius: 10px; }
-.langs button {
-  min-width: 44px; height: 40px; border: 2.5px solid var(--edge); border-radius: 10px; background: var(--card);
-  font: 600 15px/1 var(--body); box-shadow: 2px 2px 0 var(--edge);
-}
-.langs button.active { background: var(--gold); color: var(--navy); }
 
 /* hub */
-.hero { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin: 8px 0 4px; }
+/* The bubble is the kit's (.kit-bubble, data-tail="left"), its tail on El Titán's mouth. The hero is a grid whose middle row runs from his
+   mouth (--mouth above his feet) to his feet: the bubble starts there, raised by --kit-tail-at, so the tail points at the mouth whatever
+   the line's length (a long line grows the bubble down), and a hat's room (a margin on top of him) never moves it off. */
+.hero { --titan: 120px; --mouth: calc(var(--titan) * 0.655);
+  display: grid; grid-template-columns: var(--titan) minmax(0, 1fr); grid-template-rows: auto var(--mouth) auto; align-items: start;
+  column-gap: 14px; margin: 8px 0 4px; }
+.hero .mascot { grid-row: 1 / 3; align-self: end; }
+.hero .bubble { grid-row: 2 / 4; margin-top: calc(-1 * var(--kit-tail-at)); --kit-tail-at: 30px; }
 .mascot svg { display: block; width: 100%; height: auto; }
 /* The rim goes on the drawing, not on .mascot: the sunburst behind him and the player's countdown badge are inside .mascot and must not get one.
    The hub and the player stage are on the page background; the intro (red) has none. */
@@ -73,14 +77,9 @@ main, .foot, .top { max-width: 560px; margin-inline: auto; }
 /* Room for today's costume (kit/season.js measures how far a hat rises above El Titán; 0 when he is bare), so it never
    goes under the sticky header. A margin, so the sunburst behind him stays centred on him. */
 .hero .mascot { cursor: pointer; margin-top: var(--kit-hat-room-px, 0px); }
-.bubble {
-  position: relative; background: var(--card); border: 3px solid var(--edge); border-radius: 18px; padding: 12px 14px;
-  font-weight: 600; box-shadow: var(--pop); min-height: 3em;
-}
-.hero .bubble::before {
-  content: ""; position: absolute; left: -14px; top: 50%; translate: 0 -50%; border: 8px solid transparent;
-  border-right: 12px solid var(--edge);
-}
+/* Every bubble is the kit's (.kit-bubble): the hub's has a tail (data-tail="left"), the player's none. This is only its look. */
+.bubble { --kit-bubble-edge-width: 3px; --kit-bubble-radius: 18px; --kit-bubble-shadow: drop-shadow(4px 4px 0 var(--edge)); /* = --pop */
+  --kit-bubble-pad-y: 12px; --kit-bubble-pad-x: 14px; font-weight: 600; }
 .sec { font: 18px/1 var(--display); margin: 22px 0 10px; letter-spacing: .5px; }
 .sec::after { content: ""; display: block; width: 56px; height: 5px; margin-top: 6px; background: var(--red); border-radius: 3px; }
 .list { display: grid; gap: 12px; }
@@ -351,7 +350,7 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
   .reps-target b { font-size: 48px; }
   .btn.big { min-height: 50px; }
   .p-stage { gap: calc(6px * var(--fit, 1)); }
-  .p-stage .bubble { font-size: 15px; padding: 8px 10px; min-height: 0; }
+  .p-stage .bubble { font-size: 15px; --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 10px; }
   .p-phase { font-size: 20px; }
   .reps-target small { font-size: 13px; }
   .reps-target b { font-size: calc(44px * var(--fit, 1)); }
@@ -465,7 +464,7 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 
 /* ----- fx: hub entrance, once per app open (body.fx-first is set by fx.js for 1.5 s) ----- */
 body.fx-first .hero .mascot { animation: fx-pop .45s backwards; }
-body.fx-first .hero .bubble { transform-origin: left center; animation: fx-pop .35s .28s backwards; }
+body.fx-first .hero .bubble { animation: fx-pop .35s .28s backwards; } /* from the tail: the kit's transform-origin */
 body.fx-first .sec { animation: fx-up .3s .2s backwards; }
 body.fx-first .list.pinned .card { animation: fx-up .36s .3s backwards; }
 body.fx-first .list.pinned .card:nth-child(2) { animation-delay: .38s; }
@@ -496,8 +495,8 @@ body.fx-first .list.pinned .card:nth-child(n + 4) { animation-delay: .54s; }
 .sec:not(:has(+ .notes), :has(+ .levelup))::before { content: "★ "; color: var(--gold); -webkit-text-stroke: 1.5px var(--edge); paint-order: stroke fill; }
 
 /* ----- fx: press feedback on everything tappable (cards and .btn already sink into their shadow) ----- */
-.langs button, .icon-btn, .group summary, .f-btns button, .note-tags button, .btn { transition: transform .08s, box-shadow .08s, filter .08s; }
-.langs button:active, .icon-btn:active, .f-btns button:active, .note-tags button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--edge); }
+.icon-btn, .group summary, .f-btns button, .note-tags button, .btn { transition: transform .08s, box-shadow .08s, filter .08s; }
+.icon-btn:active, .f-btns button:active, .note-tags button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--edge); }
 .group summary:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--edge); }
 a.card:active .btn.go, .btn.go:active { filter: brightness(1.12); }
 .back:active { transform: translateX(-3px); }
@@ -564,7 +563,7 @@ a.card:active .btn.go, .btn.go:active { filter: brightness(1.12); }
   .p-controls { grid-column: 1; grid-row: 4; padding-top: 6px; }
   .p-controls .btn.big { font-size: 20px; }
   #player .p-side .mascot { display: block; width: calc(min(30vh, 150px) * var(--fit, 1)); margin-top: 0; }
-  #player .p-side .bubble { font-size: 15px; padding: 8px 10px; min-height: 0; }
+  #player .p-side .bubble { font-size: 15px; --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 10px; }
   #player .p-stage.kind-done .mascot { width: min(25vh, 120px); } /* holding the belt he is 1.25 × as tall as wide */
   #player .p-stage.kind-done .p-title { font-size: 30px; }
   .p-main .done-row, .p-main .feel { max-width: 460px; }

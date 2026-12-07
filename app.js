@@ -3,7 +3,7 @@
 // this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.21.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.21.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
@@ -113,7 +113,7 @@
   // El Titán says a line: in the hub's bubble when it is on screen, else in the kit's toast (backup messages, secret lines).
   function say(text) {
     const b = !player && view.querySelector('.hero .bubble');
-    if (b) b.textContent = text; else Kit.toast(text);
+    if (b) { b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } else Kit.toast(text); // the kit's pop: a new line grows out of the tail
   }
   Kit.config({ say });
 
@@ -316,7 +316,7 @@
     view.innerHTML = `
       <section class="hero">
         <div class="mascot pose-idle" id="heroMascot">${mascot('idle')}</div>
-        <div class="bubble">${esc(hello)}</div>
+        <p class="bubble kit-bubble" data-tail="left" id="bubble">${esc(hello)}</p>
       </section>
       ${fresh ? `<a class="card news-card" href="#/news"><span class="pill">${esc(Kit.t('newsFresh'))}</span>
         <span><span aria-hidden="true">${esc(fresh.emoji)}</span> ${esc(t(fresh.text))}</span></a>` : ''}

@@ -2,6 +2,15 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.21.1] — 2026-12-07
+### Changed
+- **Kit 1.5.1** (from 1.4.0): the language switch and the speech bubble are now the kit's.
+- Fixed: the hub's bubble tail looked like a stray arrow beside the bubble (a separate triangle over the outline, centred on a bubble that grew both ways). The bubble is now the kit's (`kit-bubble`, `data-tail="left"`): the tail is joined to the outline and its middle sits on El Titán's mouth, for one line or three, bare or in a seasonal hat. The hero is a grid whose middle row runs from his mouth to his feet, so the bubble's top is fixed there instead of centred on him. A new line pops out of the tail. The player's bubbles are the kit's too, with no tail.
+- The language switch is built by the kit (`L.switcher`), always CA · ES · EN with 44 × 44 taps; `--kit-langs-*` tokens keep its separate square buttons with the gold current language.
+- The first open follows the phone: the first of Catalan, Spanish or English in its language list, else English.
+- `scripts/validate.mjs` runs the kit's `langProblems` and `bubbleProblems`; new browser tests for the switch, the first-open language and the tail on the mouth.
+- Service worker cache `gym-coach-0.21.1`.
+
 ## [0.21.0] — 2026-12-06
 ### Changed
 - **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).

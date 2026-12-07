@@ -365,7 +365,7 @@
           <span class="p-label">${esc(t(routine.name))}</span><span></span></div>
         <div class="p-stage intro">
           <div class="p-side"><div class="mascot pose-idle">${mascot('idle')}</div>
-          <div class="bubble">${esc(t(routine.summary))}</div></div>
+          <div class="bubble kit-bubble" data-tail="none">${esc(t(routine.summary))}</div></div>
           <div class="p-main"><h2 class="p-title">${num('R', routine.n)}${esc(t(routine.name))}</h2>
           ${routine.subtitle ? `<p class="p-meta sub">${esc(t(routine.subtitle))}</p>` : ''}
           <p class="p-meta">${esc(t(TEXT.total))}: <b>${fmtLen(total)}</b> · ${esc(t(TEXT.steps))}: <b>${sets}</b></p>
@@ -430,7 +430,7 @@
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${sets}" aria-valuenow="${workIdx}"><i style="width:${(idx / (items.length - 1)) * 100}%"></i></div>
         <div class="p-stage kind-${it.kind}${it.kind === 'done' && doneSet.size ? ' scroll' : ''}">
           <div class="p-side"><div class="mascot pose-${pose(it)}">${mascot(pose(it))}</div>
-          <div class="bubble">${esc(spoken)}</div></div>
+          <div class="bubble kit-bubble" data-tail="none">${esc(spoken)}</div></div>
           <div class="p-main">${center}</div>
         </div>
         <div class="p-controls">${it.kind === 'done'

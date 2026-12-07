@@ -1,5 +1,16 @@
 [
   {
+    "id": 14,
+    "version": "0.21.1",
+    "date": "2026-12-07",
+    "emoji": "💬",
+    "text": {
+      "es": "Ahora mi bocadillo sale de mi boca, con una línea o con tres. Y la app abre en el idioma de tu móvil: catalán, castellano o inglés.",
+      "ca": "Ara la meva bafarada surt de la meva boca, amb una línia o amb tres. I l'app s'obre en l'idioma del teu mòbil: català, castellà o anglès.",
+      "en": "Now my speech bubble comes out of my mouth, with one line or three. And the app opens in your phone's language: Catalan, Spanish or English."
+    }
+  },
+  {
     "id": 13,
     "version": "0.20.4",
     "date": "2026-12-06",
