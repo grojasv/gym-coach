@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.22.1] — 2026-12-07
+### Changed
+- **Kit 1.6.1** (from 1.6.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `gym-coach-0.22.1`.
+
 ## [0.22.0] — 2026-12-07
 ### Changed
 - **El Titán has a new voice, with more energy.** Every Spanish clip (583) is recorded again with Kokoro `em_santa`, a big, deep Latin American voice, open source and run on the computer (kit 1.6.0, `kokoro` in `speech/config.json`). A sentence ending in ! is said faster and higher, the others steadier and lower (`delivery`). Two words get a spelling for the voice only (`respell`): WaterRower and a sentence-opening "Lo".
