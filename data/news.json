@@ -1,5 +1,16 @@
 [
   {
+    "id": 15,
+    "version": "0.21.2",
+    "date": "2026-12-07",
+    "emoji": "🏠",
+    "text": {
+      "es": "Tengo casa nueva, fiera: gym.rvlabs.app. Instálame otra vez desde ahí.",
+      "ca": "Tinc casa nova, fiera: gym.rvlabs.app. Instal·la’m un altre cop des d’allà.",
+      "en": "I have a new home, beast: gym.rvlabs.app. Install me again from there."
+    }
+  },
+  {
     "id": 14,
     "version": "0.21.1",
     "date": "2026-12-07",

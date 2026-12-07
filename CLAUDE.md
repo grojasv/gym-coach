@@ -1,6 +1,6 @@
 # Gym Coach: project rules
 
-Phone-first hub of workout routines, played as a timed script by El Titán (a cartoon luchador in a yellow mask, voice and on-screen cues). Plain HTML/CSS/JS, no build step, GitHub Pages under `/gym-coach/` (relative paths only). The plan, decisions and data schemas are in `SPEC.md`. Structure borrowed from `grojasv/menu-mellis`.
+Phone-first hub of workout routines, played as a timed script by El Titán (a cartoon luchador in a yellow mask, voice and on-screen cues). Plain HTML/CSS/JS, no build step, GitHub Pages at the root of its own subdomain, https://gym.rvlabs.app/ (relative paths only). The plan, decisions and data schemas are in `SPEC.md`. Structure borrowed from `grojasv/menu-mellis`.
 
 ## Files
 - `index.html`, `style.css`: the shell and the Lucha Libre poster look (tokens on `:root`, light and dark).

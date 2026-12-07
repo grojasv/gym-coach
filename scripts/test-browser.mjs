@@ -791,7 +791,7 @@ await test('share: the end screen offers the card of the workout: El Titán, the
   assert.ok(r.png && r.colours >= 6, `a PNG, not blank (${r.colours} colours)`);
   assert.ok(r.mascot > 0.15, `El Titán is drawn (${Math.round(r.mascot * 100)} % of his box)`);
   assert.deepEqual(r.cut, []);
-  assert.match(r.text, /^Quick hang \+ grip: 10:01 of training\n3 of 3 sets · 2 exercises\nTrain with El Titán too on Gym Coach: https:\/\/grojasv\.github\.io\/gym-coach\/$/);
+  assert.match(r.text, /^Quick hang \+ grip: 10:01 of training\n3 of 3 sets · 2 exercises\nTrain with El Titán too on Gym Coach: https:\/\/gym\.rvlabs\.app\/$/);
 });
 await test('share: the card says what was done, in the player\'s language (sets, exercises, time, his end line)', {}, async (page) => {
   await page.addInitScript(() => {
@@ -812,7 +812,7 @@ await test('share: the card says what was done, in the player\'s language (sets,
   assert.match(head, /^Penjada \+ agafada exprés: 10:\d\d d’entrenament$/, head);
   assert.equal(done, '3 de 3 sèries · 2 exercicis');
   assert.ok(lines.finish.ca.some((l) => said === `«${l}» — El Titán`), `his end line: ${said}`);
-  assert.equal(foot, 'Entrena tu també amb el Titan a Gym Coach: https://grojasv.github.io/gym-coach/');
+  assert.equal(foot, 'Entrena tu també amb el Titan a Gym Coach: https://gym.rvlabs.app/');
 });
 for (const dark of [false, true]) await test('share: the longest card still fits (wraps and shrinks, never cut), light and dark, in a costume', { dark }, async (page) => {
   await hub(page, `${URL_}?season=christmas`);

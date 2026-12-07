@@ -6,7 +6,7 @@
 <p align="center">El Titán, a luchador coach, runs your workout with a timer, voice and posture cues.</p>
 
 <p align="center">
-  <a href="https://grojasv.github.io/gym-coach/"><b>▶ Play</b></a>
+  <a href="https://gym.rvlabs.app/"><b>▶ Play</b></a>
   &nbsp;·&nbsp; ES · CA · EN
   &nbsp;·&nbsp; installs on your phone
 </p>

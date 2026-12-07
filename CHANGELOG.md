@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.21.2] — 2026-12-07
+### Changed
+- New address: gym.rvlabs.app
+- Service worker cache `gym-coach-0.21.2`.
+
 ## [0.21.1] — 2026-12-07
 ### Changed
 - **Kit 1.5.1** (from 1.4.0): the language switch and the speech bubble are now the kit's.

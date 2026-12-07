@@ -21,7 +21,8 @@
     "icon": "#503251",
     "ink": "#25172a"
   },
-  "url": "https://grojasv.github.io/gym-coach/",
+  "subdomain": "gym",
+  "url": "https://gym.rvlabs.app/",
   "repo": "https://github.com/grojasv/gym-coach",
   "prefix": "gym-coach",
   "birthday": "11-04",

@@ -28,7 +28,7 @@ the data, never reused or renumbered; a new item takes the next free number. `va
 | Topic | Decision |
 |---|---|
 | Audience | Guille only. Public GitHub Pages site, tuned for him, with no accounts. |
-| Repo | `grojasv/gym-coach` → `https://grojasv.github.io/gym-coach/`. Public, with Pages. `raw/` stays out of git. |
+| Repo | `grojasv/gym-coach` → `https://gym.rvlabs.app/`. Public, with Pages. `raw/` stays out of git. |
 | Phone | Android (Chrome, installed PWA). |
 | Equipment | WaterRower rowing machine, DOMYOS power tower ("silla romana": pull-up bar, dip bars, knee-raise pads), adjustable dumbbells, hand grip, ab wheel. |
 | Languages | CA / ES / EN, with flag buttons and the choice remembered. **ES is the source language** (the plan is in Spanish); CA and EN are translations. |
@@ -220,7 +220,7 @@ first, at most 300.
   web API controls audio focus on Android.
 
 ## Shell (the RV Labs kit, 0.18.0)
-The app is plain HTML/CSS/JS with no build step. It uses relative paths only, since it is served under `/gym-coach/`.
+The app is plain HTML/CSS/JS with no build step. It uses relative paths only, so it works wherever it is served (today from the root of its own subdomain, https://gym.rvlabs.app/).
 The shared parts run on the RV Labs kit (`kit/`, a vendored copy from rvlabs-skeleton; see docs/DEVELOPMENT.md), and
 `app.json` says what the app is (id, names, colours, prefix `gym-coach`, costume, backup).
 - **Install:** PWA (`manifest.webmanifest` and a network-first `sw.js`). The footer's install button (`kit/install.js`) prompts where the browser can, else shows the steps: Share → Add to Home Screen on an iPhone, the browser menu elsewhere.
