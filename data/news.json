@@ -1,5 +1,16 @@
 [
   {
+    "id": 16,
+    "version": "0.22.0",
+    "date": "2026-12-07",
+    "emoji": "📣",
+    "text": {
+      "es": "¡Tengo voz nueva, fiera! Más fuerte, más luchador. Y ahora también te grito en inglés.",
+      "ca": "Tinc veu nova, fiera! Més forta, més de lluitador. I ara també et crido en anglès.",
+      "en": "I have a new voice, beast! Louder, more luchador. And now I shout in English too."
+    }
+  },
+  {
     "id": 15,
     "version": "0.21.2",
     "date": "2026-12-07",

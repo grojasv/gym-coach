@@ -1,7 +1,52 @@
 {
-  "langs": ["es"],
-  "provider": "piper",
+  "langs": [
+    "es",
+    "en"
+  ],
   "voices": {
-    "es": { "voice": "es_ES-sharvard-medium", "speaker": 0, "speed": 0.95 }
+    "es": {
+      "provider": "kokoro",
+      "voice": "em_santa",
+      "lang": "es-419",
+      "delivery": {
+        "shout": {
+          "speed": 1.28,
+          "varispeed": 1.04
+        },
+        "calm": {
+          "speed": 1.05,
+          "varispeed": 0.97
+        },
+        "compress": {
+          "threshold": 0.2,
+          "ratio": 3
+        },
+        "normalize": -1
+      },
+      "respell": {
+        "WaterRower": "Uáter Róuer",
+        "Lo": "Ló"
+      }
+    },
+    "en": {
+      "provider": "kokoro",
+      "voice": "am_santa",
+      "lang": "en-us",
+      "delivery": {
+        "shout": {
+          "speed": 1.28,
+          "varispeed": 1.04
+        },
+        "calm": {
+          "speed": 1.05,
+          "varispeed": 0.97
+        },
+        "compress": {
+          "threshold": 0.2,
+          "ratio": 3
+        },
+        "normalize": -1
+      }
+    }
   }
 }

@@ -1,8 +1,8 @@
 // El Titán's voice (kit/speech.js with this app's recordings): node scripts/test-speech-app.mjs
-// 1. Coverage in Node: every Spanish text the player can say on any routine's timeline (speech/phrases.mjs spoken()) has a clip
+// 1. Coverage in Node: every Spanish and English text the player can say on any routine's timeline (speech/phrases.mjs spoken()) has a clip
 //    for each of its sentences.
 // 2. Real Chrome, with faked phone voices and silent clips (no noise): Start plays the cues as clips one after another, the
-//    phone's voice stays quiet in Spanish, Catalan with no Catalan voice says the Spanish recordings, mute silences it.
+//    phone's voice stays quiet in Spanish and English, Catalan with no Catalan voice says the Spanish recordings, mute silences it.
 // 3. Real Chrome, real files: the first cue's recorded clip plays to the end.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,14 +18,16 @@ let passed = 0, failed = 0;
 const fail = (name, e) => { failed++; console.error(`✗ ${name}\n  ${String(e.message).split('\n').slice(0, 8).join('\n  ')}`); };
 
 // ---------- 1. coverage ----------
-try {
-  const clips = manifest.clips.es || {};
-  const texts = new Set(spoken(ROOT).flatMap((i) => i.says.es));
-  const missing = [...texts].filter((t) => !Speech.sentences(t).every((s) => clips[Speech.key(s)]));
-  console.log(`speech coverage: ${texts.size - missing.length}/${texts.size} Spanish lines fully recorded`);
-  assert.deepEqual(missing.slice(0, 5), [], 'Spanish lines with a sentence not recorded (npm run speech)');
-  passed++;
-} catch (e) { fail('coverage', e); }
+for (const [l, name] of [['es', 'Spanish'], ['en', 'English']]) {
+  try {
+    const clips = manifest.clips[l] || {};
+    const texts = new Set(spoken(ROOT).flatMap((i) => i.says[l]));
+    const missing = [...texts].filter((t) => !Speech.sentences(t).every((s) => clips[Speech.key(s)]));
+    console.log(`speech coverage: ${texts.size - missing.length}/${texts.size} ${name} lines fully recorded`);
+    assert.deepEqual(missing.slice(0, 5), [], `${name} lines with a sentence not recorded (npm run speech)`);
+    passed++;
+  } catch (e) { fail(`coverage ${l}`, e); }
+}
 
 // ---------- 2 and 3. the browser ----------
 let chromium;
@@ -46,7 +48,7 @@ async function open(ctx, { fake = true, lang = 'es', muted = false } = {}) {
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)\.com/.test(m.location()?.url || '')) page.errors.push(m.text()); });
-  if (fake) await page.route('**/speech/es/*', (r) => r.fulfill({ body: wav(), contentType: 'audio/wav' }));
+  if (fake) await page.route('**/speech/*/*.m4a', (r) => r.fulfill({ body: wav(), contentType: 'audio/wav' }));
   await page.addInitScript(([voices, fake, lang, muted]) => {
     window.__said = []; window.__played = []; window.__ended = 0;
     localStorage.setItem('gym-coach.lang', lang); localStorage.setItem('gym-coach.muted', muted ? '1' : '0');
@@ -88,10 +90,12 @@ await test('Catalan with no Catalan voice: the Spanish line, recorded', async (c
   await page.waitForTimeout(800);
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the Spanish line names the exercise in Spanish, so it is recorded');
 });
-await test('English: the phone reads it (not recorded)', async (ctx) => {
+await test('English: his own recorded clips, and the phone stays quiet', async (ctx) => {
   const page = await open(ctx, { lang: 'en' });
-  await page.waitForFunction(() => window.__said.length >= 1, null, { timeout: 8000 });
-  assert.equal(await page.evaluate(() => window.__played.length), 0);
+  assert.equal(await lang(page), 'en');
+  await page.waitForFunction(() => window.__played.length >= 1, null, { timeout: 8000 });
+  await page.waitForTimeout(800);
+  assert.deepEqual(await page.evaluate(() => window.__said), []);
 });
 await test('mute: nothing is said', async (ctx) => {
   const page = await open(ctx, { muted: true });
