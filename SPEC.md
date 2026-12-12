@@ -41,7 +41,9 @@ the data, never reused or renumbered; a new item takes the next free number. `va
 | History | Basic log on the phone (`localStorage`): date, routine, done or partial, and the dumbbell weight. Guille has one pair of dumbbells at a fixed weight, so it's asked once per session and suggested next time (0.9.0). |
 | Style | One Lucha Libre look: wrestling-poster type, yellow mask gold, deep navy and hot red, with light and dark modes. |
 | Content | 28 exercises and 12 routines from Guille's Código Titán material (0.2.0), grouped on the hub (0.3.0). R6 extended to 15 min with more tower work (0.4.1). R1 uses all the equipment, about 60 min (0.6.0). Goals review 2026-11-07 (0.8.0): strict pull-up singles in R1 and R6, R12 Torre suave for clash days, hand grip while walking (R9), rep ranges, main routines pinned on the hub. Daily hang in 3 levels, R13–R15 with E29 (0.16.0); R9 hand grip moved to Más rutinas. |
-| Later | Gamification (boss HP bars, XP, FINAL BOSS round), the weekly calendar with a "today" card, progressions or levels. |
+| Missions | Three daily choices link to existing routines. The local calendar day determines the rotation. Any routine earns 5 XP per credited set, plus 10 XP for completing all sets. Each 50 XP gains a level. Masks unlock at 50, 150 and 300 XP. |
+| Bosses | One opponent per routine. Damage is proportional to the estimated work seconds in each set. Timed work previews damage continuously. Each completed set counts once, including a logged single attempt. Rest, preparation and skips deal no damage. Completed sets survive resume. A full win offers an optional mobility or stretch routine, except after the final stretches themselves. |
+| Later | Weekly calendar and exercise progressions. |
 
 ## Data
 

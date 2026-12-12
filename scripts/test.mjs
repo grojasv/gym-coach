@@ -155,7 +155,7 @@ test('progress: latest is the newest result per exercise', () => {
 // ---------- backup: every key as the app writes it (raw strings, a cleared session '', the language from before 0.18) ----------
 const memory = (o = {}) => { const m = new Map(Object.entries(o)); return { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null,
   getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), dump: () => Object.fromEntries([...m].sort()) }; };
-const phone = { 'gym-coach.log': JSON.stringify([{ at: '2026-12-04T19:00:00.000Z', routine: 'despegue-titan', done: true, steps: 18, total: 18, weights: { dumbbells: 12 }, results: { 'flexiones-flecha': { sets: [10, 9, 8], max: 10 } } }]),
+const phone = { 'gym-coach.xp': '150', 'gym-coach.mask': '2', 'gym-coach.log': JSON.stringify([{ at: '2026-12-04T19:00:00.000Z', routine: 'despegue-titan', done: true, steps: 18, total: 18, weights: { dumbbells: 12 }, results: { 'flexiones-flecha': { sets: [10, 9, 8], max: 10 } } }]),
   'gym-coach.feel': '[{"at":"2026-12-04T19:00:00.000Z","routine":"despegue-titan","ex":"press-militar","v":"hard"}]', 'gym-coach.notes': '[]', 'gym-coach.session': '',
   'gym-coach.lang': 'es', 'gym-coach.muted': '1', 'gym-coach.open': '["r:more"]', 'gym-coach.newsSeen': '5', 'gym-coach.version': '0.17.0', 'gym-coach.backupAt': '"2026-12-01T10:00:00.000Z"',
   'other-app.log': '[1]' };

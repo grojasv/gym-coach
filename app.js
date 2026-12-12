@@ -3,7 +3,7 @@
 // this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.22.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.23.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
@@ -134,7 +134,10 @@
 
   // ---------- history ----------
   const readLog = () => { try { return JSON.parse(store.get(LOG_KEY) || '[]'); } catch { return []; } };
-  function addLog(entry) { store.set(LOG_KEY, JSON.stringify([entry, ...readLog()].slice(0, 200))); }
+  function addLog(entry) {
+    store.set(LOG_KEY, JSON.stringify([entry, ...readLog()].slice(0, 200)));
+    Missions.credit(entry);
+  }
   // Level-up marks (SPEC § Level-up marks): gym-coach.feel is [{ at, routine, ex, v: easy|ok|hard|adjusted }], newest first.
   const readFeel = () => { try { return JSON.parse(store.get(FEEL_KEY) || '[]'); } catch { return []; } };
   const writeFeel = (list) => store.set(FEEL_KEY, JSON.stringify(list.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 500)));
@@ -304,9 +307,10 @@
       list.length, `<div class="list">${list.map((r) => routineCard(r, g)).join('')}</div>`, `g-${g.color}`);
   }
   function renderHub() {
+    hubState.day = new Date().toDateString();
     settleSession();
     cand = candidates();
-    const log = readLog().slice(0, 5);
+    const history = readLog(), log = history.slice(0, 5);
     const helloPool = data.lines?.hello?.[L.lang];
     // Right after an update El Titán says which version is running, once; otherwise a random hello.
     const hello = justUpdated ? t(TEXT.updated).replace('{v}', VERSION)
@@ -321,6 +325,7 @@
       ${fresh ? `<a class="card news-card" href="#/news"><span class="pill">${esc(Kit.t('newsFresh'))}</span>
         <span><span aria-hidden="true">${esc(fresh.emoji)}</span> ${esc(t(fresh.text))}</span></a>` : ''}
       ${pendingSection()}
+      ${Missions.hub(data, history, t)}
       ${levelUpSection()}
       <h2 class="sec">${esc(t(TEXT.routines))}</h2>
       ${data.groups.filter((g) => g.pinned).map((g) => {
@@ -349,6 +354,10 @@
         return `<li><span>${esc(dateFmt(e.at))}</span><b>${esc(r ? t(r.name) : e.routine)}</b>
           <span class="tag ${e.done ? 'ok' : ''}">${e.steps}/${e.total} ${esc(t(e.done ? TEXT.done : TEXT.partial))}</span></li>`;
       }).join('')}</ul>` : `<p class="empty">${esc(t(TEXT.noHistory))}</p>`}`;
+    view.querySelector('.mission-masks').addEventListener('click', (e) => {
+      const button = e.target.closest('button[data-mask]');
+      if (button) Missions.choose(button);
+    });
     $('heroMascot').addEventListener('click', (e) => {
       const m = e.currentTarget; m.classList.remove('wiggle'); void m.offsetWidth; m.classList.add('wiggle');
       Kit.sound?.play('jingle'); // his jingle; five quick taps still play it once (the kit never starts it on top of itself)
@@ -375,12 +384,26 @@
   }
   const renderChangelog = () => Kit.news.changelog(view, { url: 'CHANGELOG.md', back: '#/news' });
 
+  // A bonus opens an existing routine's briefing. The victory is logged before the link can be followed.
+  function bonusRound(routine, result) {
+    if (!result.steps || result.steps !== result.total || routine.id === 'ct-calma') return '';
+    const hasStretches = routine.blocks.some((b) => b.steps.some((s) => s.exercise === 'estiramiento-dorsal'));
+    const coolDown = routine.id === 'ct-despertar' || (!hasStretches && routineEquipment(routine).includes('pullup-bar'));
+    const bonus = data.routines.find((r) => r.id === (coolDown ? 'ct-calma' : 'ct-despertar'));
+    const length = Player.fmtLen(Player.duration(Player.buildTimeline(bonus, data.exercises)));
+    const label = t({ es: 'Ronda extra opcional', ca: 'Ronda extra opcional', en: 'Optional bonus round' });
+    const kit = routineEquipment(bonus).map((e) => t(EQUIP[e])).join(' · ');
+    return `<a class="btn bonus-round" href="#/play/${bonus.id}">
+      <strong>${label} · ${length}</strong><span>${esc(t(bonus.name))} · ${esc(kit)} →</span></a>`;
+  }
   function openPlayer(id) {
     const routine = data.routines.find((r) => r.id === id);
     if (!routine) { location.hash = '#/'; return; }
     document.body.classList.add('playing');
     playerEl.hidden = false;
+    const startingXP = Missions.xp();
     player = Player.open(playerEl, {
+      rewardHTML: (result) => Missions.rewardHTML(result, routine, L.lang, startingXP) + bonusRound(routine, result),
       routine, exercises: data.exercises, lines: data.lines, getLang: () => L.lang, store, lastKg: lastKg(), lastResults: Progress.latest(readLog()),
       onFinish: (r) => addLog({ at: new Date().toISOString(), routine: id, ...r }),
       onFeel: (ex, v, at) => setFeel(id, ex, v, at),
@@ -398,6 +421,10 @@
   // The hub keeps its scroll position and open library groups when you visit an exercise or a routine and come back.
   const hubState = { y: 0 };
   let onHub = false;
+  document.addEventListener('visibilitychange', () => {
+    // An installed app can stay open overnight. Refresh the daily choices when it comes back.
+    if (onHub && !document.hidden && hubState.day !== new Date().toDateString()) renderHub();
+  });
   function saveHub() {
     if (!onHub) return;
     hubState.y = window.scrollY;
@@ -512,6 +539,7 @@
   Promise.all([get('exercises.json'), get('routines.json'), get('groups.json'), get('lines.json').catch(() => ({})), get('news.json').catch(() => [])])
     .then(([exercises, routines, groups, lines, list]) => {
       data = { exercises, routines: resolveRoutines(routines), groups, lines };
+      Missions.init(store, readLog());
       justUpdated = Kit.update.justUpdated({ version: VERSION, store: kstore, key: 'version' }); // gym-coach.version, as before
       // A first visit counts every entry as seen: nothing is new to a new player. A player who was here before What's new
       // existed gets the newest entry as new.

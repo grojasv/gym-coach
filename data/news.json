@@ -1,5 +1,16 @@
 [
   {
+    "id": 17,
+    "version": "0.23.0",
+    "date": "2026-12-12",
+    "emoji": "🏆",
+    "text": {
+      "es": "¡Al ring! Cada serie le quita vida al jefe. Elige tu misión y gana XP para desbloquear mis máscaras.",
+      "ca": "Al ring! Cada sèrie treu vida al cap final. Tria la teva missió i guanya XP per desbloquejar les meves màscares.",
+      "en": "Step into the ring! Each set drains the boss’s health. Pick a mission and earn XP to unlock my masks."
+    }
+  },
+  {
     "id": 16,
     "version": "0.22.0",
     "date": "2026-12-07",

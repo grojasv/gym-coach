@@ -1,0 +1,76 @@
+/* A compact ringside scoreboard replaces the old timeline stripe. */
+.boss-hud, .boss-card {
+  display: flex; align-items: center; gap: 9px; color: #fff; background: #202846;
+  border: 2px solid var(--edge); border-radius: 14px; padding: 5px 10px 5px 5px;
+  line-height: 1.15; text-align: left; isolation: isolate;
+}
+.boss-hud {
+  --life: #56e9d8; --shade: #209fb7; grid-column: 1 / -1;
+  flex: none; margin: 9px 0 5px; font-size: 13px;
+}
+.boss-mask { display: block; flex: none; width: 44px; height: auto; filter: drop-shadow(0 1px 0 #fff8); }
+.boss-status { flex: 1; min-width: 0; }
+.boss-row { position: relative; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.boss-row strong, .boss-card strong { font: 14px/1.1 var(--display); }
+.boss-phase, .boss-flash { color: var(--life); font-weight: 700; }
+.boss-score { display: grid; text-align: right; gap: 2px; font-size: 12px; font-weight: 700; }
+.boss-score span { color: #ffda65; }
+.boss-hp { min-width: 4ch; text-align: right; font: 16px/1 var(--display); }
+.boss-meter {
+  background: #080f24; border-radius: 6px; height: 12px; position: relative; overflow: hidden;
+}
+.boss-meter i {
+  display: block; height: 100%; background: repeating-linear-gradient(-60deg, transparent 0 8px, #fff2 8px 11px),
+    linear-gradient(var(--life) 60%, var(--shade) 60%); transition: width .2s linear;
+}
+.boss-meter::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent calc(100% - 3px), #080f24 0) 0 0 / calc(100% / 3) 100%;
+}
+.boss-hud[data-phase="2"] { --life: #ffcd45; --shade: #e5841d; }
+.boss-hud[data-phase="3"] { --life: #ff97a8; --shade: #ef3858; background: #421935; }
+.boss-crack, .boss-hud:not([data-phase="1"]) .boss-gem { display: none; }
+.boss-hud:not([data-phase="1"]) .boss-crack { display: block; }
+.boss-hud[data-phase="3"] .boss-mask { filter: drop-shadow(0 0 4px #ff5b73); }
+.boss-card { width: min(100%, 380px); padding: 9px 12px; gap: 12px; font-size: 14px; }
+.boss-card .boss-mask { width: 58px; }
+.boss-card strong { display: block; color: var(--gold); font-size: 16px; }
+.boss-card span { display: block; margin-top: 4px; line-height: 1.3; }
+.boss-result { justify-content: center; }
+.boss-result[data-won="true"] .boss-mask { transform: rotate(155deg); }
+.boss-result[data-won="true"] strong { color: #56e9d8; }
+.boss-flash { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .boss-hit .boss-mask { animation: boss-hit .46s ease-out; }
+  .boss-hit .boss-meter i { animation: boss-impact .5s ease-out; }
+  .boss-break .boss-flash {
+    display: block; position: absolute; inset: -2px 0; background: var(--life); color: var(--navy);
+    border-radius: 4px; text-align: center; line-height: 1.5; animation: boss-break 2s both;
+  }
+}
+@keyframes boss-hit {
+  20% { transform: translate(-4px, 1px) rotate(-17deg); filter: brightness(2); }
+  45% { transform: rotate(11deg) scale(1.15); }
+  75% { transform: rotate(-6deg); }
+}
+@keyframes boss-impact { from { filter: brightness(2.2); } }
+@keyframes boss-break {
+  0%, 100% { opacity: 0; transform: scale(.85); }
+  10%, 87% { opacity: 1; transform: scale(1); }
+}
+@media (max-height: 700px), (max-width: 380px) {
+  .boss-hud { margin: 6px 0 3px; gap: 6px; padding: 3px 8px 3px 4px; font-size: 12px; }
+  .boss-hud .boss-mask { width: 34px; }
+  .boss-row strong, .boss-hp { font-size: 13px; }
+  .boss-meter { height: 9px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Leave the right column at full height for rep and weight controls. */
+  .boss-hud { grid-column: 1; margin: 5px 0 1px; font-size: 11px; }
+  .boss-hud .boss-mask { width: 26px; }
+  .boss-hud .boss-score { font-size: 10px; }
+  .boss-hud .boss-row strong { font-size: 11px; }
+  .boss-hud + .p-stage .p-main { grid-row: 2 / span 3; }
+}
+/* Fit long challenges' m:ss clocks inside the ring at every auto-fit scale. */
+.timer .secs.minutes { font-size: calc(min(6vh, 38px) * var(--fit, 1)); }

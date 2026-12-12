@@ -7,8 +7,8 @@
 // new release shows on the next open instead of up to 10 minutes later.
 // The recorded voice clips are not in SHELL: kit/speech.js keeps them in its own cache, `gym-coach-speech`, across releases
 // (their file names never change meaning), so this worker leaves that cache and those requests alone.
-const CACHE = 'gym-coach-0.22.1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'kit/speech.js', 'player.js', 'mascot.js', 'detail.js', 'progress.js', 'fx.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
+const CACHE = 'gym-coach-0.23.0';
+const SHELL = ['./', 'index.html', 'style.css', 'boss.css', 'missions.css', 'boss.js', 'missions.js', 'app.js', 'kit/speech.js', 'player.js', 'mascot.js', 'detail.js', 'progress.js', 'fx.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
   'kit/core.js', 'kit/i18n.js', 'kit/intro.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/sound.js', 'kit/share.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'data/exercises.json', 'data/routines.json', 'data/groups.json', 'data/lines.json', 'data/news.json', 'speech/manifest.json'];

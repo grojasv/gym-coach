@@ -391,7 +391,7 @@ async function hatOnStage(page, where) {
     const stage = side && getComputedStyle(side).display !== 'contents' ? side : m && m.closest('.p-stage');
     if (!m || !m.getBoundingClientRect().width) return { hidden: true }; // compact steps leave him out (style.css)
     const s = stage.getBoundingClientRect(), hats = [...m.querySelectorAll('.kit-costume')].map((e) => e.getBoundingClientRect()).filter((h) => h.height);
-    const controls = [...document.querySelectorAll('#player button, #player input, #player .progress')].filter((c) => !m.contains(c)).map((c) => [c.dataset.act || c.className, c.getBoundingClientRect()]);
+    const controls = [...document.querySelectorAll('#player button, #player input, #player .boss-hud')].filter((c) => !m.contains(c)).map((c) => [c.dataset.act || c.className, c.getBoundingClientRect()]);
     return { kind: stage.className, scroll: stage.scrollTop, n: hats.length, hats: hats.map((h) => [h.top, h.bottom, h.left, h.right]), stage: [s.top, s.bottom, s.left, s.right],
       over: hats.flatMap((h) => controls.filter(([, c]) => c.width && h.left < c.right && h.right > c.left && h.top < c.bottom && h.bottom > c.top).map(([n]) => n)) };
   });

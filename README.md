@@ -16,6 +16,8 @@
 
 ## What it does
 
+- **Daily missions.** Choose a quick session, a longer challenge or the full workout. Every routine earns XP for completed sets and unlocks new masks for El Titán as you level up.
+- **Boss battles.** Watch the boss lose health through three phases. Timed sets deal damage as the clock runs. Finish every set to win, then take an optional bonus round or head home.
 - **Routines played as a script.** Each step has a countdown, beeps for the last 3 seconds, and El Titán speaking the cues.
 - **Posture first.** Every exercise has a short explanation, and the cues are written by hand.
 - **Smart rests.** Four rest types, from a 10 s flow to a 90 s change of kit, picked from the set you just did.

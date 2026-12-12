@@ -214,8 +214,6 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 }
 .icon-btn.lg { width: 64px; height: 56px; font-size: 24px; }
 .icon-btn.off { opacity: .6; }
-.progress { height: 10px; margin: 10px 0 4px; border: 2.5px solid var(--edge); border-radius: 999px; background: var(--card); overflow: hidden; }
-.progress i { display: block; height: 100%; background: var(--gold); transition: width .4s; }
 .p-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--fit, 1)); min-height: 0; text-align: center; }
 /* The stage's two halves (El Titán and his line; the exercise, its clock and its buttons) are one column upright: the boxes
    step aside, so the pieces stack as they always have. Sideways they become two columns (the end of this file). */
@@ -550,8 +548,7 @@ a.card:active .btn.go, .btn.go:active { filter: brightness(1.12); }
     max-width: 960px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 20px;
   }
-  .p-top, .progress { grid-column: 1 / -1; }
-  .progress { margin: 6px 0 4px; }
+  .p-top { grid-column: 1 / -1; }
   .p-stage { display: contents; }
   .p-side, .p-main {
     display: flex; flex-direction: column; align-items: center; justify-content: safe center; min-height: 0; overflow-y: auto;
@@ -569,3 +566,7 @@ a.card:active .btn.go, .btn.go:active { filter: brightness(1.12); }
   .p-main .done-row, .p-main .feel { max-width: 460px; }
   .p-main .p-list { font-size: 15px; }
 }
+
+.bonus-round { flex-direction: column; max-width: 100%; margin-bottom: 5px; line-height: 1.2; }
+.bonus-round span { color: var(--muted); font-size: 14px; }
+.bonus-round:hover, .bonus-round:focus-visible { border-color: var(--teal); }

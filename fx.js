@@ -71,7 +71,7 @@
       lastKey = key;
       if (calm.matches) return;
       stage.classList.add('fx-enter');
-      if (stage.classList.contains('kind-done')) confetti();
+      if (stage.querySelector('.boss-result[data-won="true"]')) confetti();
     }).observe(player, { childList: true });
   }
 })();

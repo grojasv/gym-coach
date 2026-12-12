@@ -2,6 +2,12 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.23.0] — 2026-12-12
+### Added
+- Daily missions, XP, levels and unlockable masks for El Titán.
+- Boss battles with three phases. Timed work chips away at the boss as you go, and completed sets carry over when you resume.
+- Optional bonus rounds after a victory. Your first workout is already saved when you start the next one.
+
 ## [0.22.1] — 2026-12-07
 ### Changed
 - **Kit 1.6.1** (from 1.6.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

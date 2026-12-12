@@ -10,6 +10,7 @@
     rest_between: { es: 'Estira', ca: 'Estira', en: 'Stretch' },
     rest_recover: { es: 'Recupera', ca: 'Recupera', en: 'Recover' },
     rest_flow: { es: 'Enlaza', ca: 'Enllaça', en: 'Flow' },
+    sessionSummary: { es: 'Resumen de la sesión', ca: 'Resum de la sessió', en: 'Session summary' },
     done: { es: '¡Victoria!', ca: 'Victòria!', en: 'Victory!' },
     start: { es: 'Empezar', ca: 'Comença', en: 'Start' },
     finished: { es: 'Hecho', ca: 'Fet', en: 'Done' },
@@ -212,6 +213,7 @@
     let infoId = null; // the exercise whose explanation is open over the player (see infoOverlay)
     let noteOpen = false, noteResume = false, noteTag = null; // the 📝 overlay (see noteOverlay)
     const doneSet = new Set(); // indices of finished work items (a redone set counts once)
+    const battle = window.Boss.create(routine, items, doneSet, L);
     // End-screen ratings (see SPEC § Level-up marks): one per exercise per session, reported through onFeel.
     let sid = new Date().toISOString(), feels = {};
     // Results (SPEC § Progress): item index → reps done, or 1 / 0 for a single such as a strict pull-up.
@@ -369,6 +371,7 @@
           <div class="p-main"><h2 class="p-title">${num('R', routine.n)}${esc(t(routine.name))}</h2>
           ${routine.subtitle ? `<p class="p-meta sub">${esc(t(routine.subtitle))}</p>` : ''}
           <p class="p-meta">${esc(t(TEXT.total))}: <b>${fmtLen(total)}</b> · ${esc(t(TEXT.steps))}: <b>${sets}</b></p>
+          ${battle.intro()}
           <ul class="p-list">${exIds.map((id) => `<li>${exName(id, t(exercises[id].name))}</li>`).join('')}</ul>
           <p class="p-hint">🔊 ${esc(t(TEXT.voiceHint))}${noCa ? `<br>${esc(TEXT.noCaVoice.ca)}` : ''}</p></div>
         </div>
@@ -387,17 +390,19 @@
           <span class="f-btns">${FEELS.map(([v, e]) => `<button type="button" data-act="feel" data-ex="${esc(id)}" data-v="${v}"
             class="${feels[id] === v ? 'on' : ''}" aria-pressed="${feels[id] === v}">${e}<small>${esc(t(TEXT[v]))}</small></button>`).join('')}</span></li>`).join('')}</ul></section>`;
     }
-    function renderItem() {
+    function renderItem(hit = false) {
       const it = items[idx];
-      const workIdx = items.slice(0, idx + 1).filter((i) => i.kind === 'work').length;
+      const hud = battle.hud(idx, hit);
       const sets = items.filter((i) => i.kind === 'work').length;
       const shown = it.kind === 'work' ? it : it.next;
       const label = shown && shown.kind === 'work'
         ? `${t(shown.block.name)} · ${t(TEXT.round)} ${shown.round}/${shown.rounds}` : t(routine.name);
       let center = '';
       if (it.kind === 'done') {
-        center = `<h2 class="p-title">${esc(t(TEXT.done))}</h2>
+        center = `<h2 class="p-title">${esc(t(doneSet.size === sets ? TEXT.done : TEXT.sessionSummary))}</h2>
           <p class="p-meta">${esc(t(TEXT.summary))}: <b>${doneSet.size}/${sets}</b></p>
+          ${battle.result()}
+          ${opts.rewardHTML?.(outcome(true)) || ''}
           ${doneSet.size && window.Kit?.share ? `<p class="p-share"><button type="button" class="btn share-btn" data-act="share">📤 ${esc(t(TEXT.share))}</button></p>` : ''}
           ${feelList()}`;
       } else if (it.kind === 'work' && it.mode === 'reps') {
@@ -418,7 +423,7 @@
         // Time left, so a re-render while paused (pause, info overlay, mute) shows where the clock stopped.
         const left = Math.min(it.seconds, Math.max(0, (pausedLeft != null ? pausedLeft : endAt - Date.now()) / 1000));
         center = `<div class="p-phase">${esc(t(TEXT[it.kind === 'rest' ? `rest_${it.rest}` : it.kind]))}</div>
-          <div class="timer">${ring(left / it.seconds)}<span class="secs">${fmt(Math.ceil(left))}</span></div>
+          <div class="timer">${ring(left / it.seconds)}<span class="secs${left > 59 ? ' minutes' : ''}">${fmt(Math.ceil(left))}</span></div>
           <h2 class="p-title small">${nameIt ? exName(nameIt.exId, t(nameIt.ex.name), it.kind === 'work' ? '' : `${esc(t(TEXT.next))}: `) : ''}</h2>
           ${it.kind !== 'work' ? equipLine(it) : ''}${it.kind !== 'work' && it.askKg ? kgField() : ''}`;
       }
@@ -427,7 +432,7 @@
           <span class="p-label">${esc(label)}</span>
           ${it.kind !== 'done' ? `<button class="icon-btn" data-act="note" aria-label="${esc(t(TEXT.note))}">📝</button>` : ''}
           <button class="icon-btn ${muted ? 'off' : ''}" data-act="mute" aria-pressed="${!muted}" aria-label="${esc(t(TEXT.mute))}">${muted ? '🔇' : '🔊'}</button></div>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${sets}" aria-valuenow="${workIdx}"><i style="width:${(idx / (items.length - 1)) * 100}%"></i></div>
+        ${hud}
         <div class="p-stage kind-${it.kind}${it.kind === 'done' && doneSet.size ? ' scroll' : ''}">
           <div class="p-side"><div class="mascot pose-${pose(it)}">${mascot(pose(it))}</div>
           <div class="bubble kit-bubble" data-tail="none">${esc(spoken)}</div></div>
@@ -438,6 +443,7 @@
           : `<button class="icon-btn lg" data-act="prev" aria-label="${esc(t(TEXT.prev))}">⏮</button>
              <button class="icon-btn lg" data-act="pause" aria-label="${esc(t(pausedLeft != null && !readyAt ? TEXT.resume : TEXT.pause))}">${pausedLeft != null && !readyAt ? '▶' : '⏸'}</button>
              <button class="icon-btn lg" data-act="skip" aria-label="${esc(t(TEXT.skip))}">⏭</button>`}</div>`;
+      if (it.kind === 'work' && it.seconds) battle.update(root, idx, it.seconds - (pausedLeft ?? endAt - Date.now()) / 1000, false);
       root.classList.toggle('is-paused', pausedLeft != null);
       dressNow(); // the hat and its room before the auto-fit measures
       fit(true);
@@ -474,7 +480,7 @@
     window.addEventListener('resize', onResize);
 
     // ----- engine -----
-    function enter(i, from = Date.now()) {
+    function enter(i, from = Date.now(), hit = false) {
       idx = i; fired = new Set(); tipsSaid = 0; queue = []; readyAt = 0;
       const it = items[idx];
       endAt = it.seconds ? from + it.seconds * 1000 : 0;
@@ -486,7 +492,7 @@
       }
       const live = !it.seconds || Date.now() < endAt; // false while catching up after the page was hidden
       if (live) {
-        renderItem();
+        renderItem(hit);
         queuing = true; // everything said below goes to the queue (finish() speaks later, outside it)
         const equip = () => { (it.putAway || []).forEach((st) => sayKey('equipAway', { x: stn(st) })); (it.setUp || []).forEach((st) => sayKey('equipSet', { x: stn(st) })); };
         if (it.kind === 'prep') { if (it.seconds >= 15) sayKey('start'); sayKey('prep', { name: it.next ? it.next.ex.name : '' }); equip(); }
@@ -539,8 +545,9 @@
     // counted: the set was finished (its time ran out or Done was tapped), not skipped.
     function advance(fromEnd, counted = fromEnd) {
       const it = items[idx];
-      if (it.kind === 'work' && counted) doneSet.add(idx);
-      if (idx < items.length - 1) enter(idx + 1, fromEnd ? endAt : Date.now());
+      const hit = it.kind === 'work' && counted && !doneSet.has(idx);
+      if (hit) doneSet.add(idx);
+      if (idx < items.length - 1) enter(idx + 1, fromEnd ? endAt : Date.now(), hit);
     }
     function tick() {
       if (readyAt) readyTick();
@@ -561,10 +568,11 @@
         talkAnim(); return;
       }
       const left = (endAt - Date.now()) / 1000, elapsed = it.seconds - left, secs = Math.ceil(left);
-      const s = root.querySelector('.secs'); if (s) s.textContent = fmt(secs);
+      const s = root.querySelector('.secs'); if (s) { s.textContent = fmt(secs); s.classList.toggle('minutes', secs >= 60); }
       const fg = root.querySelector('.ring-fg');
       if (fg) fg.setAttribute('stroke-dashoffset', String(2 * Math.PI * 54 * (1 - left / it.seconds)));
       if (it.kind === 'work') {
+        battle.update(root, idx, elapsed);
         // Only the latest due cue is said, so a page that was hidden doesn't fire a burst. The first cue cuts off what is
         // left from the rest; later ones fit by validate.mjs's speech rule, so they never cut each other off.
         let due = -1;
@@ -633,7 +641,7 @@
       if (!window.Kit?.share) return;
       Kit.share.open({
         title: routine.name, value: clock(spent()), label: TEXT.shareLabel, pose: 'champ',
-        mascot: (p) => (window.Titan ? window.Titan.svg(p) : ''),
+        mascot: Missions.shareMascot,
         lines: [done, ...(finishLine ? [L() === 'en' ? `“${finishLine}” — El Titán` : `«${finishLine}» — El Titán`] : [])],
       });
     }
@@ -761,9 +769,9 @@
         hush(); pausedLeft = null; enter(Math.max(0, i));
       }
     };
-    root.addEventListener('input', (e) => {
+    root.oninput = (e) => {
       if (e.target.matches('[data-weight]')) { kg = e.target.value; save(); }
-    });
+    };
     renderIntro();
     return { close, closeOverlay, isActive: () => idx >= 0 && items[idx].kind !== 'done', rerender: () => (idx < 0 ? renderIntro() : renderItem()) };
   }
