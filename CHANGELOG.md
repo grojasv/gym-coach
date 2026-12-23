@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.23.2] — 2026-12-23
+### Changed
+- **Kit 1.7.1** (from 1.6.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `gym-coach-0.23.2`.
+
 ## [0.23.1] — 2026-12-23
 ### Fixed
 - Catalan: «Xit», not «Xxt», in the mascot's secret line.
