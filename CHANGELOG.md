@@ -2,6 +2,11 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.25.0] — 2026-12-28
+### Added
+- Share the app: a button in the footer sends its name and address to somebody (kit 1.9.0).
+- Service worker cache `gym-coach-0.25.0`.
+
 ## [0.24.0] — 2026-12-28
 ### Added
 - **Upright on phones** (kit 1.8): a phone on its side shows El Titán, a phone that turns and "Turn your phone upright!" (`kit/turn.js`), and the app rests under it until it is upright again. Tablets and computers never see it.
