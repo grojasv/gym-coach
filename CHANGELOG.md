@@ -2,6 +2,17 @@
 
 All notable changes to Gym Coach. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.24.0] — 2026-12-28
+### Added
+- **Upright on phones** (kit 1.8): a phone on its side shows El Titán, a phone that turns and "Turn your phone upright!" (`kit/turn.js`), and the app rests under it until it is upright again. Tablets and computers never see it.
+### Changed
+- The workout pauses while the phone is on its side and goes on by itself, a set after its 3-2-1.
+- The workout's two-column layout for a phone on its side is gone, and with it the two halves of its stage: one column, one fit.
+- The manifest's `orientation` is `any`: `portrait` also locked the installed app on a tablet.
+- Tests: 1280×720 (tablets, computers) instead of 640×360 and 844×390, and one for the turning screen.
+- **Kit 1.8.0** (from 1.7.1). What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `gym-coach-0.24.0`.
+
 ## [0.23.3] — 2026-12-28
 ### Changed
 - **Kit 1.8.0** (from 1.7.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

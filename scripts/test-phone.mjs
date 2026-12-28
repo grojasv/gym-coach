@@ -4,7 +4,7 @@
 // journeys with taps: the hub, a routine and its workout, an exercise, What's new and the changelog, the language, the
 // More sheet (Your data); the install help each phone gets (and Android's own install prompt); the safe areas of a notched
 // phone (viewport-fit=cover, insets simulated through Chrome's DevTools protocol); the update flow and offline with a real
-// service worker; the installed app (display-mode: standalone); turning the phone sideways; and the text made bigger.
+// service worker; the installed app (display-mode: standalone); a phone on its side (kit/turn.js); and the text made bigger.
 // It cannot hear the voice, feel the wake lock or see Safari's own quirks: docs/PHONE-CHECK.md lists what only a phone can.
 // Any page error or console error fails it.
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ export const PHONES = {
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.7 Mobile/15E148 Safari/604.1' },
   'Android 412×915': { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, ios: false,
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36' },
-  // The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640, sideways 640×360. Below it is not tested.
+  // The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640, upright. Below it is not tested.
   'Android 360×640': { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, ios: false,
     userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36' },
 };
@@ -216,24 +216,24 @@ await test('safe areas: with viewport-fit=cover nothing sits under the notch or 
   assert.equal(sheet, '34px', 'the More sheet keeps clear of the home bar');
 });
 
-// ---------- turned sideways ----------
+// ---------- a phone on its side (kit/turn.js) ----------
 for (const [phone, w, h] of [['Android 412×915', 915, 412], ['Android 360×640', 640, 360]]) {
-  await test('sideways: the hub and the player still fit (in the browser; the installed app stays upright)', phone, {}, async (page) => {
+  await test('turn: on its side the phone shows El Titán and one sentence, and the workout waits', phone, {}, async (page) => {
     await hub(page);
-    await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(300);
-    await fits(page, ['.top', '.hero', '.card.routine', '.foot .ver'], 'hub sideways');
     await page.goto(`${URL_}#/play/${ROUTINE}`);
-    await page.locator('#player [data-act=start]').waitFor();
-    await fits(page, ['.p-top', '.p-controls .btn'], 'player start sideways');
-    await onScreen(page, '#player [data-act=start]', 'player start sideways');
     await page.locator('#player [data-act=start]').tap();
-    await page.locator('#player [data-act=pause]').waitFor();
-    await page.waitForTimeout(500);
-    await fits(page, ['.p-top', '.p-stage', '.p-controls .icon-btn'], 'player running sideways');
-    await onScreen(page, '#player [data-act=pause]', 'player running sideways');
+    await page.locator('#player .secs').waitFor();
+    const secs = () => page.locator('#player .secs').innerText();
+    await page.setViewportSize({ width: w, height: h });
+    await page.locator('.kit-turn[open] .kit-turn-mascot svg').waitFor();
+    assert.ok((await page.locator('.kit-turn p').innerText()).trim(), 'the sentence');
+    const before = await secs();
+    await page.waitForTimeout(2500);
+    assert.equal(await secs(), before, 'the clock stands still');
     await page.setViewportSize({ width: h, height: w });
-    await page.waitForTimeout(300);
+    await page.locator('.kit-turn').waitFor({ state: 'detached' });
+    await page.waitForFunction((b) => document.querySelector('#player .secs').innerText !== b, before); // and it goes on by itself
+    assert.equal(await page.locator('#player.is-paused').count(), 0, 'nothing to tap to go on');
     await fits(page, ['.p-top', '.p-stage', '.p-controls .icon-btn'], 'player running upright again');
   });
 }

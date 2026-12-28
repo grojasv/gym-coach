@@ -4,8 +4,8 @@
 // it, no replay in the same session, ?intro, reduced motion, not on a deep link), the language switch, the hub, an
 // exercise page and the player (start screen, start, pause, leave), the footer, What's new and the changelog, the update
 // flow with a real service worker (no reload on the first install, none during a workout, one after it) and offline,
-// and that nothing is cut off at the smallest supported screen and above (360×640, 390×844, 412×915, sideways 640×360 and
-// 844×390, light and dark; text at 130 % on 360×640 and 160 % on 390×844), and that El Titán's seasonal hat is never cut
+// and that nothing is cut off at the smallest supported screen and above (360×640, 390×844, 412×915 and
+// 1280×720, light and dark; text at 130 % on 360×640 and 160 % on 390×844), and that El Titán's seasonal hat is never cut
 // off and never covers a control on the hub, the intro and every player screen.
 // Any page error or console error fails it.
 import assert from 'node:assert/strict';
@@ -91,8 +91,8 @@ async function onScreen(page, sel, where) {
   assert.ok(r && r.y >= 0 && r.y + r.height <= h + 1, `${where}: ${sel} is not on screen without scrolling (${r && Math.round(r.y)}..${r && Math.round(r.y + r.height)} of ${h})`);
 }
 const SHELL = ['.top', '.brand', '#muteBtn', '.langs button', '.foot', '.foot .ver'];
-// The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640 portrait and 640×360 sideways; below it is not tested.
-const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
+// The smallest supported screen (rvlabs-skeleton CONVENTIONS § 10): 360×640, upright (kit/turn.js); below it is not tested.
+const SIZES = [[360, 640], [390, 844], [412, 915], [1280, 720]];
 
 // ---------- every screen at every size, light and dark, and with bigger text ----------
 async function everyScreen(page) {
@@ -122,14 +122,11 @@ for (const [width, height] of SIZES) for (const dark of [false, true]) {
   await test('screens fit: hub (groups open), exercise, What\'s new, changelog, player start, player running', { width, height, dark }, everyScreen);
 }
 await test('text at 130 % on the smallest screen: screens fit', { width: 360, height: 640, text: 130 }, everyScreen);
-// ---------- the workout sideways (0.20.4): two columns, the main action on the screen ----------
-// Upright it is one column (El Titán, his line, the exercise); sideways (640×360, 844×390) El Titán, his line and the
-// transport buttons take the left column and the exercise the right, so every step of a set counted in reps (target,
-// weight, counter, Hecho) shows whole, with no scrolling. R4 has every kind of step: get ready with the weight, rest,
-// reps, a range with the weight, to failure.
-for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) {
-  await test('workout: every step\'s main action on the screen without scrolling; sideways in two columns', { width, height, motion: 'reduce' }, async (page) => {
-    const wide = width > height;
+// ---------- the workout: the main action on the screen ----------
+// Every step of a set counted in reps (target, weight, counter, Hecho) shows whole, with no scrolling. R4 has every kind
+// of step: get ready with the weight, rest, reps, a range with the weight, to failure.
+for (const [width, height] of [[360, 640], [390, 844]]) {
+  await test('workout: every step\'s main action on the screen without scrolling', { width, height, motion: 'reduce' }, async (page) => {
     await hub(page);
     await page.goto(`${URL_}#/play/ct-fuerza`);
     await page.locator('#player [data-act=start]').click();
@@ -137,20 +134,15 @@ for (const [width, height] of [[640, 360], [844, 390], [360, 640], [390, 844]]) 
     for (let i = 0; i < 80; i++) {
       await page.waitForTimeout(60);
       const st = await page.evaluate(() => {
-        const stage = document.querySelector('#player .p-stage'), box = (s) => document.querySelector(`#player ${s}`)?.getBoundingClientRect().toJSON();
-        const cut = [stage, ...stage.querySelectorAll('.p-side, .p-main')].filter((e) => getComputedStyle(e).display !== 'contents' && e.scrollHeight > e.clientHeight + 1).map((e) => e.className);
-        return { kind: stage.className, reps: !!stage.querySelector('.reps-target'), cut, mascot: box('.mascot'), done: box('[data-act=done]'), pause: box('[data-act=pause]'), main: box('.p-main') };
+        const stage = document.querySelector('#player .p-stage');
+        return { kind: stage.className, reps: !!stage.querySelector('.reps-target'), cut: stage.scrollHeight > stage.clientHeight + 1 };
       });
       if (st.kind.includes('kind-done')) break;
       kinds.add(st.reps ? 'reps' : st.kind.match(/kind-(\w+)/)[1]);
       const where = `${st.kind} (step ${i})`;
-      if (wide || st.reps) assert.deepEqual(st.cut, [], `${where}: nothing to scroll to`);
+      if (st.reps) assert.ok(!st.cut, `${where}: nothing to scroll to`);
       await onScreen(page, '#player [data-act=pause]', where);
       if (st.reps) await onScreen(page, '#player [data-act=done]', where);
-      if (wide) {
-        assert.ok(st.mascot?.width > 60, `${where}: El Titán is there sideways (${Math.round(st.mascot?.width)} px)`);
-        assert.ok(st.mascot.right <= st.main.left && st.pause.right <= st.main.left, `${where}: El Titán and the buttons on the left, the exercise on the right`);
-      } else assert.ok(!st.main?.width, `${where}: upright the stage is one column, as before`);
       const done = page.locator('#player [data-act=done]');
       if (await done.count()) await done.click(); else await page.locator('#player [data-act=skip]').click();
     }
@@ -190,7 +182,7 @@ async function tapAreas(page, where) {
   });
   assert.deepEqual(bad, [], where);
 }
-for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [360, 640, 130]]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130]]) {
   await test('ⓘ names: a tap area of about 44 px in a title, the whole row in the list, and every neighbour keeps its taps', { width, height, motion: 'reduce', text }, async (page) => {
     await hub(page);
     await page.goto(`${URL_}#/play/codigo-titan`);
@@ -339,7 +331,7 @@ await test('footer: version, What\'s new, changelog, RV Labs link, install help'
 
 // ---------- the kit's extras: costumes, backup, secrets ----------
 const SEASONS = ['birthday', 'newyear', 'santjordi', 'halloween', 'christmas']; // the costumes that rise above his head (summer: sunglasses)
-const HAT_SIZES = [[360, 640], [640, 360], [390, 844]];
+const HAT_SIZES = [[360, 640], [390, 844]];
 await test('costume: ?season= dresses El Titán inside his face group, on the hub, a redraw and the player; ?season=none leaves him bare', {}, async (page) => {
   await hub(page, `${URL_}?season=christmas`);
   await page.locator('#heroMascot svg[data-kit-costume="christmas"] .titan-face > .kit-costume-christmas').waitFor({ state: 'attached' });
@@ -382,13 +374,11 @@ await test('costume: ?season= dresses El Titán inside his face group, on the hu
 });
 // The player (0.19.3): its stage scrolls inside itself, so a hat rising above El Titán was cut off at the stage's top edge.
 // Every hat in every pose the player shows (idle on the start screen and the get-ready step, work, rest, champ at the end),
-// at the smallest screen, sideways and a common phone: the whole hat inside the stage, over no button, bar or field.
+// at the smallest screen and a common phone: the whole hat inside the stage, over no button, bar or field.
 // Reduced motion keeps him still (the room has a margin for his breathing; the kit does not count CSS animations).
 async function hatOnStage(page, where) {
   const r = await page.evaluate(() => {
-    // Sideways the stage has no box (style.css): El Titán's half of it (.p-side) is the box that scrolls.
-    const m = document.querySelector('#player .p-stage .mascot'), side = m && m.closest('.p-side');
-    const stage = side && getComputedStyle(side).display !== 'contents' ? side : m && m.closest('.p-stage');
+    const m = document.querySelector('#player .p-stage .mascot'), stage = m && m.closest('.p-stage');
     if (!m || !m.getBoundingClientRect().width) return { hidden: true }; // compact steps leave him out (style.css)
     const s = stage.getBoundingClientRect(), hats = [...m.querySelectorAll('.kit-costume')].map((e) => e.getBoundingClientRect()).filter((h) => h.height);
     const controls = [...document.querySelectorAll('#player button, #player input, #player .boss-hud')].filter((c) => !m.contains(c)).map((c) => [c.dataset.act || c.className, c.getBoundingClientRect()]);
@@ -477,7 +467,7 @@ function phoneData() {
   };
 }
 const ours = (page) => page.evaluate((id) => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(`${id}.`)).sort().map((k) => [k, localStorage.getItem(k)])), ID);
-for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [640, 360, 100], [390, 844, 160]]) for (const dark of [false, true]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160]]) for (const dark of [false, true]) {
   await test('the More sheet (Your data) fits', { width, height, dark, text }, async (page) => {
     await hub(page);
     await page.locator('.kit-more-btn').click();
@@ -700,7 +690,7 @@ await test('hub mute: one setting with the player\'s 🔊/🔇, both ways, remem
   await page.locator('.hero').waitFor();
   assert.deepEqual(await hubMute(page), { text: '🔇', pressed: 'false', label: 'Sonido y voz', stored: '1' }, 'remembered (muted) on the next visit');
 });
-for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [360, 640, 160], [390, 844, 160], [640, 360, 100]]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [360, 640, 160], [390, 844, 160]]) {
   await test('hub mute: in the top bar, whole, beside the brand and the languages, in every language', { width, height, text }, async (page) => {
     await hub(page);
     for (const lang of ['ca', 'es', 'en']) {
@@ -849,7 +839,7 @@ await test('share: where the phone can share files, Share sends the PNG through 
   await page.locator('#player .kind-done').waitFor();
   assert.equal(await page.locator('#player .share-btn').count(), 0);
 });
-for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160]]) for (const dark of [false, true]) {
   await test('share: the end screen\'s button and the share sheet fit', { width, height, dark, text }, async (page) => {
     await page.clock.install();
     await hub(page);

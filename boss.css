@@ -64,13 +64,5 @@
   .boss-row strong, .boss-hp { font-size: 13px; }
   .boss-meter { height: 9px; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
-  /* Leave the right column at full height for rep and weight controls. */
-  .boss-hud { grid-column: 1; margin: 5px 0 1px; font-size: 11px; }
-  .boss-hud .boss-mask { width: 26px; }
-  .boss-hud .boss-score { font-size: 10px; }
-  .boss-hud .boss-row strong { font-size: 11px; }
-  .boss-hud + .p-stage .p-main { grid-row: 2 / span 3; }
-}
 /* Fit long challenges' m:ss clocks inside the ring at every auto-fit scale. */
 .timer .secs.minutes { font-size: calc(min(6vh, 38px) * var(--fit, 1)); }

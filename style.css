@@ -215,10 +215,7 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .icon-btn.lg { width: 64px; height: 56px; font-size: 24px; }
 .icon-btn.off { opacity: .6; }
 .p-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--fit, 1)); min-height: 0; text-align: center; }
-/* The stage's two halves (El Titán and his line; the exercise, its clock and its buttons) are one column upright: the boxes
-   step aside, so the pieces stack as they always have. Sideways they become two columns (the end of this file). */
-.p-side, .p-main { display: contents; }
-.p-stage > *, .p-side > *, .p-main > * { flex-shrink: 0; }
+.p-stage > * { flex-shrink: 0; }
 /* --fit (0.15.0): set by the player so each step fits the screen; it scales the big pieces, not the text. */
 .p-stage .mascot { width: calc(min(34vh, 180px) * var(--fit, 1)); }
 .p-stage.intro .mascot { width: min(26vh, 150px); }
@@ -254,7 +251,7 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 /* Their tap area, larger than the text and nothing visible moves: a title's name is tappable across the whole title and
    at least 44 px tall; a start-screen list row across the whole row, rows edge to edge (no overlap, no gap: they sit
    28 px apart, so a taller area would take the neighbour's taps). The weight field after a title stays on top of it. */
-.p-title:has(> .p-name), .p-list li, .p-main .weight { position: relative; }
+.p-title:has(> .p-name), .p-list li, .p-stage .weight { position: relative; }
 .p-name::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); translate: 0 -50%; }
 .p-list .p-name::after { top: 0; height: 100%; translate: none; }
 .p-info {
@@ -415,7 +412,7 @@ body.playing main, body.playing .foot, body.playing .top { display: none; }
 .intro-titan { width: min(54vw, 32vh, 230px); transform-origin: bottom center; animation: fx-drop .55s cubic-bezier(.35, 0, .75, 1) backwards; }
 .intro-titan svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* The hat's room (0.19.3; kit/season.js measures it, a share of his height, 1.1 × his width), and a title that also
-   follows the height, so sideways at 640×360 the hat stays on the screen. */
+   follows the height, so the hat stays on the screen. */
 .intro-titan svg { margin-top: calc(var(--kit-hat-room, 0) * 110%); }
 .intro-title { display: grid; font: clamp(46px, min(17vw, 12vh), 84px)/.92 var(--display); letter-spacing: 1px; text-align: center; transform: rotate(-4deg); }
 .intro-title span, .intro-title b {
@@ -536,35 +533,6 @@ a.card:active .btn.go, .btn.go:active { filter: brightness(1.12); }
   from { transform: translate3d(0, -4vh, 0) rotate(0); opacity: 1; }
   85% { opacity: 1; }
   to { transform: translate3d(var(--x), 108vh, 0) rotate(var(--r)); opacity: 0; }
-}
-
-/* ----- sideways on a phone (640×360, 844×390): the workout in two columns ----- */
-/* Upright everything stacks; sideways there is height for only a few pieces, so El Titán, what he says and the transport
-   buttons take the left column, and the exercise (phase, clock, name, target, weight, counter, Hecho) the right one, so the
-   main action is on the screen without scrolling. The stage has no box here: its halves are the player's grid cells, and
-   player.js fits each of them (--fit). The start and end screens use the same columns; their right column scrolls. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .player {
-    max-width: 960px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 20px;
-  }
-  .p-top { grid-column: 1 / -1; }
-  .p-stage { display: contents; }
-  .p-side, .p-main {
-    display: flex; flex-direction: column; align-items: center; justify-content: safe center; min-height: 0; overflow-y: auto;
-    gap: calc(8px * var(--fit, 1)); padding: 3px 0; text-align: center;
-  }
-  .p-main .p-phase { padding: 5px 14px; }
-  .p-side { grid-column: 1; grid-row: 3; }
-  .p-main { grid-column: 2; grid-row: 3 / span 2; }
-  .p-controls { grid-column: 1; grid-row: 4; padding-top: 6px; }
-  .p-controls .btn.big { font-size: 20px; }
-  #player .p-side .mascot { display: block; width: calc(min(30vh, 150px) * var(--fit, 1)); margin-top: 0; }
-  #player .p-side .bubble { font-size: 15px; --kit-bubble-pad-y: 8px; --kit-bubble-pad-x: 10px; }
-  #player .p-stage.kind-done .mascot { width: min(25vh, 120px); } /* holding the belt he is 1.25 × as tall as wide */
-  #player .p-stage.kind-done .p-title { font-size: 30px; }
-  .p-main .done-row, .p-main .feel { max-width: 460px; }
-  .p-main .p-list { font-size: 15px; }
 }
 
 .bonus-round { flex-direction: column; max-width: 100%; margin-bottom: 5px; line-height: 1.2; }

@@ -3,7 +3,7 @@
 // this file the app's own.
 // No build step; data in data/*.json; the player lives in player.js and El Titán in mascot.js.
 (() => {
-  const VERSION = '0.23.3'; // keep in sync with CHANGELOG.md and CACHE in sw.js
+  const VERSION = '0.24.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'gym-coach'; // the repo name: intro key, cache name, URL
   const STORE = 'gym-coach'; // the storage prefix of every key (never rename it: players' data lives under it)
@@ -257,6 +257,7 @@
   const dateFmt = (iso) => new Intl.DateTimeFormat(Kit.locale(L.lang), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
   // ---------- views ----------
+  Kit.config({ mascot: () => window.Titan.svg('idle') }); // who asks to turn a phone on its side (kit/turn.js)
   const mascot = (pose) => (window.Titan ? window.Titan.svg(pose) : '<div class="mascot-fallback">🦾</div>');
   // Equipment a routine needs, in EQUIP order; floor-only routines show "Floor".
   function routineEquipment(r) {

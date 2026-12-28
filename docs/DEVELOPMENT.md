@@ -60,15 +60,14 @@ npm test                         # all of the below, in order
 node scripts/validate.mjs        # the data, the version, the service worker's files, the tags in index.html
 node scripts/test.mjs            # the player's timeline, the progress rules and the backup round trip
 node scripts/test-browser.mjs    # the app in real Chrome: intro, languages, hub, exercise, player, What's new, costumes, backup, secrets, updates, offline, phone sizes
-node scripts/test-phone.mjs      # emulated iPhone and Android, touch only: journeys, install help, installed app, safe areas, sideways, bigger text, updates, offline
+node scripts/test-phone.mjs      # emulated iPhone and Android, touch only: journeys, install help, installed app, safe areas, a phone on its side, bigger text, updates, offline
 ```
 CI (`.github/workflows/test.yml`, the skeleton's, unchanged) runs the kit check and `npm test` on Ubuntu with Google Chrome.
 `docs/PHONE-CHECK.md` lists what only a real phone can confirm.
 
 ## Screens
-The smallest supported phone is 360 × 640 (640 × 360 sideways). Upright the player is one column; sideways (landscape, at most
-500 px tall) it is two: El Titán, his line and the transport buttons on the left, the exercise, its clock and its buttons on the
-right (`style.css`, the end of the file), each half fitted on its own (`fit()` in `player.js`).
+The smallest supported phone is 360 × 640, upright. On its side a phone sees the kit's turning screen (`kit/turn.js`) and the workout pauses until it is
+upright again (`onTurn` in `player.js`). Every step fits the screen (`fit()`).
 
 ## Icons
 ```bash

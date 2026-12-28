@@ -366,14 +366,14 @@
         <div class="p-top"><button class="icon-btn" data-act="exit" aria-label="${esc(t(TEXT.exit))}">✕</button>
           <span class="p-label">${esc(t(routine.name))}</span><span></span></div>
         <div class="p-stage intro">
-          <div class="p-side"><div class="mascot pose-idle">${mascot('idle')}</div>
-          <div class="bubble kit-bubble" data-tail="none">${esc(t(routine.summary))}</div></div>
-          <div class="p-main"><h2 class="p-title">${num('R', routine.n)}${esc(t(routine.name))}</h2>
+          <div class="mascot pose-idle">${mascot('idle')}</div>
+          <div class="bubble kit-bubble" data-tail="none">${esc(t(routine.summary))}</div>
+          <h2 class="p-title">${num('R', routine.n)}${esc(t(routine.name))}</h2>
           ${routine.subtitle ? `<p class="p-meta sub">${esc(t(routine.subtitle))}</p>` : ''}
           <p class="p-meta">${esc(t(TEXT.total))}: <b>${fmtLen(total)}</b> · ${esc(t(TEXT.steps))}: <b>${sets}</b></p>
           ${battle.intro()}
           <ul class="p-list">${exIds.map((id) => `<li>${exName(id, t(exercises[id].name))}</li>`).join('')}</ul>
-          <p class="p-hint">🔊 ${esc(t(TEXT.voiceHint))}${noCa ? `<br>${esc(TEXT.noCaVoice.ca)}` : ''}</p></div>
+          <p class="p-hint">🔊 ${esc(t(TEXT.voiceHint))}${noCa ? `<br>${esc(TEXT.noCaVoice.ca)}` : ''}</p>
         </div>
         <div class="p-controls${saved ? ' col' : ''}">${saved
           ? `<p class="p-hint">${esc(t(TEXT.resumeHint).replace('{n}', saved.set).replace('{total}', saved.sets))}</p>
@@ -434,9 +434,9 @@
           <button class="icon-btn ${muted ? 'off' : ''}" data-act="mute" aria-pressed="${!muted}" aria-label="${esc(t(TEXT.mute))}">${muted ? '🔇' : '🔊'}</button></div>
         ${hud}
         <div class="p-stage kind-${it.kind}${it.kind === 'done' && doneSet.size ? ' scroll' : ''}">
-          <div class="p-side"><div class="mascot pose-${pose(it)}">${mascot(pose(it))}</div>
-          <div class="bubble kit-bubble" data-tail="none">${esc(spoken)}</div></div>
-          <div class="p-main">${center}</div>
+          <div class="mascot pose-${pose(it)}">${mascot(pose(it))}</div>
+          <div class="bubble kit-bubble" data-tail="none">${esc(spoken)}</div>
+          ${center}
         </div>
         <div class="p-controls">${it.kind === 'done'
           ? `<button class="btn big go" data-act="exit">${esc(t(TEXT.back))}</button>`
@@ -460,20 +460,14 @@
     // and the gaps (style.css), from 1 down to FIT_MIN in steps, until the stage stops overflowing. A new step starts
     // again from 1; a longer line in the bubble only shrinks further. The intro and the end screen scroll by design.
     const FIT_MIN = 0.5;
-    // Upright the stage is one column and fits as a whole. Sideways (style.css) the stage has no box: its two halves, El
-    // Titán's side and the exercise's, are the boxes, and each one fits on its own (so a long exercise never shrinks him).
     function fit(fresh) {
       const stage = root.querySelector('.p-stage');
       if (!stage || stage.classList.contains('intro') || stage.classList.contains('scroll')) { root.style.removeProperty('--fit'); return; }
-      const halves = getComputedStyle(stage).display === 'contents';
-      if (halves) root.style.removeProperty('--fit');
-      for (const [box, el] of halves ? [...stage.querySelectorAll('.p-side, .p-main')].map((h) => [h, h]) : [[stage, root]]) {
-        let f = fresh ? 1 : Number(el.style.getPropertyValue('--fit') || 1);
-        el.style.setProperty('--fit', f);
-        while (box.scrollHeight > box.clientHeight + 1 && f > FIT_MIN) {
-          f = Math.max(FIT_MIN, Math.round((f - 0.05) * 100) / 100);
-          el.style.setProperty('--fit', f);
-        }
+      let f = fresh ? 1 : Number(root.style.getPropertyValue('--fit') || 1);
+      root.style.setProperty('--fit', f);
+      while (stage.scrollHeight > stage.clientHeight + 1 && f > FIT_MIN) {
+        f = Math.max(FIT_MIN, Math.round((f - 0.05) * 100) / 100);
+        root.style.setProperty('--fit', f);
       }
     }
     const onResize = () => { if (idx >= 0) fit(true); };
@@ -657,6 +651,7 @@
       clearInterval(timer); timer = null; hush(); releaseAwake(); closed = true; window.Kit?.sound?.stop();
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('kit-turn', onTurn);
       document.removeEventListener('keydown', onKey);
       if (!logged && doneSet.size > 0) opts.onFinish?.(outcome(false));
       if (idx >= 0) forget(); // leaving a started workout on purpose; an unopened saved one stays for later
@@ -666,6 +661,13 @@
       if (document.visibilityState === 'visible' && idx >= 0 && items[idx].kind !== 'done') { keepAwake(); tick(); }
     }
 
+    // A phone on its side (kit/turn.js) pauses the workout; upright again it goes on, a set after the 3-2-1.
+    let turned = false;
+    function onTurn(e) {
+      if (idx < 0) return;
+      if (e.detail.up) { turned = running() || stopReady(); if (running()) pause(); if (turned) renderItem(); }
+      else if (turned) { turned = false; resume(); renderItem(); }
+    }
     function pause() { pausedLeft = endAt ? endAt - Date.now() : repEnd ? repEnd - Date.now() : 0; hush(); }
     // Resuming a set (▶, or closing the 📝 note) first counts 3-2-1 with the clock still stopped, so there is time to get
     // back into position. A rest or get-ready step resumes at once. The caller re-renders.
@@ -710,6 +712,7 @@
         hush(); // kit/speech.js unlocked the voice on the first tap
         keepAwake();
         document.addEventListener('visibilitychange', onVis);
+        document.addEventListener('kit-turn', onTurn);
         timer = setInterval(tick, 200);
         began = Date.now();
         if (b.dataset.resume && saved) { // carry on where it stopped: the set or rest it was on starts again
